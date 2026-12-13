@@ -29,7 +29,19 @@ async function oppdater() {
     document.querySelector('.value').textContent =
 
       p.portefoljeverdi.toLocaleString('nb-NO') + ' kr';
+document.querySelectorAll('.card p, .card small, .card div').forEach(el => {
 
+  if (el.textContent.trim() === 'Startverdi – ikke oppdatert') {
+
+    el.textContent = p.sist_oppdatert
+
+      ? 'Sist oppdatert: ' + p.sist_oppdatert
+
+      : 'Startverdi – ikke oppdatert';
+
+  }
+
+});
   } catch (e) {
 
     console.error(e);
