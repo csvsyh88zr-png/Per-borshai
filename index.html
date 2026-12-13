@@ -14,3 +14,32 @@
 <section class="card"><h2>🌙 Kveldsrapport</h2><small>Hverdager kl. 17.30</small><button onclick="alert('Rapporten er ikke tilkoblet ennå')">Åpne kveldsrapport</button></section>
 <section class="card"><h2>📋 Handelshistorikk</h2><p>Avventer handelsdata</p></section>
 <footer>Per-BørsHai.cunt © 2026<br>Simulert aksjehandel</footer></main></body></html>
+<script>
+
+async function oppdater() {
+
+  try {
+
+    const svar = await fetch('portfolio.json?t=' + Date.now());
+
+    if (!svar.ok) throw new Error('Kunne ikke hente data');
+
+    const p = await svar.json();
+
+    document.querySelector('.value').textContent =
+
+      p.portefoljeverdi.toLocaleString('nb-NO') + ' kr';
+
+  } catch (e) {
+
+    console.error(e);
+
+  }
+
+}
+
+oppdater();
+
+setInterval(oppdater, 60000);
+
+</script>
