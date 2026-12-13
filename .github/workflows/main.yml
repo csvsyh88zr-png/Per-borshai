@@ -1,0 +1,23 @@
+name: Per-BorsHai
+
+on:
+
+  workflow_dispatch:
+
+  schedule:
+
+    - cron: '45 6,7 * * 1-5'
+
+    - cron: '30 15,16 * * 1-5'
+
+jobs:
+
+  test:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Test automatisk kjoring
+
+        run: echo "Per-BorsHai fungerer"
