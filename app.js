@@ -185,7 +185,9 @@ async function refresh() {
       return report(box,p,name)
     }
     render(p)
+    window.updateBorsSok?.(p,url)
   } catch (err) {
+    window.updateBorsSok?.(null)
     console.error(err)
     if (el('rapport')) el('rapport').dataset.shown = ''
     ;(el('status')||el('rapport')).textContent = 'Kunne ikke hente oppdaterte data. Prøver igjen om ett minutt.'
