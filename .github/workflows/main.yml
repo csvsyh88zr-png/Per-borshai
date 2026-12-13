@@ -24,6 +24,8 @@ jobs:
         with:
           ref: main
       - run: python3 -m unittest && python3 simulator.py
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
       - name: Lagre simulering
         run: |
           git config user.name "Per-BorsHai"
