@@ -63,6 +63,18 @@ if (el.textContent.trim() === 'Avventer historikk' || el.id === 'avkastning-live
 
   }
 
+});document.querySelectorAll('.card').forEach(card => {
+
+  if (card.querySelector('h2')?.textContent.includes('Handelshistorikk')) {
+
+    card.querySelector('p').textContent = p.handler.length
+
+      ? p.handler.map(h => JSON.stringify(h)).join(' | ')
+
+      : 'Ingen gjennomførte handler';
+
+  }
+
 });
   } catch (e) {
 
