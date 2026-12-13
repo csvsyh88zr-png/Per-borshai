@@ -51,7 +51,19 @@ if (el.textContent.trim() === 'Avventer historikk' || el.id === 'avkastning-live
 
   el.textContent = p.avkastning.toLocaleString('nb-NO') + ' %';
 
-}});
+}});document.querySelectorAll('.card').forEach(card => {
+
+  if (card.querySelector('h2')?.textContent.includes('Aktive aksjeposisjoner')) {
+
+    card.querySelector('p').textContent = p.beholdning.length
+
+      ? p.beholdning.map(a => a.navn || a.ticker || JSON.stringify(a)).join(', ')
+
+      : 'Ingen aktive aksjer';
+
+  }
+
+});
   } catch (e) {
 
     console.error(e);
