@@ -1,21 +1,11 @@
 {
-
   "startkapital": 20000,
-
   "portefoljeverdi": 20000,
-
   "kontanter": 20000,
-
   "avkastning": 0,
-
   "dagens_resultat": 0,
-
-  "sist_oppdatert": null,
-
+  "sist_oppdatert": "13.12.2026 14:40",
   "beholdning": [],
-
   "handler": [],
-
   "historikk": []
-
 }
