@@ -1,67 +1,34 @@
 name: Per-BorsHai
-
 on:
-
   workflow_dispatch:
-
   schedule:
-
-    - cron: '45 6,7 * * 1-5'
-
-    - cron: '30 15,16 * * 1-5'
+    - cron: '45 8 * * 1-5'
+      timezone: Europe/Oslo
+    - cron: '*/15 9-15 * * 1-5'
+      timezone: Europe/Oslo
+    - cron: '0,15,30 16 * * 1-5'
+      timezone: Europe/Oslo
+    - cron: '30 17 * * 1-5'
+      timezone: Europe/Oslo
 
 permissions:
-
   contents: write
-
+concurrency: per-borshai
 jobs:
-
   update:
-
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-
+    timeout-minutes: 7
     steps:
-
       - uses: actions/checkout@v4
-
-      - name: Oppdater portefolje
-
+        with:
+          ref: main
+      - run: python3 -m unittest && python3 simulator.py
+      - name: Lagre simulering
         run: |
-
-          python - <<'PY'
-
-          import json
-
-          from datetime import datetime
-
-          from zoneinfo import ZoneInfo
-
-          with open("portfolio.json") as f:
-
-              data = json.load(f)
-
-          data["sist_oppdatert"] = datetime.now(
-
-              ZoneInfo("Europe/Oslo")
-
-          ).strftime("%d.%m.%Y %H:%M")
-
-          with open("portfolio.json", "w") as f:
-
-              json.dump(data, f, indent=2)
-
-          PY
-
-      - name: Lagre oppdatering
-
-        run: |
-
           git config user.name "Per-BorsHai"
-
           git config user.email "bot@users.noreply.github.com"
-
           git add portfolio.json
-
-          git diff --cached --quiet || git commit -m "Oppdater portefolje"
-
-          git push
+          git diff --cached --quiet && exit 0
+          git commit -m "Oppdater simulering"
+          git push origin HEAD:main
