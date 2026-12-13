@@ -40,7 +40,11 @@ document.querySelectorAll('.card p, .card small, .card div').forEach(el => {
       : 'Startverdi – ikke oppdatert';
 
   }
+if (el.textContent.trim() === 'Avventer porteføljedata') {
 
+  el.textContent = p.dagens_resultat.toLocaleString('nb-NO') + ' kr';
+
+}
 });
   } catch (e) {
 
