@@ -1,91 +1,27 @@
 <!DOCTYPE html>
 <html lang="no"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Per-BørsHai.cunt</title><style>
 *{box-sizing:border-box}body{background:#0b1220;color:white;font-family:Arial,sans-serif;margin:0;padding:18px}main{max-width:700px;margin:auto}.logo{width:100%;border-radius:16px}.card{background:#172335;border:1px solid #293950;border-radius:16px;padding:20px;margin-top:15px}.value{font-size:38px;color:#38e89b;font-weight:bold}h2{font-size:18px;color:#e9bd59;margin-top:0}small,p{color:#9caec5}button{background:#24354b;color:white;border:1px solid #40516a;padding:15px;border-radius:10px;width:100%;font-size:16px;margin-top:8px}.badge{color:#e9bd59;text-align:center;font-size:12px;letter-spacing:2px;margin:15px}footer{text-align:center;color:#9caec5;font-size:12px;margin:24px}
+
+.card{overflow-wrap:anywhere;line-height:1.5}a{color:#e9bd59}
+p,small{color:#c0ccdd}.row{border-top:1px solid #34445a;padding:10px 0}
+.value{font-size:clamp(24px,7vw,38px)}button{cursor:pointer}
+#status{color:#e9bd59}svg{display:block}summary{cursor:pointer}
 </style></head><body><main>
 <img class="logo" src="7BBA50A0-54A1-4C3C-995D-1B9509F00DFC.png" alt="Per-BørsHai.cunt">
 <div class="badge">OSLO BØRS • SIMULATOR</div>
-<section class="card"><small>PORTEFØLJEVERDI</small><div class="value">20 000 kr</div><p>Startkapital 20 000 kr</p><small>Startverdi – ikke oppdatert</small></section>
-<section class="card"><h2>Dagens resultat</h2><p>Avventer porteføljedata</p></section>
-<section class="card"><h2>📈 Avkastning</h2><p>Avventer historikk</p><svg viewBox="0 0 300 80" width="100%" aria-label="Tom graf"><path d="M0 20 H300 M0 40 H300 M0 60 H300" stroke="#34445a" fill="none"/></svg></section>
-<section class="card"><h2>💰 Aktive aksjeposisjoner</h2><p>Avventer aktive aksjer</p></section>
-<section class="card"><h2>🎯 Kjøpssignaler</h2><p>Avventer analyse</p></section>
-<section class="card"><h2>🛡 Stop-loss</h2><p>Avventer aktive posisjoner</p></section>
-<section class="card"><h2>☀️ Morgenrapport</h2><small>Hverdager kl. 08.45</small><button onclick="location.href='morgenrapport.html'">Åpne morgenrapport</button></section>
-<section class="card"><h2>🌙 Kveldsrapport</h2><small>Hverdager kl. 17.30</small><button onclick="location.href='kveldsrapport.html'">Åpne kveldsrapport</button></section>
-<section class="card"><h2>📋 Handelshistorikk</h2><p>Avventer handelsdata</p></section>
-<footer>Per-BørsHai.cunt © 2026<br>Simulert aksjehandel</footer></main></body></html>
-<script>
-
-async function oppdater() {
-
-  try {
-
-    const svar = await fetch('portfolio.json?t=' + Date.now());
-
-    if (!svar.ok) throw new Error('Kunne ikke hente data');
-
-    const p = await svar.json();
-
-    document.querySelector('.value').textContent =
-
-      p.portefoljeverdi.toLocaleString('nb-NO') + ' kr';
-document.querySelectorAll('.card p, .card small, .card div').forEach(el => {
-
-  if (el.textContent.trim() === 'Startverdi – ikke oppdatert') {
-
-    el.textContent = p.sist_oppdatert
-
-      ? 'Sist oppdatert: ' + p.sist_oppdatert
-
-      : 'Startverdi – ikke oppdatert';
-
-  }
-if (el.textContent.trim() === 'Avventer porteføljedata') {
-
-  el.textContent = p.dagens_resultat.toLocaleString('nb-NO') + ' kr';
-
-}
-if (el.textContent.trim() === 'Avventer historikk' || el.id === 'avkastning-live') {
-
-  el.id = 'avkastning-live';
-
-  el.textContent = p.avkastning.toLocaleString('nb-NO') + ' %';
-
-}});document.querySelectorAll('.card').forEach(card => {
-
-  if (card.querySelector('h2')?.textContent.includes('Aktive aksjeposisjoner')) {
-
-    card.querySelector('p').textContent = p.beholdning.length
-
-      ? p.beholdning.map(a => a.navn || a.ticker || JSON.stringify(a)).join(', ')
-
-      : 'Ingen aktive aksjer';
-
-  }
-
-});document.querySelectorAll('.card').forEach(card => {
-
-  if (card.querySelector('h2')?.textContent.includes('Handelshistorikk')) {
-
-    card.querySelector('p').textContent = p.handler.length
-
-      ? p.handler.map(h => JSON.stringify(h)).join(' | ')
-
-      : 'Ingen gjennomførte handler';
-
-  }
-
-});
-  } catch (e) {
-
-    console.error(e);
-
-  }
-
-}
-
-oppdater();
-
-setInterval(oppdater, 60000);
-
-</script>
+<section class="card"><small>PORTEFØLJEVERDI</small><div class="value">—</div><p>Startkapital 20 000 kr</p><div id="cash"></div><small id="updated">Henter data …</small><br><small id="status"></small></section>
+<section class="card"><h2>Dagens resultat</h2><div id="day"></div></section>
+<section class="card"><h2>📈 Avkastning</h2><div id="return"></div><svg viewBox="0 0 300 80" width="100%" aria-label="Porteføljeverdi over tid"><path d="M0 20 H300 M0 40 H300 M0 60 H300" stroke="#34445a" fill="none"/><polyline fill="none" stroke="#38e89b" stroke-width="2"/></svg><small id="range"></small></section>
+<section class="card"><h2>💰 Aktive aksjeposisjoner</h2><div id="positions"></div></section>
+<section class="card"><h2>🎯 Kurser og signaler</h2><div id="signals"></div></section>
+<section class="card"><h2>🛡 Stop-loss</h2><div id="stop"></div></section>
+<section class="card"><h2>☀️ Morgenrapport</h2><small>Børsdager kl. 08.45</small><button onclick="location.href='morgenrapport.html'">Åpne morgenrapport</button></section>
+<section class="card"><h2>🌙 Kveldsrapport</h2><small>Børsdager kl. 17.30</small><button onclick="location.href='kveldsrapport.html'">Åpne kveldsrapport</button></section>
+<section class="card"><h2>📋 Handelshistorikk</h2><div id="history"></div></section>
+<section class="card"><h2>Finansnyheter · Norges Bank</h2><div id="news"></div></section>
+<section class="card"><h2>Selskapsmeldinger · Equinor / SEC</h2><div id="sec"></div>
+<a href="https://newsweb.oslobors.no/">Alle børsmeldinger på NewsWeb ↗</a></section>
+<section class="card"><details><summary>Slik virker simuleringen</summary>
+<p>Ti aksjer. Ved oppgang på 1–5 % fra forrige børsdags siste observerte handel kjøper simulatoren for inntil 4 000 kr. Maks fem posisjoner. Salg ved fall på 2 % fra forrige børsdag eller 3 % fra kjøp. Fra 4 % gevinst følger stoppgrensen 2 % under høyeste observerte kurs.</p>
+<p>Kontroll hvert kvarter kan bli forsinket. Kun nye kurser med alder 15–35 minutter kan utløse handler. Salg skjer til observert kurs, uten garanti for stoppnivå. Ingen kurtasje, utbytte eller justering for kapitalhendelser. Ingen ekte ordre.</p></details></section>
+<section class="card"><strong>Euronext · minst 15 min forsinkelse</strong><p>© 2026 Euronext N.V. All Rights Reserved. The information, data, analysis and delayed (pre- and post-)trade data contained herein (i) include the proprietary information of Euronext and its content providers, (ii) may not be copied or further disseminated, by any media whatsoever, except as specifically authorized by Euronext, (iii) do not constitute investment advice, (iv) are provided solely for informational purposes and (v) are not warranted to be complete, accurate or timely.</p></section><footer>Per-BørsHai.cunt © 2026<br>Simulert aksjehandel</footer></main><script src="app.js"></script></body></html>
