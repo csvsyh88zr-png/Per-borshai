@@ -25,3 +25,11 @@ Treffsikkerhet er andelen par av avsluttede kjøp og salg med positivt resultat.
 ## Lokal test
 
 Python 3.11 eller nyere. Kjør `python3 -m unittest` og `python3 -m http.server`. Åpne http://localhost:8000/. Kjør `python3 simulator.py` for å oppdatere lokal tilstand på en børsdag. Testene bruker isolert tilstand og historiske kursobservasjoner fra Euronext 11. desember 2026.
+
+## Spør Per-BørsHai
+
+Søket kjører lokalt i nettleseren uten API-nøkler. Faste norske spørsmålsmønstre velger oppslag i den innlastede porteføljefilen. Ved utydelig formulering kan tekstlikhet mellom grupper av tre tegn foreslå et spørsmål brukeren må velge. Ingen språkmodell genererer svar. Det gjøres ingen nettsøk. Søk påvirker aldri handler.
+
+Prøv «Portefølje», «Kurs Equinor», «Hvorfor kjøpte du DNB?», «Nyheter om Frontline», «Treffsikkerhet» eller et ISIN fra kurslisten. Kontrolltid er tidspunktet i porteføljefilen. En gammel observasjon kan vises med opprinnelig kurstid. Avkastning kontrolleres mot startkapitalen og verdi mot kontanter pluss åpne posisjoner. Kontrollene kan ikke avsløre alle feil i kildedataene. Ingen fremtidsprognoser.
+
+Kjør `node --test test_spor.js` med nyere Node.js. Ingen pakker kreves.
