@@ -1,0 +1,154 @@
+"""Etterprøvbare regler. Ingen språkmodell eller ordretilgang."""
+import html
+import json
+import re
+import time
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+
+BANK = "https://www.norges-bank.no/RSS/Pressemeldinger---Norges-Bank/"
+ISSUERS = {"EQNR": "0001140625", "FRO": "0000913290"}
+MARKET = "https://marketdata.euronext.com/data-reporting-service/trades-file"
+RULES = {
+    "Marked": [
+        ("Rentekutt", 2, r"styringsrent\w* (?:blir |er |ble )?(?:satt ned|sett ned|settes ned|redusert|senkes)"),
+        ("Renteøkning", -2, r"styringsrent\w* (?:blir |er |ble )?(?:satt opp|sett opp|settes opp|heves|økes)"),
+        ("Svakere vekst", -1, r"svakere vekst|svakare vekst|lavere vekst"),
+        ("Sterkere vekst", 1, r"sterkere vekst|sterkare vekst|høyere vekst"),
+        ("Stabilitetsrisiko", -2, r"økt risiko.{0,60}finansiell stabilitet"),
+    ],
+    "SEC": [
+        ("Resultatvarsel", -3, r"profit warning|lowers (?:its )?(?:full.year )?guidance"),
+        ("Oppjustering", 3, r"raises (?:its )?(?:full.year )?guidance"),
+        ("Utbyttekutt", -2, r"(?:cuts|suspends|reduces) (?:its )?dividend"),
+        ("Utbytteøkning", 2, r"increases (?:its )?(?:quarterly )?dividend"),
+        ("Tilbakekjøp", 1, r"share buy[ -]?back"),
+        ("Produksjonsstans", -3, r"production halted|suspends production|unplanned shutdown"),
+        ("Kontrakt", 2, r"wins (?:a |an )?(?:new |major )?contract|awarded a contract"),
+    ]
+}
+
+
+def event(target, title, link, stamp, body):
+    bank = target == "Marked"
+    hits = [(label, weight) for label, weight, pattern in RULES["Marked" if bank else "SEC"]
+            if re.search(pattern, body, re.I)]
+    # Motstridende funn og uttrykkelig negasjon gir ingen retning.
+    mixed = len({w > 0 for _, w in hits}) > 1
+    uncertain = re.search(r"\b(?:not|never|no|may|might|ikke|kan)\b.{0,32}(?:share buy.back|awarded a contract|svakere vekst|sterkere vekst)", body, re.I)
+    strength = 0 if mixed or uncertain else max((w for _, w in hits), key=abs, default=0)
+    return dict(mal=target, tittel=title, url=link, tid=stamp.isoformat(),
+                kilde="Norges Bank" if bank else "SEC · utsteder", tillit=1 if bank else .8,
+                styrke=strength, treff=[label for label, _ in hits])
+
+
+def weighted(items, now):
+    unique = {}
+    for x in items:
+        age = (now-datetime.fromisoformat(x["tid"])).total_seconds()/86400
+        if age < 0 or age >= 7:
+            continue
+        decay = round(1-age/7, 4)
+        points = x["styrke"]*x["tillit"]*decay
+        if x["mal"] == "Marked":
+            points *= .4
+        unique[x["url"]] = dict(x, aktualitet=decay, poeng=round(points, 3))
+    return sorted(unique.values(), key=lambda x: x["tid"], reverse=True)
+
+
+def score(items, key):
+    total = sum(x["poeng"] for x in items if x["mal"] in ("Marked", key))
+    return round(max(-3, min(3, total)), 3)
+
+
+def bank_events(data):
+    for item in ET.fromstring(data).findall("./channel/item"):
+        link = item.findtext("link") or ""
+        title = item.findtext("title") or ""
+        if link.startswith("https://www.norges-bank.no/") and title:
+            stamp = parsedate_to_datetime(item.findtext("pubDate"))
+            if stamp.tzinfo:
+                yield event("Marked", title, link, stamp, title)
+
+
+def filing_text(data):
+    parts = re.findall(r"<DOCUMENT>(.*?)</DOCUMENT>", data.decode("utf-8", "replace"), re.S | re.I)
+    selected = [part for part in parts if re.match(r"\s*<TYPE>(6-K|EX-\d+)", part, re.I)]
+    if not selected:
+        raise ValueError("Uleselig SEC-melding")
+    return " ".join(
+        " ".join(html.unescape(re.sub("<[^>]*>", " ", part[:150000])).split())[:3500]
+        for part in selected[:4])
+
+
+def collect(p, now, get, errors):
+    cache = {x["url"]: x for x in p.get("hendelser", [])}
+    try:
+        entries = list(bank_events(get(BANK)))
+        if not entries:
+            raise ValueError
+        cache.update({x["url"]: x for x in entries})
+    except Exception:
+        errors.append("Norges Bank · sjekk kildedato")
+    for key, cik in ISSUERS.items():
+        try:
+            data = json.loads(get(f"https://data.sec.gov/submissions/CIK{cik}.json"))
+            if int(data["cik"]) != int(cik):
+                raise ValueError
+            rows = data["filings"]["recent"]
+            for form, stamp, num in zip(rows["form"], rows["acceptanceDateTime"], rows["accessionNumber"]):
+                at = datetime.fromisoformat(stamp)
+                if (form != "6-K" or not timedelta() <= now-at < timedelta(days=7)
+                        or not re.fullmatch(r"\d{10}-\d{2}-\d{6}", num)):
+                    continue
+                root = f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{num.replace('-', '')}/{num}"
+                link = root+"-index.htm"
+                if link in cache:
+                    continue
+                time.sleep(.25)
+                try:
+                    body = filing_text(get(root+".txt"))
+                    cache[link] = event(key, f"{key} · 6-K · {at.date()}", link, at, body)
+                except Exception:
+                    errors.append(f"{key} · dokument ikke lest {num}")
+        except Exception:
+            errors.append(f"SEC {key} · sjekk kildedato")
+    p["hendelser"] = weighted(cache.values(), now)
+    for name, bank in [("nyheter", True), ("meldinger", False)]:
+        p[name] = [[x["tittel"], x["url"]] for x in p["hendelser"] if (x["mal"] == "Marked") == bank]
+
+
+def evaluate(trades):
+    opened, results = {}, []
+    for h in trades:
+        key = h.get("ticker")
+        if h.get("type") == "Kjøp":
+            opened[key] = h
+        elif h.get("type") == "Salg" and key in opened:
+            buy = opened.pop(key)
+            if buy["antall"] == h["antall"]:
+                results.append(round((h["kurs"]-buy["kurs"])*h["antall"], 2))
+    n = len(results)
+    wins = sum(v > 0 for v in results)
+    return dict(antall=n, vunnet=wins, tap=sum(v < 0 for v in results),
+                treff=round(100*wins/n, 1) if n else None, netto=round(sum(results), 2))
+
+
+def archive(p, directory=Path("rapporter")):
+    index = set(p.get("arkiv", []))
+    for kind in ("morgen", "kveld"):
+        r = p.get(kind)
+        if not r:
+            continue
+        day = datetime.strptime(r["tid"], "%d.%m.%Y %H:%M").date()
+        name = f"{day}-{kind}.json"
+        if name in index:
+            continue
+        directory.mkdir(exist_ok=True)
+        path = directory/name
+        if not path.exists():
+            path.write_text(json.dumps(r, ensure_ascii=False, allow_nan=False))
+        index.add(name)
+    p["arkiv"] = sorted(index, reverse=True)
