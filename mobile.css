@@ -1,12 +1,30 @@
 input[type=search]{font:inherit;font-size:16px;width:100%;padding:12px;border:1px solid #536981;border-radius:10px;color:white;background:#0b1220}
-#rapport h3{color:#e9bd59;margin:1.6em 0 .45em;line-height:1.28}
-#rapport h3:first-of-type{margin-top:.8em}
-#rapport a,summary{display:block;min-height:44px;padding:10px 0}
-#rapport .row:has(a){padding:0}
+.report{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:18px 16px max(24px,env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+.report .logo{max-width:250px;display:block;margin:auto}
+.report h1{font-size:clamp(1.8rem,7vw,2.5rem);margin:0 0 .4rem;letter-spacing:-.03em}
+#rapport{font-size:17px;line-height:1.65;color:#eff4fb;overflow-wrap:anywhere}
+#rapport p{color:#e1e9f4;margin:.9em 0}
+#rapport time{color:#b4c7dd;display:block}
+#rapport section{border-top:1px solid #42526a;margin-top:2rem;padding-top:1.5rem}
+#rapport :is(h3,h4,h5){line-height:1.24;text-wrap:balance;margin:1.4rem 0 .6rem}
+#rapport h3{font-size:1.55rem;color:#f4cc77;margin-top:0}
+#rapport h4{font-size:1.32rem}
+#rapport h5{font-size:1.1rem}
+#rapport article{padding:1rem;border-radius:16px;background:#101b2d;margin-top:1.5rem;border:1px solid #394e6f}
+#rapport article h4{margin-top:0}
+#rapport .price{font-size:1.35rem;font-variant-numeric:tabular-nums}
+#rapport .notice{font-size:.95rem;padding-left:.9rem;border-left:3px solid #edbc62}
+#rapport .Grønn{color:#52edb0}
+#rapport .Gul{color:#ffcd62}
+#rapport .Rød{color:#ff9898}
+#rapport a,summary,.report main>a{display:block;min-height:44px;padding:10px 0;text-underline-offset:4px}
+#rapport .source{font-size:.95rem}
+#rapport details{margin:1.2rem 0;background:#101b2d;padding:0 14px;border-radius:12px}
+#rapport summary{display:list-item;color:#f4cc77;font-weight:600}
+#rapport pre{white-space:pre-wrap;font-size:.85rem}
 @media(max-width:480px){
-body{padding:12px 12px max(20px,env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
-.card{padding:15px}
-#rapport{font-size:16px!important;line-height:1.6!important}
-#rapport table{font-size:15px!important}
-#rapport td{overflow-wrap:anywhere!important}
+.report{padding-inline:10px}
+.report .card{padding:16px}
+#rapport article{margin-inline:-7px;padding:14px}
 }
+#rapport .lead{font-size:1.15rem;line-height:1.48;font-weight:600;color:#fff}

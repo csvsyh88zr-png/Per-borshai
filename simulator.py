@@ -1,4 +1,6 @@
 """Per-BørsHai – kun simulering. Alle beløp i NOK."""
+from rapport import breadth, shortlist, follow_up
+from valuta import rates
 from kilder import DNB, identities
 import csv
 import io
@@ -214,6 +216,7 @@ def update(p, now, get=fetch, schedule=""):
                  kurser={x["ticker"]: p["kurser"][x["ticker"]] for x in p["beholdning"]
                          if x["ticker"] in p["kurser"]})
     cutoff = now - timedelta(minutes=15)
+    prior = {}
     if not p["referanse"]:
         prior = load("Forrige børsdag", BASE+"PREVIOUS_TRADING_DAY/OSL",
                      lambda b: quotes(b, previous(day), cutoff)) or {}
@@ -252,6 +255,13 @@ def update(p, now, get=fetch, schedule=""):
             kurser=p["referanse"] if morning else {k:q["kurs"] for k,q in prices.items()},
             referanse=p.get("apning", {}) if morning else p["referanse"],
             handler=[h for h in p["handler"] if h["tid"][:10] == str(day)])
+        report = p["morgen" if morning else "kveld"]
+        report["bredde"] = breadth(report)
+        report["valuta"] = rates(get, day, errors)
+        if morning:
+            report["utvalg"] = shortlist(report, prior) if minute < 540 and prior else None
+        else:
+            report["oppfolging"] = follow_up(p.get("morgen"), day, prices)
     return True
 
 

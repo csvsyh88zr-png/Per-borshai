@@ -1,0 +1,72 @@
+"""Kjør med Playwright mot lokal http.server. Skriver kun til valgt eksempelmappe."""
+import json
+import os
+import shutil
+import sys
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from rapport import breadth
+
+
+def example(p):
+    day = p["dato"]
+    evening = dict(tid=p["sist_oppdatert"], verdi=p["portefoljeverdi"], resultat=p["dagens_resultat"],
+                   kilde=p["morgen"]["kilde"], handler=[h for h in p["handler"] if h["tid"].startswith(day)],
+                   kurser={k:q["kurs"] for k,q in p["kurser"].items() if q["tid"].startswith(day)},
+                   eksempel="Foreløpig eksempel basert på siste lagrede måling. Handelen var ikke avsluttet.")
+    for k in ("feil","statistikk","kontanter","beholdning","avkastning","referanse","hendelser","navn"):
+        if k in p:
+            evening[k] = p[k]
+    evening["bredde"] = breadth(evening)
+    return evening
+
+
+def test(out):
+    state = json.loads(Path("portfolio.json").read_text())
+    if not state.get("kveld"):
+        state["kveld"] = example(state)
+    morning = next(x for x in state["arkiv"] if x.endswith("-morgen.json"))
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=shutil.which("chromium"), args=["--no-sandbox"])
+        for width in (320, 375, 390, 430):
+            page = browser.new_page(viewport={"width":width, "height":844}, is_mobile=True, has_touch=True)
+            errors = []
+            page.on("pageerror", lambda e: errors.append(e))
+            page.route("**/portfolio.json", lambda route: route.fulfill(json=state))
+            for url in ("index.html","morgenrapport.html","morgenrapport.html?rapport="+morning,"kveldsrapport.html"):
+                page.goto(os.getenv("TEST_URL","http://127.0.0.1:8061/")+url)
+                if url=="index.html":
+                    page.wait_for_selector("#history .row",state="attached",timeout=4000)
+                    for query,expected in [("kurs EQNR","kr"),("kurs EQNR i morgen","mangler"),("handler NAS","")]:
+                        page.fill("#question",query)
+                        page.click("#search button")
+                        assert page.inner_text("#answer") and expected in page.inner_text("#answer")
+                else:
+                    page.wait_for_selector("#rapport h3",timeout=4000)
+                    raw = page.locator("#rapport > details").last
+                    assert not raw.locator("pre").is_visible()
+                    if width==390 and "?" not in url:
+                        # Selvstendige, statiske HTML-filer uten automatisk oppdatering.
+                        html = page.evaluate("""() => {
+                            const root=document.documentElement.cloneNode(true)
+                            root.querySelectorAll('script,link,img,main>a,#rapport>details:first-child').forEach(e=>e.remove())
+                            return '<!doctype html>'+root.outerHTML
+                        }""")
+                        css = Path("mobile.css").read_text()
+                        (out/url).write_text(html.replace("</head>",f"<style>{css}</style></head>"))
+                        page.screenshot(path=out/url.replace(".html",".png"))
+                    raw.locator("summary").first.click()
+                    raw.locator("summary").last.click()
+                    assert raw.locator("pre").is_visible()
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),url
+                assert not errors,errors
+                print(width,url)
+            page.close()
+
+
+if __name__=="__main__":
+    destination=Path(sys.argv[1])
+    destination.mkdir(exist_ok=True)
+    if destination.resolve()==Path.cwd():
+        raise ValueError("Bruk egen eksempelmappe")
+    test(destination)
