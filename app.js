@@ -19,10 +19,107 @@ function rows(parent, entries, empty) {
   if (!entries?.length) line(parent, empty)
   else entries.forEach(args => line(parent,...args))
 }
-function trades(parent, entries, p) {
-  rows(parent, entries.slice().reverse().map(h => [
-    time(h.tid)+' · '+h.type+' '+h.antall+' × '+company(p,h.ticker)+' à '+kr(h.kurs)+' · '+h.grunn+fee(h)
-  ]), 'Ingen handler')
+// XOSL, DNB Carnegie 14.12.2026, GitHub Actions 49320378916.
+// Older snapshots predate the daily name lookup. Never change portfolio keys.
+const verified = {
+  NO0010159684: ['Medistim','MEDI'],
+  NO0013461350: ['Integrated Wind Solutions ASA','IWS'],
+  NO0003679102: ['NRC Group','NRC'],
+  NO0010000045: ['Photocure','PHO'],
+  NO0013683821: ['Appear ASA','APR']
+}
+function identity(p,key) {
+  const x=p.navn?.[key]
+  const fallback=verified[key]
+  if(x?.navn && x.ticker && (x.isin===key || (!product(key) && x.ticker===key))) {
+    if(!fallback || fallback[1]!==x.ticker || fallback[0].toUpperCase()!==x.navn.toUpperCase()) return x
+  }
+  if(fallback) return {navn:fallback[0],ticker:fallback[1],isin:key}
+}
+function company(p,key) {
+  const x=identity(p,key)
+  return x ? x.navn+' ('+x.ticker+')' : product(key)?'Ubekreftet selskap':key
+}
+function readable(p,text) {
+  return text.replace(/\b[A-Z]{2}[A-Z0-9]{9}[0-9]\b/g,key=>company(p,key))
+}
+function add(parent,tag,text,style) {
+  const node=document.createElement(tag)
+  if(style) node.className=style
+  if(text!=null) node.textContent=text
+  parent.append(node)
+  return node
+}
+function tone(value) {
+  return value>0?'gain':value<0?'loss':'flat'
+}
+function signed(value) {
+  return value.toLocaleString('nb-NO',{signDisplay:'exceptZero',minimumFractionDigits:2,maximumFractionDigits:2})
+}
+function profit(box,amount,cost,label) {
+  if(!Number.isFinite(amount)||!(cost>0)) return
+  add(box,'strong',label+' '+signed(amount)+' kr · '+signed(amount*100/cost)+' %','profit '+tone(amount))
+}
+const validPrice=n=>Number.isFinite(n)&&n>0
+const quotedAt=stamp=>stamp && Number.isFinite(Date.parse(stamp))?time(stamp):'Tid mangler'
+const priceText=n=>n.toLocaleString('nb-NO',{minimumFractionDigits:2,maximumFractionDigits:6})+' kr'
+const cash=n=>n.toLocaleString('nb-NO',{minimumFractionDigits:2,maximumFractionDigits:2})+' kr'
+function holding(box,a,p) {
+  const card=add(box,'div',null,'holding')
+  const title=add(card,'div',null,'holding-title')
+  const x=identity(p,a.ticker)
+  add(title,'strong',x?.navn||company(p,a.ticker))
+  if(x) add(title,'span',x.ticker,'symbol')
+  const current=validPrice(a.kurs)
+  const entry=validPrice(a.inngang)
+  const value=current?a.antall*a.kurs:null
+  const grid=add(card,'dl')
+  for(const [label,text] of [['Antall',number(a.antall)],['Markedsverdi',current?cash(value):'Mangler'],
+      ['Kjøpskurs',entry?priceText(a.inngang):'Mangler'],['Siste kurs',current?priceText(a.kurs):'Mangler']]) {
+    const cell=add(grid,'div')
+    add(cell,'dt',label)
+    add(cell,'dd',text)
+  }
+  if(current && entry) profit(card,value-a.antall*a.inngang,a.antall*a.inngang,'Urealisert')
+  else add(card,'small','Gevinst og tap kan ikke beregnes.')
+  add(card,'small',current?'Kurs per '+quotedAt(a.tid)+' · norsk tid':'Kursoppdatering mangler')
+  if(a.stopp && p.verdi!=null) add(card,'small','Stoppgrense '+kr(a.stopp))
+}
+function holdings(box,p) {
+  box.replaceChildren()
+  if(!p.beholdning?.length) return line(box,p.beholdning?'Ingen åpne posisjoner.':'Posisjonsdata mangler.')
+  for(const a of p.beholdning) holding(box,a,p)
+  add(box,'small','Urealisert resultat er beregnet før kurtasje. Kursene er minst 15 minutter forsinket.','basis')
+}
+function trades(parent,entries,p) {
+  parent.replaceChildren()
+  if(!entries?.length) return line(parent,'Ingen handler')
+  const opened=new Map()
+  for(const h of entries) {
+    const row=document.createElement('div')
+    row.className='row trade'
+    parent.prepend(row)
+    add(row,'strong',company(p,h.ticker))
+    add(row,'span',h.type+' · '+number(h.antall)+' × '+(validPrice(h.kurs)?priceText(h.kurs)+' = '+cash(h.kurs*h.antall):'Kurs mangler')+fee(h))
+    if(h.type==='Kjøp') opened.set(h.ticker,{h,row})
+    if(h.type==='Salg') {
+      const buy=opened.get(h.ticker)?.h
+      opened.delete(h.ticker)
+      const entry=h.inngang??(buy?.antall===h.antall?buy.kurs:null)
+      if(validPrice(entry)&&validPrice(h.kurs)) {
+        add(row,'span','Kjøpskurs '+priceText(entry))
+        profit(row,(h.kurs-entry)*h.antall,entry*h.antall,'Før kurtasje')
+      }
+    }
+    add(row,'small','Handelskurs per '+quotedAt(h.tid)+' · '+h.grunn)
+  }
+  for(const a of p.beholdning||[]) {
+    const buy=opened.get(a.ticker)
+    if(!buy || buy.h.antall!==a.antall || buy.h.kurs!==a.inngang || !validPrice(a.kurs)) continue
+    add(buy.row,'span','Siste kurs '+priceText(a.kurs)+' · Verdi '+cash(a.kurs*a.antall))
+    profit(buy.row,(a.kurs-a.inngang)*a.antall,a.inngang*a.antall,'Urealisert før kurtasje')
+    add(buy.row,'small','Kurs per '+quotedAt(a.tid))
+  }
 }
 function graph(data) {
   const values = data.map(pair => pair[1])
@@ -49,10 +146,6 @@ function impact(box,x) {
     ' × kildevekt '+number(x.tillit)+' × aktualitet '+number(x.aktualitet)+
     (x.mal==='Marked'?' × markedsvekt 0,4':'')+' = '+number(x.poeng)+' poeng.')
 }
-const company = (p,key) => {
-  const x=p.navn?.[key]
-  return x ? x.navn+' ('+x.ticker+')' : key
-}
 const fee = h => h.kurtasje==null?'':' · kurtasje '+kr(h.kurtasje)
 function search(p) {
   const form=el('search')
@@ -70,7 +163,7 @@ function search(p) {
     ]
     const fact=facts.find(([pattern])=>pattern.test(q))
     const query=q.replace(/^(kurs( på)?|hva er kursen på|nyheter( om)?|handler( for)?) /,'')
-    const keys=Object.keys(p.kurser||{}).filter(k=>[k,p.navn?.[k]?.ticker,p.navn?.[k]?.navn].some(v=>v?.toLowerCase()===query))
+    const keys=Object.keys(p.kurser||{}).filter(k=>[k,identity(p,k)?.ticker,identity(p,k)?.navn].some(v=>v?.toLowerCase()===query))
     if(fact) line(box,fact[1]())
     else if(keys.length===1) {
       const k=keys[0], price=p.kurser[k]
@@ -97,13 +190,13 @@ function report(box,p,name) {
   }
   box.append(nav)
   if (!r) return line(box,name?'Kunne ikke åpne arkivfilen.':'Ingen rapport ennå. Neste rapport på en børsdag kl. '+(morning?'08.45':'17.30'))
-  narrative(box,r,morning)
+  narrative(box,{...r,navn:{...p.navn,...r.navn}},morning)
 }
 function render(p) {
   if (el('rapport')) return report(el('rapport'),p)
   document.querySelector('.value').textContent = kr(p.portefoljeverdi)
   el('updated').textContent = 'Siste kontroll · '+p.sist_oppdatert
-  el('status').textContent = p.feil?.length ? 'Mangler data · '+p.feil.join(', ') :
+  el('status').textContent = p.feil?.length ? 'Mangler data · '+readable(p,p.feil.join(', ')) :
     'Euronext · minst 15 min forsinkelse'
   el('cash').textContent = 'Kontanter · '+kr(p.kontanter)
   el('stats').textContent = result(p.statistikk)
@@ -112,14 +205,14 @@ function render(p) {
   el('return').textContent = number(p.avkastning)+' %'
   search(p)
   graph(p.historikk)
-  rows(el('positions'),p.beholdning.map(a=>[
-    a.antall+' × '+company(p,a.ticker)+' · Kjøpt for '+kr(a.inngang)+' per aksje · Verdi '+kr(a.antall*a.kurs)
-  ]),'Ingen aktive aksjer')
+  holdings(el('positions'),p)
+  el('day').className=tone(p.dagens_resultat)
+  el('return').className=tone(p.avkastning)
   rows(el('stop'),p.beholdning.map(a=>[company(p,a.ticker)+' · Stopp '+kr(a.stopp)+' · Topp '+kr(a.topp)]),'Ingen åpne posisjoner')
   rows(el('signals'),Object.entries(p.kurser||{}).sort().map(([key,q])=>{
     const s = p.signaler?.find(x=>x.ticker===key)
     const change = s?.endring != null ? ' · '+number(s.endring)+' %' : ''
-    return [company(p,key)+' · '+kr(q.kurs)+change+' · '+(s?.signal||'Ingen ny vurdering')+' · '+time(q.tid),product(p.navn?.[key]?.isin||key)]
+    return [(!identity(p,key)&&product(key)?'Ubekreftet · '+key:company(p,key))+' · '+kr(q.kurs)+change+' · '+(s?.signal||'Ingen ny vurdering')+' · '+time(q.tid),product(p.navn?.[key]?.isin||key)]
   }),'Venter på handelsdata')
   trades(el('history'),p.handler,p)
   rows(el('news'),p.nyheter,'Ingen nyheter hentet')

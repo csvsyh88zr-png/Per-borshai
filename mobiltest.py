@@ -37,6 +37,16 @@ def test(out):
                 page.goto(os.getenv("TEST_URL","http://127.0.0.1:8061/")+url)
                 if url=="index.html":
                     page.wait_for_selector("#history .row",state="attached",timeout=4000)
+                    assert page.locator("#positions .holding").count() == len(state["beholdning"])
+                    assert page.locator("#history .trade").count() == len(state["handler"])
+                    for index, position in enumerate(state["beholdning"]):
+                        card = page.locator("#positions .holding").nth(index)
+                        assert position["ticker"] not in card.inner_text() or len(position["ticker"]) < 12
+                        if position.get("kurs") and position.get("inngang"):
+                            delta = position["kurs"] - position["inngang"]
+                            tone = "gain" if delta > 0 else "loss" if delta < 0 else "flat"
+                            assert card.locator(".profit."+tone).count() == 1
+                            assert "%" in card.inner_text()
                     for query,expected in [("kurs EQNR","kr"),("kurs EQNR i morgen","mangler"),("handler NAS","")]:
                         page.fill("#question",query)
                         page.click("#search button")

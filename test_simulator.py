@@ -58,6 +58,7 @@ class TestSimulator(unittest.TestCase):
         at = clock("2026-12-11T15:00:22.449527Z")
         process(self.p, at+timedelta(minutes=16), {"EQNR": dict(tid=at.isoformat(), kurs=366.2)}, True)
         self.assertEqual(self.p["handler"][0]["grunn"], "Stop-loss")
+        self.assertEqual(self.p["handler"][0]["inngang"], 384.6)
         self.assertEqual(self.p["dagens_resultat"], -213)
         self.assertEqual(self.p["avkastning"], -1.065)
         self.assertFalse(self.p["beholdning"])
