@@ -39,3 +39,21 @@ Python 3.11 eller nyere. Kjør `python3 -m unittest` og `python3 -m http.server`
 18 enhetstester bestått og node --check app.js godkjent. Playwright med Chromium i mobilmodus på 320, 375, 390 og 430 CSS-piksler testet forsiden, søk, morgenrapport, arkiv og kveldsrapport med utilgjengelige kilder i minnet. Ingen sideveis overløp eller JavaScript-feil. Ingen fysisk iPhone eller Safari-test.
 
 [Format og priser](https://github.com/csvsyh88zr-png/Per-borshai/actions/runs/49311001122), [lisensmetadata](https://github.com/csvsyh88zr-png/Per-borshai/actions/runs/49311088038) og [isolert kildetest](https://github.com/csvsyh88zr-png/Per-borshai/actions/runs/49311633015) ble kjørt i GitHub Actions. I testtilstanden var det 192 papirer, 169 navnekoblinger, 190 referanser og to hendelser. SEC feilet for begge selskaper og 18 referanser manglet ny kurs. Ingen NewsWeb-handel ble aktivert. Testene endret ikke porteføljefilen.
+
+## Morgenanalyse og kveldsevaluering
+
+Rapportene bruker regelbasert norsk tekst og lagrer vurderingsgrunnlaget med hver rapport. Markedsbredden teller alle observerte papirer med sammenlignbare kurser likt. Medianen er ingen indeksavkastning. Kursene er siste observerte ordinære handler.
+
+Morgenutvalget fryses ved første rapport før kl. 09.00 norsk tid. Ingen utvelgelse i ettertid. For hvert papir kreves bekreftet navn, siste kurs fra forrige børsdag, 1–5 % oppgang fra dagens første observasjon den børsdagen, pris innen kjøpsbudsjettet, positiv selskapsmelding, ingen negativ selskapsmelding og minst ett samlet nyhetspoeng. Inntil fem rangeres etter prosentvis endring pluss nyhetspoeng. Handelssimulatoren vurderer fortsatt hele universet.
+
+Signalrisiko er en enkel vurdering av tre forhold. Oppgang på minst 4 %, bare én positiv selskapslenke og negativ samlet markedsvekt teller én hver. Grønn betyr null, gul én og rød minst to. Fargene er ingen beregnet sannsynlighet for tap. Kvelden sammenligner hvert utvalgt papir med den låste referansen. Positiv kursendring teller som treff, null og fall som bom. Manglende dagskurs teller verken i teller eller nevner. Simulerte handelsresultater med registrert kurtasje vises separat.
+
+### Valutakilder
+
+To gratis, maskinlesbare kilder er kontrollert 14.12.2026. [Norges Bank](https://www.norges-bank.no/Opphavsrett/) leverer USD/NOK via sitt åpne API. [ECB](https://www.ecb.europa.eu/services/disclaimer/html/index.en.html) leverer EUR/NOK via XML. Begge oppgis med lenke og observasjonsdato. Retningen på kroneendringen er appens egen sammenligning. Kursene brukes kun som bakgrunn. [Vilkårskontroll](https://github.com/csvsyh88zr-png/Per-borshai/actions/runs/49317171472) og [test av begge parserne](https://github.com/csvsyh88zr-png/Per-borshai/actions/runs/49317326372). NewsWeb er fortsatt avslått som standard.
+
+### Test og eksempler
+
+Kjør python3 -m unittest og node --check på app.js og rapport.js. Start python3 -m http.server 8061 --bind 127.0.0.1 og kjør python3 mobiltest.py /tmp/eksempler i et annet terminalvindu med Python Playwright og Chromium. Dette lager frittstående HTML-filer og skjermbilder uten å endre arkivet. Ved manglende kveldsrapport brukes et tydelig merket foreløpig eksempel fra siste måling.
+
+24 enhetstester bestått. Chromium i mobilmodus på 320, 375, 390 og 430 CSS-piksler testet forsiden med søk, morgen, arkiv og foreløpig kveld, inkludert åpning av rådata. Ingen fysisk iPhone- eller Safari-test. Det forelå ikke en reell rangert morgenliste i arkivet. Oppfølgingsreglene ble testet isolert.
