@@ -60,6 +60,21 @@ function limits(items,key) {
   return number(n)+' poeng · '+(n<=-1.5?'Kjøpsstopp og salg ved neste gyldige kontroll':
     'Kjøp fra +'+number(Math.max(.25,1-n))+' % til +5 % · salg ved '+number(Math.min(-.25,-2-n))+' %')
 }
+function table(box, headers, data) {
+  const wrap=document.createElement('div'); wrap.style.cssText='overflow-x:auto;margin:12px 0';
+  const t=document.createElement('table'); t.style.cssText='width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums';
+  for(const [i,values] of [headers,...data].entries()){
+    const tr=t.insertRow();
+    for(const [j,v] of values.entries()){
+      const td=document.createElement(i?'td':'th'); tr.append(td);
+      td.style.cssText='padding:9px 5px;border-bottom:1px solid #34445a;text-align:'+(j?'right':'left')+';overflow-wrap:normal';
+      td.textContent=v;
+      if(!i)td.style.color='#e9bd59';
+      else if(typeof v==='string'&&/^[+−-]/.test(v))td.style.color=v.startsWith('+')?'#38e89b':'#ff9292';
+    }
+  }
+  wrap.append(t);box.append(wrap);
+}
 function report(box,p,name) {
   const morning = box.dataset.key==='morgen'
   const r = p[box.dataset.key]
@@ -76,8 +91,11 @@ function report(box,p,name) {
   }
   box.append(nav)
   if (!r) return line(box,name?'Kunne ikke åpne arkivfilen.':'Ingen rapport ennå. Neste rapport på en børsdag kl. '+(morning?'08.45':'17.30'))
-  line(box,r.tid+' · '+kr(r.verdi)+' · Kontanter '+kr(r.kontanter))
-  if (r.feil.length) line(box,'Databegrensninger · '+r.feil.join(', '))
+  box.style.cssText='font-size:15px;line-height:1.55;overflow-wrap:anywhere';
+  heading(box,morning?'☀️ Morgenanalyse':'🌙 Kveldsanalyse');
+  line(box,'Generert '+r.tid);
+  table(box,['Portefølje','Beløp'],[['Verdi',kr(r.verdi)],['Kontanter',kr(r.kontanter)],['Avkastning',r.avkastning==null?'–':number(r.avkastning)+' %']])
+  if (r.feil?.length) line(box,'Databegrensninger · '+r.feil.join(', '))
   if (!morning) line(box,'Dagens resultat '+kr(r.resultat))
   if(r.avkastning!=null) line(box,'Samlet avkastning '+number(r.avkastning)+' %')
   const ranked = Object.entries(r.kurser).map(([ticker,n])=>{
@@ -99,7 +117,10 @@ function report(box,p,name) {
     line(box,'Høyeste endring · '+describe(moves[0]))
     line(box,'Laveste endring · '+describe(moves.at(-1)))
   } else line(box,'Ingen sammenlignbare kurser.')
-  heading(box,'Nyheter og beslutningsgrunnlag')
+  heading(box,'📊 Fem største observerte kursoppganger');
+  line(box,'Historiske kursbevegelser, ikke kjøpsanbefalinger. Papirer vises med identifikator når navn mangler.');
+  table(box,['Papir','Kurs','Endring'],moves.filter(x=>x.change>0).slice(0,5).map(x=>[x.ticker,number(x.n), '+'+number(x.change)+' %']));
+  heading(box,'📰 Nyheter og beslutningsgrunnlag')
   const items = r.hendelser||[]
   if (!items.length) {
     line(box,'Ingen vektede meldinger tilgjengelig.')
@@ -112,7 +133,7 @@ function report(box,p,name) {
     for(const key of new Set(items.map(x=>x.mal).filter(k=>k!=='Marked'))) line(box,key+' · '+limits(items,key))
     line(box,'Positive poeng senker kjøpsgrensen og gir større rom for fall. Negative poeng gjør det motsatte. Stop-loss og gevinstsikring har alltid prioritet. Kun ferske observasjoner i åpningstiden kan utløse handel.')
   }
-  heading(box,'Risiko og posisjoner')
+  heading(box,'💰 Risiko og posisjoner')
   if (!r.beholdning?.length) line(box,r.beholdning?'Ingen åpne posisjoner.':'Ingen lagret posisjonsoversikt.')
   for(const a of r.beholdning||[]) line(box,a.ticker+' · '+a.antall+' stk. · inngang '+kr(a.inngang)+' · siste '+kr(a.kurs)+' · urealisert '+kr((a.kurs-a.inngang)*a.antall)+' · stopp '+kr(a.stopp))
   if (!morning) {
@@ -128,7 +149,7 @@ function report(box,p,name) {
       for (const x of h.kilder||[]) line(box,x.tittel+' · '+number(x.poeng)+' poeng ved handel ↗',x.url)
     }
   }
-  heading(box,'Strategiens resultater siden start')
+  heading(box,'📈 Strategiens resultater siden start')
   line(box,result(r.statistikk))
   line(box,'Kun avsluttede posisjoner. Ingen kurtasje, utbytte eller justering for splitter. Små utvalg gir usikre tall.')
   heading(box,'Kilder og begrensninger')
@@ -137,8 +158,9 @@ function report(box,p,name) {
   line(box,'SEC · 6-K for Equinor og Frontline ↗','https://data.sec.gov/')
   line(box,'Regelbasert tekstanalyse uten generativ KI. Kun utvalgte tekstutdrag og de siste sju dagene. Manglende treff sier ingenting om andre nyheter. Kildevekt er en antakelse. Hele NewsWeb inngår ikke.')
   line(box,'NewsWeb · les øvrige børsmeldinger ↗','https://newsweb.oslobors.no/')
-  heading(box,'Alle observerte kurser')
-  ranked.forEach(x=>line(box,describe(x),product(x.ticker)))
+  const raw=document.createElement('details');
+  const label=document.createElement('summary');label.textContent='Alle observerte kurser ('+ranked.length+')';raw.append(label);
+  ranked.forEach(x=>line(raw,describe(x),product(x.ticker)));box.append(raw)
 }
 function render(p) {
   if (el('rapport')) return report(el('rapport'),p)
