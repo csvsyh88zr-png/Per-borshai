@@ -2,7 +2,7 @@ import json,os,urllib.request,re,html
 out=[]
 for key,url in [('dnb','https://www.dnb.no/en/markets/shares/si-systematic-internaliser')]:
  try:
-  raw=urllib.request.urlopen(url,timeout=12).read().decode()
+  raw=urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"Per-BorsHai/1.0 github.com/csvsyh88zr-png/Per-borshai"}),timeout=12).read().decode()
   t=' '.join(html.unescape(re.sub('<[^>]*>',' ',raw)).split())
   if key=='dnb':
    s=str([[re.sub("<[^>]*>","",c) for c in re.findall(r"<td[^>]*>(.*?)</td>",row,re.S)] for row in re.findall(r"<tr[^>]*>(.*?)</tr>",raw,re.S) if "NO0010096985" in row][:1])
