@@ -161,14 +161,15 @@ def process(p, now, prices, trade):
         detail = f" · nyheter {points:+.3f} · kjøp fra {entry:.2f} % · salg ved {exit_limit:.2f} %"
         if action:
             count = positions[key]["antall"]
+            basis = {}
             if action == "Salg":
-                del positions[key]
+                basis["inngang"] = positions.pop(key)["inngang"]
             cost = money(price*count)
             p["kontanter"] = money(p["kontanter"] - commission(cost) + (cost if action == "Salg" else -cost))
             p["handler"].append(dict(ticker=key, type=action, grunn=reason, detalj=detail,
                                      antall=count, kurtasje=commission(cost), kontroll=now.isoformat(), poeng=points,
                                      endring=change, kilder=[x for x in events if x["poeng"] and
-                                                            x["mal"] in ("Marked",key)], **q))
+                                                            x["mal"] in ("Marked",key)], **basis, **q))
         reasons = p.setdefault("vurderinger", {})
         reasons[reason] = reasons.get(reason, 0)+1
         signals.append(dict(ticker=key, endring=round(change, 2) if change is not None else None,
@@ -226,7 +227,8 @@ def update(p, now, get=fetch, schedule=""):
             if p["kurser"].get(key, {}).get("tid", "") < q["tid"]:
                 p["kurser"][key] = q
     if p.get("navnedato") != str(day):
-        names = load("DNB · selskapsnavn", DNB, lambda raw: identities(raw, SHARES, p["kurser"]))
+        names = load("DNB · selskapsnavn", DNB, lambda raw: identities(
+            raw, SHARES, set(p["kurser"]) | {x["ticker"] for x in p["handler"] + p["beholdning"]}))
         p["navn"] = names or {}
         if names:
             p["navnedato"] = str(day)

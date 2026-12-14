@@ -122,7 +122,7 @@ function narrative(box,r,morning) {
     element(box,'p',direction+(morning?' forrige børsdag. ':' i dagens måling. ')+focus,'lead')
   }
   if(r.feil?.length) {
-    const errors=r.feil.map(s=>s.replace(/SEC (\w+) · sjekk kildedato/,'SEC-data for $1 kunne ikke oppdateres').replace('Eldre verdsetting ','Eldre kurs for '))
+    const errors=r.feil.map(s=>readable(r,s).replace(/SEC (\w+) · sjekk kildedato/,'SEC-data for $1 kunne ikke oppdateres').replace('Eldre verdsetting ','Eldre kurs for '))
     element(box,'p','Begrenset dekning. '+errors.join('. ')+'.','notice')
   }
   outlook(box,r,morning)
@@ -139,13 +139,10 @@ function narrative(box,r,morning) {
   element(status,'strong',kr(r.verdi),'price')
   paragraph(status,(r.avkastning!=null?'Avkastningen fra start er '+percent(r.avkastning)+'. ':'')+'Av verdien er '+kr(r.kontanter)+' kontanter.'+(!morning?' Dagens verdiendring er '+kr(r.resultat)+'.':''))
   if(r.verdi>0 && r.beholdning?.length) paragraph(status,'Omtrent '+Math.round(100*(1-r.kontanter/r.verdi))+' % av verdien er plassert i aksjer. '+(r.beholdning.length?'Ved én prosent lik kursendring i alle posisjonene vil verdien endre seg med omtrent '+kr(Math.abs(r.verdi-r.kontanter)*.01)+' før kostnader.':'Hele beløpet står i kontanter.'))
-  if(r.beholdning?.length) for(const a of r.beholdning) {
-    paragraph(status,company(r,a.ticker)+' · '+a.antall+' aksjer. Siste kurs '+kr(a.kurs)+' gir '+kr((a.kurs-a.inngang)*a.antall)+' i urealisert resultat før kostnader. Stoppgrensen er '+kr(a.stopp)+'.')
-  } else paragraph(status,r.beholdning?'Ingen åpne posisjoner.':'Posisjonsdata mangler.')
-  if(!morning) {
+  holdings(element(status,'div'),r)
+  if(r.handler?.length || !morning) {
     element(status,'h4','Simulerte handler')
-    if(!r.handler?.length) paragraph(status,'Ingen registrerte handler i perioden.')
-    for(const h of r.handler||[]) paragraph(status,h.type+' av '+h.antall+' aksjer i '+company(r,h.ticker)+' til '+kr(h.kurs)+fee(h)+'. Begrunnelse fra simulatoren – '+h.grunn+'.')
+    trades(element(status,'div'),r.handler,r)
   }
   element(status,'h4','Avsluttede posisjoner siden start')
   paragraph(status,result(r.statistikk)+' Dette måler gjennomførte simuleringer med registrerte gebyrer, uavhengig av morgenutvalget.')
