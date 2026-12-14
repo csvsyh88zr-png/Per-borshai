@@ -16,7 +16,7 @@ def identities(raw, shares, observed):
                  for x in re.findall(r"<td\b[^>]*>(.*?)</td>", row, re.S | re.I)]
         if len(cells) != 6:
             continue
-        mic, ticker, code, name, isin, currency = cells
+        ticker, code, name, isin, currency, mic = cells
         key = shares.get(isin, isin)
         if (mic == "XOSL" and currency == "NOK" and key in observed and name
                 and code == ticker+" NO Equity" and re.fullmatch(r"[A-Z0-9.]+", ticker)

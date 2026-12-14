@@ -55,8 +55,8 @@ class Analyse(unittest.TestCase):
                       kurs=13.84,antall=100)], hendelser=[dict(mal="NAS",poeng=-1.6)])
         process(self.p,self.now,self.q,True)
         self.assertEqual(self.p["handler"][-1]["type"],"Salg")
-        self.assertEqual(self.p["statistikk"]["treff"],100)
-        self.assertEqual(self.p["statistikk"]["netto"],24)
+        self.assertEqual(self.p["statistikk"]["treff"],0)
+        self.assertEqual(self.p["statistikk"]["netto"],-5)
         self.assertIsNone(evaluate(self.p["handler"][:1])["treff"])
 
     def test_archive(self):

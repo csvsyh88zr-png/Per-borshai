@@ -43,8 +43,8 @@ class TestSimulator(unittest.TestCase):
         for _ in range(2):
             process(self.p, at+timedelta(minutes=16), q, True)
         self.assertEqual(len(self.p["handler"]), 1)
-        self.assertEqual(self.p["kontanter"], 16001.28)
-        self.assertEqual(self.p["portefoljeverdi"], 20000)
+        self.assertEqual(self.p["kontanter"], 16000.44)
+        self.assertEqual(self.p["portefoljeverdi"], 19971)
 
     def test_stale(self):
         at = clock("2026-12-11T09:59:56.524579Z")
@@ -57,8 +57,8 @@ class TestSimulator(unittest.TestCase):
         at = clock("2026-12-11T15:00:22.449527Z")
         process(self.p, at+timedelta(minutes=16), {"EQNR": dict(tid=at.isoformat(), kurs=366.2)}, True)
         self.assertEqual(self.p["handler"][0]["grunn"], "Stop-loss")
-        self.assertEqual(self.p["dagens_resultat"], -184)
-        self.assertEqual(self.p["avkastning"], -0.92)
+        self.assertEqual(self.p["dagens_resultat"], -213)
+        self.assertEqual(self.p["avkastning"], -1.065)
         self.assertFalse(self.p["beholdning"])
 
     def test_trailing_ratio(self):

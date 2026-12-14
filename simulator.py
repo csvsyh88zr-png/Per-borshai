@@ -1,4 +1,5 @@
 """Per-BørsHai – kun simulering. Alle beløp i NOK."""
+from kilder import DNB, identities
 import csv
 import io
 import json
@@ -87,6 +88,10 @@ def money(value):
     return float(Decimal(str(value)).quantize(Decimal("0.01")))
 
 
+def commission(amount):
+    return money(max(29, amount * .0015))
+
+
 def stop_level(entry, high):
     return high*.98 if high >= entry*1.04 else entry*.97
 
@@ -139,7 +144,8 @@ def process(p, now, prices, trade):
                 reason = "Allerede handlet i dag"
             else:
                 reason = "Kjøpssignal"
-                count = int(min(4000, p["kontanter"]) / price)
+                budget = min(4000, p["kontanter"])
+                count = max(0, int((budget - commission(budget)) / price))
                 if len(positions) >= 5:
                     reason = "Fem posisjoner fylt"
                 elif not count:
@@ -156,9 +162,9 @@ def process(p, now, prices, trade):
             if action == "Salg":
                 del positions[key]
             cost = money(price*count)
-            p["kontanter"] = money(p["kontanter"] + (cost if action == "Salg" else -cost))
+            p["kontanter"] = money(p["kontanter"] - commission(cost) + (cost if action == "Salg" else -cost))
             p["handler"].append(dict(ticker=key, type=action, grunn=reason, detalj=detail,
-                                     antall=count, kontroll=now.isoformat(), poeng=points,
+                                     antall=count, kurtasje=commission(cost), kontroll=now.isoformat(), poeng=points,
                                      endring=change, kilder=[x for x in events if x["poeng"] and
                                                             x["mal"] in ("Marked",key)], **q))
         reasons = p.setdefault("vurderinger", {})
@@ -179,11 +185,16 @@ def update(p, now, get=fetch, schedule=""):
     day = now.date()
     minute = now.hour*60+now.minute
     end = close(day)
-    if not end or minute < 525:
+    if not end or minute < 497:
         return False
-    morning = minute < 540 or schedule.startswith("45 8 ")
+    def missing(kind):
+        return not p.get(kind, {}).get("tid", "").startswith(now.strftime("%d.%m.%Y "))
+
+    morning = minute < 1050 and missing("morgen")
     evening = minute >= 1050
-    if end < minute < 1050 and not (minute < end+15 and not schedule.startswith("30 17")):
+    if (minute < 540 and not morning) or (evening and not missing("kveld")):
+        return False
+    if end+15 <= minute < 1050:
         return False
     errors = []
 
@@ -211,15 +222,20 @@ def update(p, now, get=fetch, schedule=""):
         for key, q in prior.items():
             if p["kurser"].get(key, {}).get("tid", "") < q["tid"]:
                 p["kurser"][key] = q
+    if p.get("navnedato") != str(day):
+        names = load("DNB · selskapsnavn", DNB, lambda raw: identities(raw, SHARES, p["kurser"]))
+        p["navn"] = names or {}
+        if names:
+            p["navnedato"] = str(day)
     collect(p, now, get, errors)
     prices = {}
-    if minute >= 555 and not morning:
+    if minute >= 555:
         period = "CURRENT_TRADING_DAY" if evening else "LAST_HOUR"
         prices = load("Dagens kurser", BASE+period+"/OSL",
                       lambda b: quotes(b, day, cutoff)) or {}
-    process(p, now, prices, minute < end and not morning)
+    process(p, now, prices, minute < end)
     for a in p["beholdning"]:
-        if minute >= 555 and not morning and (a["ticker"] not in prices or
+        if minute >= 555 and (a["ticker"] not in prices or
                 (not evening and now-datetime.fromisoformat(a["tid"]) > timedelta(minutes=35))):
             errors.append("Eldre verdsetting " + a["ticker"])
     if prices and p["referanse"]:
@@ -229,7 +245,7 @@ def update(p, now, get=fetch, schedule=""):
     p.update(feil=errors, sist_oppdatert=now.strftime("%d.%m.%Y %H:%M"))
     if morning or evening:
         p["morgen" if morning else "kveld"] = dict(
-            vurderinger=p.get("vurderinger", {}), hendelser=p["hendelser"], statistikk=p["statistikk"], beholdning=p["beholdning"],
+            navn=p["navn"], forsinket=minute > (525 if morning else 1050), vurderinger=p.get("vurderinger", {}), hendelser=p["hendelser"], statistikk=p["statistikk"], beholdning=p["beholdning"],
             kilde=MARKET, forrige=str(previous(day)), avkastning=p["avkastning"],
             tid=p["sist_oppdatert"], verdi=p["portefoljeverdi"], kontanter=p["kontanter"],
             resultat=p["dagens_resultat"], feil=errors, nyheter=p["nyheter"], meldinger=p["meldinger"],
