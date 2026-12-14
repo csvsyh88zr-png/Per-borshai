@@ -55,8 +55,8 @@ class Analyse(unittest.TestCase):
                       kurs=13.84,antall=100)], hendelser=[dict(mal="NAS",poeng=-1.6)])
         process(self.p,self.now,self.q,True)
         self.assertEqual(self.p["handler"][-1]["type"],"Salg")
-        self.assertEqual(self.p["statistikk"]["treff"],100)
-        self.assertEqual(self.p["statistikk"]["netto"],24)
+        self.assertEqual(self.p["statistikk"]["treff"],0)
+        self.assertEqual(self.p["statistikk"]["netto"],-5)
         self.assertIsNone(evaluate(self.p["handler"][:1])["treff"])
 
     def test_archive(self):
@@ -69,3 +69,28 @@ class Analyse(unittest.TestCase):
             state["morgen"]["tid"]="14.12.2026 08:45"
             archive(state,Path(folder))
             self.assertEqual(len(state["arkiv"]),2)
+
+    def test_newsweb_identity_and_link(self):
+        import json
+        from kilder import announcements
+        # Observerte metadata fra skjemakontroll. Tom tittel gir ingen analyse.
+        row = dict(id=688935, issuer_sign="CDLR", markets=["XOSL"], title="",
+                   published="2026-12-14T13:58:13.958Z",
+                   url="https://newsweb.oslobors.no/message/688935")
+        def read():
+            raw = json.dumps(dict(source="newsweb", data=dict(announcements=[row]),
+                                  _meta=dict(retrieved_at="2026-12-14T14:37:00Z")))
+            return list(announcements(raw, {"CDLR":{"ticker":"CDLR"}}, event))
+        self.assertEqual(read()[0]["styrke"], 0)
+        row["url"] = "https://example.org"
+        self.assertFalse(read())
+
+    def test_backoff(self):
+        from analyse import collect_newsweb
+        from unittest.mock import patch, Mock
+        from urllib.error import HTTPError
+        get = Mock(side_effect=HTTPError("", 429, "", {"Retry-After":"1800"}, None))
+        with patch.dict("os.environ", NEWSWEB_AUTHORIZED="1"):
+            for minutes in [0, 15, 30]:
+                collect_newsweb(self.p, self.now+timedelta(minutes=minutes), get, [], {})
+        self.assertEqual(get.call_count, 2)

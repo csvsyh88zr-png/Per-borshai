@@ -1,3 +1,4 @@
+from unittest.mock import patch
 import unittest
 from datetime import date, datetime, timedelta
 from simulator import close, previous, OSLO, update, process, stop_level
@@ -43,8 +44,8 @@ class TestSimulator(unittest.TestCase):
         for _ in range(2):
             process(self.p, at+timedelta(minutes=16), q, True)
         self.assertEqual(len(self.p["handler"]), 1)
-        self.assertEqual(self.p["kontanter"], 16001.28)
-        self.assertEqual(self.p["portefoljeverdi"], 20000)
+        self.assertEqual(self.p["kontanter"], 16000.44)
+        self.assertEqual(self.p["portefoljeverdi"], 19971)
 
     def test_stale(self):
         at = clock("2026-12-11T09:59:56.524579Z")
@@ -57,10 +58,35 @@ class TestSimulator(unittest.TestCase):
         at = clock("2026-12-11T15:00:22.449527Z")
         process(self.p, at+timedelta(minutes=16), {"EQNR": dict(tid=at.isoformat(), kurs=366.2)}, True)
         self.assertEqual(self.p["handler"][0]["grunn"], "Stop-loss")
-        self.assertEqual(self.p["dagens_resultat"], -184)
-        self.assertEqual(self.p["avkastning"], -0.92)
+        self.assertEqual(self.p["dagens_resultat"], -213)
+        self.assertEqual(self.p["avkastning"], -1.065)
         self.assertFalse(self.p["beholdning"])
 
     def test_trailing_ratio(self):
         self.assertAlmostEqual(stop_level(1,1.04), 1.04*.98)
         self.assertAlmostEqual(stop_level(1,1.039), .97)
+
+    def test_commission(self):
+        from simulator import commission
+        self.assertEqual(commission(4000), 29)
+        self.assertEqual(commission(30000), 45)
+
+    @patch.dict("os.environ", NEWSWEB_AUTHORIZED="0")
+    def test_late_morning_and_backup(self):
+        now = clock("2026-12-14T10:04:02Z")
+        urls = []
+        update(self.p, now, lambda u: urls.append(u) or b"")
+        self.assertTrue(self.p["morgen"]["forsinket"])
+        self.assertTrue(any("LAST_HOUR" in u for u in urls))
+        self.assertFalse(any("newsweb" in u for u in urls))
+        update(self.p, now+timedelta(minutes=15), lambda u: b"")
+        self.assertEqual(self.p["morgen"]["tid"], "14.12.2026 11:04")
+
+    def test_xosl_mapping(self):
+        from kilder import identities
+        from simulator import SHARES
+        cells = ["EQNR", "EQNR NO Equity", "EQUINOR", "NO0010096985", "NOK", "XOSL"]
+        row = ("<tr>"+"".join(f"<td>{x}</td>" for x in cells)+"</tr>").encode()
+        self.assertEqual(identities(row, SHARES, {"EQNR"})["EQNR"]["navn"], "EQUINOR")
+        with self.assertRaises(ValueError):
+            identities(row.replace(b"XOSL", b"MERK"), SHARES, {"EQNR"})

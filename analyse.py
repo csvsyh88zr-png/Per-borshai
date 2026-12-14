@@ -1,8 +1,11 @@
 """Etterprøvbare regler. Ingen språkmodell eller ordretilgang."""
 import html
+import os
+from kilder import NEWSWEB, announcements
 import json
 import re
 import time
+from urllib.error import HTTPError
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta
 from email.utils import parsedate_to_datetime
@@ -20,13 +23,13 @@ RULES = {
         ("Stabilitetsrisiko", -2, r"økt risiko.{0,60}finansiell stabilitet"),
     ],
     "SEC": [
-        ("Resultatvarsel", -3, r"profit warning|lowers (?:its )?(?:full.year )?guidance"),
-        ("Oppjustering", 3, r"raises (?:its )?(?:full.year )?guidance"),
+        ("Resultatvarsel", -3, r"resultatvarsel|nedjusterer guidingen|profit warning|lowers (?:its )?(?:full.year )?guidance"),
+        ("Oppjustering", 3, r"oppjusterer guidingen|raises (?:its )?(?:full.year )?guidance"),
         ("Utbyttekutt", -2, r"(?:cuts|suspends|reduces) (?:its )?dividend"),
         ("Utbytteøkning", 2, r"increases (?:its )?(?:quarterly )?dividend"),
         ("Tilbakekjøp", 1, r"share buy[ -]?back"),
         ("Produksjonsstans", -3, r"production halted|suspends production|unplanned shutdown"),
-        ("Kontrakt", 2, r"wins (?:a |an )?(?:new |major )?contract|awarded a contract"),
+        ("Kontrakt", 2, r"tildelt kontrakt|vinner kontrakt|wins (?:a |an )?(?:new |major )?contract|awarded a contract"),
     ]
 }
 
@@ -38,7 +41,7 @@ def event(target, title, link, stamp, body):
     # Motstridende funn og uttrykkelig negasjon gir ingen retning.
     mixed = len({w > 0 for _, w in hits}) > 1
     uncertain = re.search(r"\b(?:not|never|no|may|might|ikke|kan)\b.{0,32}(?:share buy.back|awarded a contract|svakere vekst|sterkere vekst)", body, re.I)
-    strength = 0 if mixed or uncertain else max((w for _, w in hits), key=abs, default=0)
+    strength = 0 if mixed or uncertain or (not bank and re.search(r"\b(?:ikke|not|may|kan)\b", title, re.I)) else max((w for _, w in hits), key=abs, default=0)
     return dict(mal=target, tittel=title, url=link, tid=stamp.isoformat(),
                 kilde="Norges Bank" if bank else "SEC · utsteder", tillit=1 if bank else .8,
                 styrke=strength, treff=[label for label, _ in hits])
@@ -83,6 +86,38 @@ def filing_text(data):
         for part in selected[:4])
 
 
+def collect_newsweb(p, now, get, errors, cache):
+    if os.getenv("NEWSWEB_AUTHORIZED") == "1":
+        try:
+            if now.timestamp() < p.get("newsweb_etter", 0):
+                errors.append("NewsWeb · venter på neste tillatte uttrekk")
+                return
+            p["newsweb_etter"] = now.timestamp() + 120
+            raw = get(NEWSWEB)
+            messages = list(announcements(raw, p.get("navn", {}), event))
+            cache.update({x["url"]: x for x in messages})
+            if not messages:
+                errors.append("NewsWeb · ingen entydige treff blant opptil fem meldinger")
+            if json.loads(raw)["data"]["truncated"]:
+                errors.append("NewsWeb · begrenset til fem meldinger per kontroll")
+        except HTTPError as exc:
+            if exc.code == 429:
+                retry = exc.headers.get("Retry-After", "900")
+                try:
+                    until = now.timestamp()+int(retry) if retry.isdigit() else parsedate_to_datetime(retry).timestamp()
+                except (ValueError, TypeError, OverflowError):
+                    until = now.timestamp()+900
+                p["newsweb_etter"] = max(p["newsweb_etter"], until)
+            errors.append(f"NewsWeb · HTTP {exc.code}")
+        except Exception:
+            errors.append("NewsWeb · uttrekk mislyktes")
+    else:
+        for link in list(cache):
+            if link.startswith("https://newsweb.oslobors.no/"):
+                del cache[link]
+        errors.append("NewsWeb deaktivert · bruksrett uavklart")
+
+
 def collect(p, now, get, errors):
     cache = {x["url"]: x for x in p.get("hendelser", [])}
     try:
@@ -92,6 +127,7 @@ def collect(p, now, get, errors):
         cache.update({x["url"]: x for x in entries})
     except Exception:
         errors.append("Norges Bank · sjekk kildedato")
+    collect_newsweb(p, now, get, errors, cache)
     for key, cik in ISSUERS.items():
         try:
             data = json.loads(get(f"https://data.sec.gov/submissions/CIK{cik}.json"))
@@ -129,7 +165,8 @@ def evaluate(trades):
         elif h.get("type") == "Salg" and key in opened:
             buy = opened.pop(key)
             if buy["antall"] == h["antall"]:
-                results.append(round((h["kurs"]-buy["kurs"])*h["antall"], 2))
+                gross = round(h["kurs"]*h["antall"], 2) - round(buy["kurs"]*buy["antall"], 2)
+                results.append(round(gross - buy.get("kurtasje", 0) - h.get("kurtasje", 0), 2))
     n = len(results)
     wins = sum(v > 0 for v in results)
     return dict(antall=n, vunnet=wins, tap=sum(v < 0 for v in results),

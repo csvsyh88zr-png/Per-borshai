@@ -1,0 +1,12 @@
+input[type=search]{font:inherit;font-size:16px;width:100%;padding:12px;border:1px solid #536981;border-radius:10px;color:white;background:#0b1220}
+#rapport h3{color:#e9bd59;margin:1.6em 0 .45em;line-height:1.28}
+#rapport h3:first-of-type{margin-top:.8em}
+#rapport a,summary{display:block;min-height:44px;padding:10px 0}
+#rapport .row:has(a){padding:0}
+@media(max-width:480px){
+body{padding:12px 12px max(20px,env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+.card{padding:15px}
+#rapport{font-size:16px!important;line-height:1.6!important}
+#rapport table{font-size:15px!important}
+#rapport td{overflow-wrap:anywhere!important}
+}

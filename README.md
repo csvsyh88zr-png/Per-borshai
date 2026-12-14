@@ -5,23 +5,37 @@ Startkapital 20 000 NOK. Valgte regler er eksempler og er ikke validert for løn
 
 ## Drift
 
-GitHub Actions kjører på main med Europe/Oslo. Planlagt kl. 08.45, hvert kvarter 09.00–16.30 og 17.30 på hverdager. Python filtrerer fridager og onsdag før påske (slutt 13.10). Kalenderen følger ordinære regler og må kontrolleres årlig mot [Euronext](https://live.euronext.com/en/resources/trading-hours-holidays). Ekstraordinære stengninger er ikke modellert. GitHub kan forsinke eller hoppe over jobber. Kontroller Actions ved manglende data, særlig etter lang inaktivitet. Jobben trenger skrivetilgang til portfolio.json og rapporter/ på main. På github.io leses filen fra offentlig main siden bot-commits ikke automatisk bygger Pages på nytt.
+GitHub Actions kjører på main med Europe/Oslo. Planlagt kl. 08.17, 08.37 og 08.52, deretter hvert kvarter 09.04–16.34 og kl. 17.30 og 17.52 på hverdager. Python filtrerer fridager og onsdag før påske (slutt 13.10). Kalenderen følger ordinære regler og må kontrolleres årlig mot [Euronext](https://live.euronext.com/en/resources/trading-hours-holidays). Ekstraordinære stengninger er ikke modellert. GitHub kan forsinke eller hoppe over jobber. Kontroller Actions ved manglende data, særlig etter lang inaktivitet. Jobben trenger skrivetilgang til portfolio.json og rapporter/ på main. På github.io leses filen fra offentlig main siden bot-commits ikke automatisk bygger Pages på nytt.
 
 ## Datakilder og avgrensninger
 
 - [Euronext MiFID II](https://marketdata.euronext.com/data-reporting-service/trades-file), EQUITIES / OSL. Vilkår punkt 5–8 om kildeangivelse, ansvarsfraskrivelse og gratis distribusjon. Behold teksten på alle sider. Kommersiell bruk eller betalt distribusjon krever ny vurdering og eventuelt avtale. Siste observerte ordinære XOSL-handel i NOK, minst 15 minutter forsinket. Dette er ikke en offisiell sluttkurs. Identifikatorer kontrollert mot [DNB Carnegie](https://www.dnb.no/en/markets/shares/si-systematic-internaliser).
 - [Norges Bank RSS](https://www.norges-bank.no/RSS/) gir finansnyheter med [kildeangivelse](https://www.norges-bank.no/Opphavsrett/).
-- [SEC EDGAR](https://www.sec.gov/about/developer-resources) gir 6-K fra Equinor og Frontline. Vi leser inntil 3 500 tegn fra hver av de første fire relevante dokumentdelene, mellomlagrer treff og lenker tilbake. Det er ingen automatisk NewsWeb-strøm.
+- [SEC EDGAR](https://www.sec.gov/about/developer-resources) gir 6-K fra Equinor og Frontline. Vi leser inntil 3 500 tegn fra hver av de første fire relevante dokumentdelene, mellomlagrer treff og lenker tilbake. Se begrensninger for NewsWeb nedenfor.
 - Alle gyldige ISIN med ordinære NOK-handler på XOSL i filen inngår. Uten kjent kortnavn vises ISIN med lenke til Euronext. Papirer uten handler, andre handelsplasser og andre valutaer faller utenfor. Siste time brukes underveis og hele dagen ved kveldsrapporten.
 
 ## Beslutninger og rapporter
 
 Regelbasert analyse uten betalt tjeneste eller språkmodell. Norges Banks overskrifter får kildevekt 1 og markedsvekt 0,4. Selskapsmeldinger får kildevekt 0,8 og gjelder bare utstederen. Styrken er den største entydige regelvekten (−3 til +3). Motstridende treff gir null. Aktualitet avtar lineært til null etter sju dager. Samme URL telles én gang. Usikre formuleringer, fravær av dekning og gamle hendelser i nye dokumenter kan gi feil. Kildevektene er valg i modellen, ikke målte sannsynligheter.
 
-Samlet poeng P begrenses til ±3. Kjøpsintervallet er maks(0,25, 1−P) til 5 prosent opp fra forrige børsdag. Salgsgrensen er min(−0,25, −2−P) prosent. Ved P ≤ −1,5 selges beholdningen og nye kjøp sperres ved neste gyldige observasjon. Åpne posisjoner prioriteres før kandidater sortert etter kursendring pluss P. Maks 4 000 kr per kjøp og fem posisjoner, ingen gjenkjøp samme dag. Stop-loss på 3 prosent og etter 4 prosent oppgang en stopp 2 prosent under observert topp. Ingen utførelse uten ny kurs med alder 15–35 minutter i åpningstiden. Modellen ignorerer likviditet, kostnader, splitter og utbytte.
+Samlet poeng P begrenses til ±3. Kjøpsintervallet er maks(0,25, 1−P) til 5 prosent opp fra forrige børsdag. Salgsgrensen er min(−0,25, −2−P) prosent. Ved P ≤ −1,5 selges beholdningen og nye kjøp sperres ved neste gyldige observasjon. Åpne posisjoner prioriteres før kandidater sortert etter kursendring pluss P. Maks 4 000 kr per kjøp og fem posisjoner, ingen gjenkjøp samme dag. Stop-loss på 3 prosent og etter 4 prosent oppgang en stopp 2 prosent under observert topp. Ingen utførelse uten ny kurs med alder 15–35 minutter i åpningstiden. Modellen ignorerer likviditet, valutaveksling, splitter og utbytte.
 
 Treffsikkerhet er andelen par av avsluttede kjøp og salg med positivt resultat. Grafen viser siste 2 000 målinger. Første lagrede rapport per dato og type arkiveres som JSON i rapporter/. Tidligere rapporter som fortsatt finnes i portfolio.json importeres ved kjøring. Manglende historikk rekonstrueres ikke.
 
 ## Lokal test
 
 Python 3.11 eller nyere. Kjør `python3 -m unittest` og `python3 -m http.server`. Åpne http://localhost:8000/. Kjør `python3 simulator.py` for å oppdatere lokal tilstand på en børsdag. Testene bruker isolert tilstand og historiske kursobservasjoner fra Euronext 11. desember 2026.
+
+## Kontroll 14. desember 2026
+
+- [Nordnet Mini](https://www.nordnet.no/no/kundeservice/prisliste) for Norden er 0,15 % med minimum 29 NOK per ordre. Nye kjøp holder seg innenfor 4 000 kr inkludert gebyr. Salg belastes separat. Treffsikkerhet bruker registrerte kostnader på begge sider. Eldre handler etterberegnes ikke.
+- [Allemannsdata](https://allemannsdata.com/vilkar?lang=en) gir gratis tilgang til åpne kilder, men viser til utgivers vilkår. NewsWeb oppgir ingen lisens og et udokumentert grensesnitt. [Euronext](https://www.euronext.com/en/terms-use) begrenser viderebruk. Vi har ikke bekreftet tillatelse til automatisk bruk i offentlig simulator. Integrasjonen er derfor av som standard. Kun ved dokumentert tillatelse kan repo-variabelen NEWSWEB_AUTHORIZED settes til 1. Ingen nøkkel eller abonnement.
+- Adapteren leser opptil fem XOSL-meldinger per kontroll fra data.announcements, respekterer 120 sekunders mellomlager og Retry-After. Den krever entydig issuer_sign, marked, tidssone og samsvar mellom ID og lenke. Den beholder kilde, hentetid, lenke og regelutslag fra tittel med vekt 0,9. Ingen meldingstekst publiseres. Meldinger kan falle mellom uttrekk. Samme nyhet hos flere utgivere kan telles flere ganger.
+- DNB-tabellen kobles på ISIN og XOSL uten å endre beholdningsnøkler. Kandidater trenger navn, 1–5 % oppgang, minst ett samlet poeng og positiv selskapsmelding uten negativt selskapstreff. Inntil fem rangeres på oppgang i prosent pluss poeng. Søket er lokalt og regelbasert.
+- Morgenrapporten 14.12 ble opprettet kl. 11.04. Actions viste start kl. 11.04, 11.15, 13.13 og 15.06 norsk tid, med 10–15 sekunders kjøretid. Dette peker mot forsinket eller uteblitt oppstart. Eksakt køårsak er ukjent. Første kjøring på dagtid tar igjen manglende morgenrapport med faktisk tidspunkt og vanlig kurskontroll. Reserveforsøk erstatter ikke en allerede lagret rapport. Ingen garanti for leveringstid.
+
+## Testresultater
+
+18 enhetstester bestått og node --check app.js godkjent. Playwright med Chromium i mobilmodus på 320, 375, 390 og 430 CSS-piksler testet forsiden, søk, morgenrapport, arkiv og kveldsrapport med utilgjengelige kilder i minnet. Ingen sideveis overløp eller JavaScript-feil. Ingen fysisk iPhone eller Safari-test.
+
+[Format og priser](https://github.com/csvsyh88zr-png/Per-borshai/actions/runs/49311001122), [lisensmetadata](https://github.com/csvsyh88zr-png/Per-borshai/actions/runs/49311088038) og [isolert kildetest](https://github.com/csvsyh88zr-png/Per-borshai/actions/runs/49311633015) ble kjørt i GitHub Actions. I testtilstanden var det 192 papirer, 169 navnekoblinger, 190 referanser og to hendelser. SEC feilet for begge selskaper og 18 referanser manglet ny kurs. Ingen NewsWeb-handel ble aktivert. Testene endret ikke porteføljefilen.
