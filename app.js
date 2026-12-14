@@ -21,7 +21,7 @@ function rows(parent, entries, empty) {
 }
 function trades(parent, entries) {
   rows(parent, entries.slice().reverse().map(h => [
-    time(h.tid)+' · '+h.type+' '+h.antall+' × '+h.ticker+' à '+kr(h.kurs)+' · '+h.grunn
+    time(h.tid)+' · '+h.type+' '+h.antall+' × '+company(p,h.ticker)+' à '+kr(h.kurs)+' · '+h.grunn+fee(h)
   ]), 'Ingen handler')
 }
 function graph(data) {
@@ -49,7 +49,7 @@ function result(s) {
 }
 function impact(box,x) {
   line(box,x.tittel+' ↗',x.url)
-  line(box,x.kilde+' · '+time(x.tid)+' · '+x.mal+' · '+
+  line(box,x.kilde+(x.hentet?' · hentet '+time(x.hentet):'')+' · '+time(x.tid)+' · '+x.mal+' · '+
     (x.treff.join(', ')||'Ingen entydig retning')+'. Betydning '+x.styrke+
     ' × kildevekt '+number(x.tillit)+' × aktualitet '+number(x.aktualitet)+
     (x.mal==='Marked'?' × markedsvekt 0,4':'')+' = '+number(x.poeng)+' poeng.')
@@ -75,6 +75,56 @@ function table(box, headers, data) {
   }
   wrap.append(t);box.append(wrap);
 }
+const company = (p,key) => {
+  const x=p.navn?.[key]
+  return x ? x.navn+' ('+x.ticker+')' : key
+}
+const fee = h => h.kurtasje==null?'':' · kurtasje '+kr(h.kurtasje)
+function candidates(box,r,moves,items) {
+  heading(box,'Aksjer å følge')
+  line(box,'Vi krever verifisert navn, oppgang på 1–5 % og positiv selskapsnyhet med minst ett samlet poeng. Rangert etter prosentvis oppgang pluss poeng. Historiske observasjoner gir ingen garanti.')
+  const picks=moves.map(x=>{
+    const sources=items.filter(e=>e.mal===x.ticker)
+    const points=Math.min(3,items.filter(e=>e.mal===x.ticker||e.mal==='Marked').reduce((s,e)=>s+e.poeng,0))
+    return {...x,sources,points}
+  }).filter(x=>r.navn?.[x.ticker] && x.change>=1 && x.change<=5 && x.points>=1 &&
+    x.sources.some(e=>e.poeng>0) && !x.sources.some(e=>e.poeng<0) && x.n+29<=4000)
+    .sort((a,b)=>b.change+b.points-a.change-a.points).slice(0,5)
+  if(!picks.length) line(box,'Ingen kandidater oppfyller kravene med tilgjengelige data.')
+  picks.forEach((x,i)=>{
+    heading(box,(i+1)+'. '+company(r,x.ticker))
+    line(box,kr(x.n)+' · +'+number(x.change)+' % · '+number(x.points)+' nyhetspoeng ↗',product(r.navn[x.ticker].isin))
+    for(const e of x.sources.filter(e=>e.poeng>0)) line(box,'Mulig kurstrigger · '+e.treff.join(', ')+' ↗',e.url)
+    line(box,'Risiko for reversering. Ved inngang på observert kurs ligger første stopp på '+kr(x.n*.97)+'. Kursgap kan gi større tap. Minst 58 kr i kurtasje tur-retur.')
+  })
+}
+function search(p) {
+  const form=el('search')
+  form.onsubmit=e=>{
+    e.preventDefault()
+    const q=el('question').value.trim().toLowerCase().replace(/\?$/,'')
+    const box=el('answer')
+    box.replaceChildren()
+    const facts=[
+      [/^(hvor mye kontanter har jeg|hvor mye har jeg i kontanter|kontanter|saldo)$/,()=> 'Kontanter · '+kr(p.kontanter)],
+      [/^(verdi|porteføljeverdi|hva er porteføljen verdt)$/,()=>kr(p.portefoljeverdi)],
+      [/^(treff|treffsikkerhet|hva er treffsikkerheten)$/,()=>result(p.statistikk)],
+      [/^(kurtasje|hva har jeg betalt i kurtasje)$/,()=> 'Registrert kurtasje · '+kr(p.handler.reduce((s,h)=>s+(h.kurtasje??0),0))],
+      [/^(avkastning|hva er avkastningen)$/,()=>number(p.avkastning)+' %']
+    ]
+    const fact=facts.find(([pattern])=>pattern.test(q))
+    const query=q.replace(/^(kurs( på)?|hva er kursen på|nyheter( om)?|handler( for)?) /,'')
+    const keys=Object.keys(p.kurser||{}).filter(k=>[k,p.navn?.[k]?.ticker,p.navn?.[k]?.navn].some(v=>v?.toLowerCase()===query))
+    if(fact) line(box,fact[1]())
+    else if(keys.length===1) {
+      const k=keys[0], price=p.kurser[k]
+      if(q.startsWith('nyheter ')) rows(box,(p.hendelser||[]).filter(x=>x.mal===k).map(x=>[time(x.tid)+' · '+x.tittel,x.url]),'Ingen registrerte selskapsnyheter.')
+      else if(q.startsWith('handler ')) trades(box,p.handler.filter(h=>h.ticker===k),p)
+      else line(box,company(p,k)+' · '+kr(price.kurs)+' · '+time(price.tid),product(p.navn?.[k]?.isin||k))
+    } else return line(box,'Jeg mangler et entydig, dokumentert svar. Prøv eksemplene over.')
+    line(box,'Simulatorens data · '+p.sist_oppdatert+' ↗','portfolio.json')
+  }
+}
 function report(box,p,name) {
   const morning = box.dataset.key==='morgen'
   const r = p[box.dataset.key]
@@ -93,7 +143,7 @@ function report(box,p,name) {
   if (!r) return line(box,name?'Kunne ikke åpne arkivfilen.':'Ingen rapport ennå. Neste rapport på en børsdag kl. '+(morning?'08.45':'17.30'))
   box.style.cssText='font-size:15px;line-height:1.55;overflow-wrap:anywhere';
   heading(box,morning?'☀️ Morgenanalyse':'🌙 Kveldsanalyse');
-  line(box,'Generert '+r.tid);
+  line(box,'Generert '+r.tid+(r.forsinket?' · forsinket. Nyheter og portefølje gjelder genereringstidspunktet.':''));
   table(box,['Portefølje','Beløp'],[['Verdi',kr(r.verdi)],['Kontanter',kr(r.kontanter)],['Avkastning',r.avkastning==null?'–':number(r.avkastning)+' %']])
   if (r.feil?.length) line(box,'Databegrensninger · '+r.feil.join(', '))
   if (!morning) line(box,'Dagens resultat '+kr(r.resultat))
@@ -105,7 +155,7 @@ function report(box,p,name) {
   const moves = ranked.filter(x=>x.change!=null)
   const up = moves.filter(x=>x.change>0).length
   const down = moves.filter(x=>x.change<0).length
-  const describe = x => x.ticker+' · '+kr(x.n)+' · '+(x.change==null?'Mangler sammenligning':number(x.change)+' %')
+  const describe = x => company(r,x.ticker)+' · '+kr(x.n)+' · '+(x.change==null?'Mangler sammenligning':number(x.change)+' %')
   heading(box,morning?'Før åpning · '+(r.forrige||'forrige børsdag'):'Etter stengetid')
   line(box,ranked.length+' observerte XOSL-papirer. '+(morning?
     'Fra første til siste observerte handel forrige børsdag. Dette er historikk før åpning.':
@@ -117,9 +167,7 @@ function report(box,p,name) {
     line(box,'Høyeste endring · '+describe(moves[0]))
     line(box,'Laveste endring · '+describe(moves.at(-1)))
   } else line(box,'Ingen sammenlignbare kurser.')
-  heading(box,'📊 Fem største observerte kursoppganger');
-  line(box,'Historiske kursbevegelser, ikke kjøpsanbefalinger. Papirer vises med identifikator når navn mangler.');
-  table(box,['Papir','Kurs','Endring'],moves.filter(x=>x.change>0).slice(0,5).map(x=>[x.ticker,number(x.n), '+'+number(x.change)+' %']));
+  candidates(box,r,moves,r.hendelser||[])
   heading(box,'📰 Nyheter og beslutningsgrunnlag')
   const items = r.hendelser||[]
   if (!items.length) {
@@ -135,7 +183,7 @@ function report(box,p,name) {
   }
   heading(box,'💰 Risiko og posisjoner')
   if (!r.beholdning?.length) line(box,r.beholdning?'Ingen åpne posisjoner.':'Ingen lagret posisjonsoversikt.')
-  for(const a of r.beholdning||[]) line(box,a.ticker+' · '+a.antall+' stk. · inngang '+kr(a.inngang)+' · siste '+kr(a.kurs)+' · urealisert '+kr((a.kurs-a.inngang)*a.antall)+' · stopp '+kr(a.stopp))
+  for(const a of r.beholdning||[]) line(box,company(r,a.ticker)+' · '+a.antall+' stk. · inngang '+kr(a.inngang)+' · siste '+kr(a.kurs)+' · urealisert '+kr((a.kurs-a.inngang)*a.antall)+' · stopp '+kr(a.stopp))
   if (!morning) {
     heading(box,'Dagens vurderinger')
     const counts = Object.entries(r.vurderinger||{})
@@ -144,23 +192,25 @@ function report(box,p,name) {
     heading(box,'Dagens handler og begrunnelser')
     if(!r.handler.length) line(box,'Ingen simulerte handler registrert i dag.')
     for(const h of r.handler) {
-      line(box,time(h.kontroll||h.tid)+' · '+h.type+' '+h.antall+' × '+h.ticker+' à '+kr(h.kurs)+
-        (h.endring!=null?' · endring '+number(h.endring)+' %':'')+' · '+h.grunn+(h.detalj||''))
+      line(box,time(h.kontroll||h.tid)+' · '+h.type+' '+h.antall+' × '+company(r,h.ticker)+' à '+kr(h.kurs)+
+        (h.endring!=null?' · endring '+number(h.endring)+' %':'')+' · '+h.grunn+fee(h)+(h.detalj||''))
       for (const x of h.kilder||[]) line(box,x.tittel+' · '+number(x.poeng)+' poeng ved handel ↗',x.url)
     }
   }
   heading(box,'📈 Strategiens resultater siden start')
   line(box,result(r.statistikk))
-  line(box,'Kun avsluttede posisjoner. Ingen kurtasje, utbytte eller justering for splitter. Små utvalg gir usikre tall.')
+  line(box,'Kun avsluttede posisjoner. Registrert kurtasje er trukket fra. Eldre handler uten gebyr er uendret. Ingen justering for utbytte eller splitter. Små utvalg gir usikre tall.')
   heading(box,'Kilder og begrensninger')
   line(box,'Euronext · forsinkede XOSL-handler i NOK ↗',r.kilde||'https://marketdata.euronext.com/data-reporting-service/trades-file')
   line(box,'Norges Bank · overskrifter ↗','https://www.norges-bank.no/RSS/')
+  line(box,'Nordnet Mini · Norden 0,15 %, minst 29 kr per handel ↗','https://www.nordnet.no/no/kundeservice/prisliste')
+  line(box,'DNB Carnegie · selskapsnavn når bekreftet ↗','https://www.dnb.no/en/markets/shares/si-systematic-internaliser')
   line(box,'SEC · 6-K for Equinor og Frontline ↗','https://data.sec.gov/')
   line(box,'Regelbasert tekstanalyse uten generativ KI. Kun utvalgte tekstutdrag og de siste sju dagene. Manglende treff sier ingenting om andre nyheter. Kildevekt er en antakelse. Hele NewsWeb inngår ikke.')
   line(box,'NewsWeb · les øvrige børsmeldinger ↗','https://newsweb.oslobors.no/')
   const raw=document.createElement('details');
   const label=document.createElement('summary');label.textContent='Alle observerte kurser ('+ranked.length+')';raw.append(label);
-  ranked.forEach(x=>line(raw,describe(x),product(x.ticker)));box.append(raw)
+  ranked.forEach(x=>line(raw,describe(x),product(r.navn?.[x.ticker]?.isin||x.ticker)));box.append(raw)
 }
 function render(p) {
   if (el('rapport')) return report(el('rapport'),p)
@@ -173,17 +223,18 @@ function render(p) {
   el('coverage').textContent = Object.keys(p.kurser||{}).length+' observerte papirer · '+(p.signaler||[]).length+' nye vurderinger ved siste kontroll'
   el('day').textContent = kr(p.dagens_resultat)
   el('return').textContent = number(p.avkastning)+' %'
+  search(p)
   graph(p.historikk)
   rows(el('positions'),p.beholdning.map(a=>[
-    a.antall+' × '+a.ticker+' · Kjøpt for '+kr(a.inngang)+' per aksje · Verdi '+kr(a.antall*a.kurs)
+    a.antall+' × '+company(p,a.ticker)+' · Kjøpt for '+kr(a.inngang)+' per aksje · Verdi '+kr(a.antall*a.kurs)
   ]),'Ingen aktive aksjer')
-  rows(el('stop'),p.beholdning.map(a=>[a.ticker+' · Stopp '+kr(a.stopp)+' · Topp '+kr(a.topp)]),'Ingen åpne posisjoner')
+  rows(el('stop'),p.beholdning.map(a=>[company(p,a.ticker)+' · Stopp '+kr(a.stopp)+' · Topp '+kr(a.topp)]),'Ingen åpne posisjoner')
   rows(el('signals'),Object.entries(p.kurser||{}).sort().map(([key,q])=>{
     const s = p.signaler?.find(x=>x.ticker===key)
     const change = s?.endring != null ? ' · '+number(s.endring)+' %' : ''
-    return [key+' · '+kr(q.kurs)+change+' · '+(s?.signal||'Ingen ny vurdering')+' · '+time(q.tid),product(key)]
+    return [company(p,key)+' · '+kr(q.kurs)+change+' · '+(s?.signal||'Ingen ny vurdering')+' · '+time(q.tid),product(p.navn?.[key]?.isin||key)]
   }),'Venter på handelsdata')
-  trades(el('history'),p.handler)
+  trades(el('history'),p.handler,p)
   rows(el('news'),p.nyheter,'Ingen nyheter hentet')
   rows(el('sec'),p.meldinger,'Ingen meldinger hentet')
 }
