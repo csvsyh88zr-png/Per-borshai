@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 72" fill="none">
+  <defs>
+    <linearGradient id="moon" x2=".6" y2="1">
+      <stop stop-color="white"/><stop offset=".55" stop-color="#dfebff"/><stop offset="1" stop-color="#90abc9"/>
+    </linearGradient>
+    <linearGradient id="area" x2="0" y2="1">
+      <stop stop-color="#abcaff" stop-opacity=".58"/><stop offset="1" stop-color="#abcaff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M40 5a22 22 0 1 0 17 31A21 21 0 0 1 40 5Z" fill="url(#moon)"/>
+  <path d="M62 4l2 7 7 2-7 2-2 7-2-7-7-2 7-2ZM80 21l1.5 4.5L86 27l-4.5 1.5L80 33l-1.5-4.5L74 27l4.5-1.5ZM11 17l1.5 4.5L17 23l-4.5 1.5L11 29l-1.5-4.5L5 23l4.5-1.5Z" fill="#f1f6ff"/>
+  <g fill="#9fc5ff"><circle cx="48" cy="23" r="1.6"/><circle cx="79" cy="8" r="1.5"/><circle cx="14" cy="43" r="1.7"/></g>
+  <path d="M12 64l24-13 12 6 19-21 11 6 23-26v52H12Z" fill="url(#area)"/>
+  <path d="M12 64l24-13 12 6 19-21 11 6 23-26" stroke="#10213a" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M12 64l24-13 12 6 19-21 11 6 23-26m-13 1 13-1v13" stroke="#e2edff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

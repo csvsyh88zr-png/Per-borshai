@@ -212,8 +212,31 @@ function report(box,p,name) {
   narrative(box,{startkapital:p.startkapital,...r,navn:{...p.navn,...r.navn}},morning)
   reportActions(box,r)
 }
+function reportLinks(p) {
+  for(const kind of ['morgen','kveld']) {
+    const stamp=p[kind]?.tid
+    el(kind+'-tid').textContent=stamp?stamp.replace(' ',' · '):'Ingen rapport ennå'
+  }
+  const list=el('archive-list')
+  const files=[...new Set(p.arkiv||[])].sort().reverse()
+  const version=JSON.stringify(files)
+  if(list.dataset.version===version) return
+  list.dataset.version=version
+  list.replaceChildren()
+  for(const file of files) {
+    const match=/^(\d{4})-(\d{2})-(\d{2})-(morgen|kveld)\.json$/.exec(file)
+    if(!match) continue
+    const [,year,month,day,kind]=match
+    const morning=kind==='morgen'
+    const link=add(list,'a',morning?'Morgenrapport':'Kveldsrapport')
+    link.href=(morning?'morgenrapport.html':'kveldsrapport.html')+'?rapport='+file
+    add(link,'span',day+'.'+month+'.'+year)
+  }
+  if(!list.childElementCount) line(list,'Ingen arkiverte rapporter ennå.')
+}
 function render(p) {
   if (el('rapport')) return report(el('rapport'),p)
+  reportLinks(p)
   document.querySelector('.value').textContent = kr(p.portefoljeverdi)
   el('updated').textContent = 'Siste kontroll · '+p.sist_oppdatert
   el('status').textContent = p.feil?.length ? 'Mangler data · '+readable(p,p.feil.join(', ')) :
@@ -268,6 +291,10 @@ async function refresh() {
   } catch (err) {
     console.error(err)
     if (el('rapport')) el('rapport').dataset.shown = ''
+    else if(!el('archive-list').dataset.version) {
+      for(const kind of ['morgen','kveld']) el(kind+'-tid').textContent='Tidspunkt mangler'
+      el('archive-list').textContent='Kunne ikke hente arkivet.'
+    }
     ;(el('status')||el('rapport')).textContent = 'Kunne ikke hente oppdaterte data. Prøver igjen om ett minutt.'
   }
 }

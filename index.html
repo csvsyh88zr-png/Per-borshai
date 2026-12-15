@@ -8,6 +8,22 @@ p,small{color:#c0ccdd}.row{border-top:1px solid #34445a;padding:10px 0}
 #status{color:#e9bd59}svg{display:block}summary{cursor:pointer}
 </style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1220"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="7BBA50A0-54A1-4C3C-995D-1B9509F00DFC.png"><meta property="og:type" content="website"><meta property="og:title" content="Per-BørsHai.cunt – Oslo Børs simulator"><meta property="og:description" content="Følg en simulert aksjeportefølje med morgen- og kveldsrapporter."><meta property="og:url" content="https://csvsyh88zr-png.github.io/Per-borshai/"><meta property="og:image" content="https://csvsyh88zr-png.github.io/Per-borshai/7BBA50A0-54A1-4C3C-995D-1B9509F00DFC.png"><link rel="stylesheet" href="mobile.css"></head><body><main>
 <img class="logo" src="7BBA50A0-54A1-4C3C-995D-1B9509F00DFC.png" alt="Per-BørsHai.cunt">
+<nav class="reports" aria-label="Børsrapporter">
+  <a class="report-link sunrise" href="morgenrapport.html">
+    <img src="morgen.svg" alt="" width="112" height="72">
+    <strong>Morgenrapport</strong>
+    <small id="morgen-tid">Henter tidspunkt …</small>
+  </a>
+  <a class="report-link moonlight" href="kveldsrapport.html">
+    <img src="kveld.svg" alt="" width="112" height="72">
+    <strong>Kveldsrapport</strong>
+    <small id="kveld-tid">Henter tidspunkt …</small>
+  </a>
+  <details id="archive">
+    <summary>Rapportarkiv</summary>
+    <div id="archive-list">Henter rapporter …</div>
+  </details>
+</nav>
 <div class="badge">OSLO BØRS • SIMULATOR</div>
 <section class="card"><small>PORTEFØLJEVERDI</small><div class="value">—</div><p>Startkapital 20 000 kr</p><div id="cash"></div><small id="updated">Henter data …</small><br><small id="status"></small></section>
 <section class="card"><h2>Dagens resultat</h2><div id="day"></div></section>
@@ -16,8 +32,6 @@ p,small{color:#c0ccdd}.row{border-top:1px solid #34445a;padding:10px 0}
 <section class="card"><h2>🎯 Kurser og signaler</h2><p id="coverage"></p><details><summary>Vis alle kurser og signaler</summary><div id="signals"></div></details></section>
 <section class="card"><h2>🛡 Salgsgrenser og ordrer</h2><div id="stop"></div></section>
 <section class="card"><h2>Spør om porteføljen</h2><form id="search"><label for="question">Regelbasert søk uten generativ KI</label><p>Prøv «kurs EQNR», «nyheter om NAS», «handler DNB», «kontanter», «treffsikkerhet» eller «kurtasje».</p><input type="search" id="question" required maxlength="100"><button>Søk</button></form><div id="answer" aria-live="polite"></div></section>
-<section class="card"><h2>☀️ Morgenrapport</h2><small>Mål før kl. 08.45 · kan forsinkes</small><button onclick="location.href='morgenrapport.html'">Åpne morgenrapport</button></section>
-<section class="card"><h2>🌙 Kveldsrapport</h2><small>Børsdager kl. 17.30</small><button onclick="location.href='kveldsrapport.html'">Åpne kveldsrapport</button></section>
 <section class="card"><h2>Strategiens treffsikkerhet</h2><div id="stats"></div><small>Andel avsluttede posisjoner med gevinst</small></section>
 <section class="card"><h2>📋 Handelshistorikk</h2><div id="history"></div></section>
 <section class="card"><h2>Finansnyheter · Norges Bank</h2><div id="news"></div></section>

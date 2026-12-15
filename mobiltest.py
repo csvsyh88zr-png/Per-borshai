@@ -37,6 +37,28 @@ def test(out):
                 page.goto(os.getenv("TEST_URL","http://127.0.0.1:8061/")+url)
                 if url=="index.html":
                     page.wait_for_selector("#history .row",state="attached",timeout=4000)
+                    buttons=page.locator(".reports .report-link")
+                    assert buttons.count()==2
+                    left,right=[button.bounding_box() for button in buttons.all()]
+                    assert left["y"]==right["y"] and left["x"]<right["x"]
+                    assert left["width"]==right["width"] and left["height"]==right["height"]
+                    assert page.locator(".logo + .reports").count()==1
+                    assert page.evaluate("document.querySelector('#archive').getBoundingClientRect().bottom <= document.querySelector('.card').getBoundingClientRect().top")
+                    for i,kind in enumerate(("morgen","kveld")):
+                        button=buttons.nth(i)
+                        assert button.locator("img").evaluate("img=>img.naturalWidth>0")
+                        assert button.locator("small").inner_text()==state[kind]["tid"].replace(" "," · ")
+                        assert button.get_attribute("href")==("morgenrapport.html" if i==0 else "kveldsrapport.html")
+                    if width==390:
+                        page.screenshot(path=out/"hovedside.png")
+                    page.click("#archive summary")
+                    links=page.locator("#archive-list a")
+                    assert links.count()==len(state["arkiv"])
+                    for link in links.all():
+                        route,filename=link.get_attribute("href").split("?rapport=")
+                        assert filename in state["arkiv"]
+                        assert route==("morgenrapport.html" if filename.endswith("-morgen.json") else "kveldsrapport.html")
+                    page.click("#archive summary")
                     assert page.locator("#positions .holding").count() == len(state["beholdning"])
                     assert page.locator("#history .trade").count() == len(state["handler"])
                     for index, position in enumerate(state["beholdning"]):
