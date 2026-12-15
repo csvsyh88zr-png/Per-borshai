@@ -1,31 +1,32 @@
-import urllib.request, concurrent.futures, re
-from bs4 import BeautifulSoup
 from playwright.sync_api import sync_playwright
-def docs(url):
-    try:
-        with urllib.request.urlopen(url,timeout=16) as f:
-            soup=BeautifulSoup(f.read(), 'html.parser')
-            t=" ".join((soup.main or soup).stripped_strings)
-            print(url,f.url,soup.title.get_text()[:90],f.headers.get('X-Frame-Options'),t[:130],re.findall(r'.{0,55}(?:custom data|own data|data feed|own symbol|export data|unsupported|not available|embed|free widget|oslo børs|OSEBX|attribution).{0,105}',t,re.I)[:7])
-    except Exception as e: print(url,e)
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+Thread(target=ThreadingHTTPServer(('127.0.0.1', 8061), SimpleHTTPRequestHandler).serve_forever,daemon=True).start()
 with sync_playwright() as pw:
     b=pw.chromium.launch(channel='chrome')
-    def visit(url):
-        p=b.new_page()
-        try:
-            p.goto(url,wait_until='domcontentloaded',timeout=14000)
-            t=' '.join(p.locator('body').inner_text().split())
-            print(url,p.title(),t[:120],re.findall('.{0,65}(?:own data|custom data|data feed|download data|data export|own symbol|free of charge|attribution|widget data|own series|watchlist|embed chart|embed widget).{0,130}',t,re.I)[:12])
-        except Exception as e:print(str(e)[:120])
-    for url in ['https://www.tradingview.com/widget-docs/faq/','https://www.tradingview.com/widget-docs/widgets/charts/mini-chart/','https://www.investing.com/webmaster-tools/live-chart','https://tradingeconomics.com/norway/stock-market']:
-        visit(url)
-    for w,h in [(242,110),(312,142),(634,280)]:
-        p=b.new_page()
-        p.route('http://localhost:8019/',lambda r:r.fulfill(content_type='text/html',body="""<div class="tradingview-widget-container" style="width:WIDTHpx;height:HEIGHTpx"><div class="tradingview-widget-container__widget"></div><div class="tradingview-widget-copyright"><a href="https://www.tradingview.com/" target="_blank">Track all markets on TradingView</a></div>
-<script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>{"width":WIDTH,"height":HEIGHT,"symbol":"OSL:OSEBX","interval":"D","theme":"dark","locale":"en","hide_top_toolbar":true,"hide_side_toolbar":true,"style":"3","backgroundColor":"#0b2039","allow_symbol_change":false}</script></div>""".replace('WIDTH',str(w)).replace('HEIGHT',str(h))))
-        p.goto('http://localhost:8019/')
-    p.wait_for_timeout(12000)
-    for ctx in b.contexts[-3:]:
-        p=ctx.pages[0]
-        print('SIZE',p.locator('iframe').first.bounding_box(timeout=2000),p.frames[-1].locator('body').inner_text()[:180],p.frames[-1].locator('canvas').evaluate_all('els=>els.map(e=>[e.clientWidth,e.clientHeight])'))
+    p=b.new_page()
+    p.on('pageerror',lambda e:print('ERROR',str(e)[:130]))
+    p.goto('http://127.0.0.1:8061/')
+    panel=p.locator('#comparison')
+    svg=panel.locator('svg')
+    svg.wait_for()
+    assert not p.locator('iframe').count()
+    old=panel.locator('table').inner_text()
+    panel.get_by_role('button',name='OSEBX').click()
+    chart=p.frame_locator('#comparison iframe').frame_locator('iframe')
+    chart.get_by_text('Oslo Børs Benchmark GI Index',exact=False).first.wait_for(timeout=30000)
+    p.wait_for_timeout(7000)
+    for w in [1280,390,320]:
+        p.set_viewport_size({'width':w,'height':860})
+        p.wait_for_timeout(1500)
+        t=chart.locator('body').inner_text()
+        print('WIDGET',w,t[:200],chart.locator('canvas').first.bounding_box())
+        assert 'Oslo Børs Benchmark GI Index' in t and chart.locator('canvas').first.is_visible()
+        assert not svg.is_visible() and panel.locator('table').inner_text()==old
+        assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    p.evaluate('refresh()')
+    assert chart.locator('canvas').first.is_visible()
+    panel.get_by_role('button',name='Per-BørsHai').click()
+    assert svg.is_visible() and not p.locator('iframe').count()
+    print('PASS')
     b.close()
