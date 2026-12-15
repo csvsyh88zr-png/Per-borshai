@@ -146,7 +146,7 @@ function graph(data) {
   const points = values.map((n,i) => [
     i*298/Math.max(1, values.length-1)+1, max===min ? 40 : 75-70*(n-min)/(max-min)
   ].join(','))
-  document.querySelector('polyline').setAttribute('points',points.join(' '))
+  document.querySelector('svg[aria-label="Porteføljeverdi over tid"] polyline').setAttribute('points',points.join(' '))
   el('range').textContent = data.length < 2 ? 'Venter på flere målinger' :
     time(data[0][0])+' – '+time(data.at(-1)[0])+' · Lav '+kr(min)+' · Høy '+kr(max)
 }
@@ -254,11 +254,93 @@ function overview(p) {
   showMetric(el('day'),p.dagens_resultat,'kr')
   showMetric(el('daily-rate'),rate,'%')
   showMetric(el('return'),p.avkastning,'%')
-  const index=dailyIndex(p.kveld?.osebx,p.dato)
-  el('comparison').hidden=index==null || rate==null
-  if(!el('comparison').hidden) {
-    showMetric(el('benchmark'),index,'%')
-    showMetric(el('excess'),rate-index,'prosentpoeng')
+  const panel=el('comparison')
+  panel.replaceChildren()
+  showComparison(panel,p.osebx,p.dato,rate,p.avkastning,p.startkapital)
+}
+function comparisonChart(parent,points) {
+  if(!points?.length) return
+  const values=points.flatMap(x=>[x.verdi,x.indeks]).filter(Number.isFinite)
+  if(!values.length) return
+  const low=Math.min(...values),high=Math.max(...values)
+  const span=Math.max(high-low,1)
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  svg.setAttribute('viewBox','0 0 340 155')
+  svg.setAttribute('role','img')
+  svg.setAttribute('aria-label','Utvikling i kroner ved børsslutt. Hull viser manglende observasjoner.')
+  function draw(tag,attrs) {
+    const node=document.createElementNS(svg.namespaceURI,tag)
+    for(const [k,v] of Object.entries(attrs)) node.setAttribute(k,v)
+    svg.append(node)
+    return node
+  }
+  const y=v=>high===low?68:12+112*(high-v)/span
+  const x=i=>68+262*i/Math.max(1,points.length-1)
+  for(const n of new Set([high,(high+low)/2,low])) {
+    draw('path',{d:'M65 '+y(n)+'H334',stroke:'#324b65'})
+    draw('text',{x:60,y:y(n)+4,'text-anchor':'end'}).textContent=number(Math.round(n))
+  }
+  for(const [key,color] of [['verdi','#44e5a0'],['indeks','#ffce56']]) {
+    let path='',pen=false
+    points.forEach((p,i)=>{
+      if(!Number.isFinite(p[key])) {pen=false;return}
+      path+=(pen?'L':'M')+x(i)+' '+y(p[key])
+      pen=true
+      if(points.length<32 || !Number.isFinite(points[i-1]?.[key]) || !Number.isFinite(points[i+1]?.[key]))
+        draw('circle',{cx:x(i),cy:y(p[key]),r:key==='verdi'?3.5:2.4,fill:color})
+    })
+    if(path) draw('path',{d:path,stroke:color,'stroke-width':2.2,fill:'none','stroke-linejoin':'round'})
+  }
+  const format=d=>d.split('-').reverse().join('.')
+  draw('text',{x:65,y:149}).textContent=format(points[0].dato)
+  if(points.length>1) draw('text',{x:332,y:149,'text-anchor':'end'}).textContent=format(points.at(-1).dato)
+  const chart=add(parent,'div',null,'compare-chart')
+  const legend=add(chart,'div')
+  add(legend,'b','Per-BørsHai')
+  add(legend,'b',points.some(p=>Number.isFinite(p.indeks))?'OSEBX':'OSEBX mangler')
+  chart.append(svg)
+  add(chart,'div','Start '+cash(points[0].verdi)+' · sluttverdier i NOK')
+}
+function showComparison(parent,index,day,rate,total,capital) {
+  const panel=add(parent,'div',null,'benchmark-panel')
+  add(panel,'h3','Per-BørsHai mot OSEBX')
+  const points=index?.serie
+  const end=points?.at(-1)
+  const sameDay=index?.dato===day
+  const paired=index?.sammenlignbar && Number.isFinite(end?.verdi)
+  const grid=add(panel,'table')
+  const header=add(add(grid,'thead'),'tr')
+  for(const label of ['Avkastning','I dag','Siden start']) add(header,'th',label).scope='col'
+  const body=add(grid,'tbody')
+  function row(label,daily,period,unit) {
+    const tr=add(body,'tr')
+    add(tr,'th',label).scope='row'
+    for(const n of [daily,period]) add(tr,'td',Number.isFinite(n)?signed(n)+' '+unit:'—',tone(n))
+  }
+  const today=points?dailyIndex(index,day):null
+  const full=points && sameDay?index.total:null
+  row('Per-BørsHai',rate,total,'%')
+  row('OSEBX',today,full,'%')
+  const diff=(a,b)=>paired && Number.isFinite(a)&&Number.isFinite(b)?a-b:null
+  row('Meravkastning',diff(rate,today),diff(total,full),'pp')
+  add(panel,'small','pp = prosentpoeng. En strek betyr at sammenlignbare data mangler.')
+  if(!sameDay && paired && Number.isFinite(index.total) && capital>0) {
+    const then=100*(end.verdi/capital-1)
+    add(panel,'p','Ved siste børsslutt '+end.dato+' var samlet avkastning '+signed(then)+' % mot '+signed(index.total)+' % for OSEBX. Forskjell '+signed(then-index.total)+' pp.')
+  }
+  comparisonChart(panel,points)
+  if(index?.status || !points) add(panel,'p',index?.status||'Verifiserte OSEBX-data mangler for denne målingen.')
+  if(!index?.kilde) {
+    const link=add(panel,'a','Euronext · OSEBX GR (indeksinformasjon)')
+    link.href='https://live.euronext.com/en/product/indices/NO0007035327-XOSL'
+  }
+  if(points) add(panel,'small','Felles utgangspunkt er børsslutt '+index.fra+' før første kjøp. Manglende sluttverdier gir hull i grafen.')
+  if(index?.kilde?.startsWith('https://')) {
+    const link=add(panel,'a','OSEBX GR · '+new URL(index.kilde).hostname)
+    link.href=index.kilde
+    if(points?.[0]?.tid) add(panel,'small','Indeks ved start · '+time(points[0].tid)+' norsk tid')
+    if(index.tid) add(panel,'small','Indeks per '+time(index.tid)+' · norsk tid')
+    if(index.hentet) add(panel,'small','Hentet '+time(index.hentet))
   }
 }
 function render(p) {

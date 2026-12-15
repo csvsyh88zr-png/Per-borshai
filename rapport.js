@@ -131,13 +131,8 @@ function headline(box,r,morning) {
   if(r.beholdning) element(left,'span',r.beholdning.length+' åpne posisjoner'+(pending?' · '+pending+' ventende salg':''),'pill')
   const grid=element(hero,'div',null,'metrics')
   const rate=dailyRate(r.verdi,r.resultat,r.dagstart,r.dagsavkastning)
-  const index=dailyIndex(r.osebx,day.split('.').reverse().join('-'))
   metric(grid,'Dagens resultat',r.resultat==null?'Ukjent':signed(r.resultat)+' kr',r.resultat)
   metric(grid,'Dagens avkastning',rate==null?'Ukjent':signed(rate)+' %',rate)
-  if(index!=null) {
-    metric(grid,'OSEBX i dag',signed(index)+' %',index)
-    if(rate!=null) metric(grid,'Mot OSEBX',signed(rate-index)+' prosentpoeng',rate-index)
-  }
   metric(grid,'Startkapital',r.startkapital!=null?cash(r.startkapital):'Ukjent')
   metric(grid,'Disponible kontanter',cash(r.kontanter))
   metric(grid,'Realisert netto',r.statistikk?.netto==null?'Ukjent':cash(r.statistikk.netto),r.statistikk?.netto)
@@ -244,25 +239,9 @@ function accounts(box,r,morning) {
   metric(counts,'Gevinst / tap',s?s.vunnet+' / '+s.tap:'Ukjent')
   metric(counts,'Treffsikkerhet',s?.treff==null?'Ingen utfall':number(s.treff)+' %')
   if(r.oppfolging?.antall) metric(counts,'Morgentreff',r.oppfolging.treff+' av '+r.oppfolging.antall)
-  const compare=section(side,'Hovedindeksen OSEBX')
-  if(!index) {
-    paragraph(compare,'Verifiserte indeksverdier mangler. Meravkastning kan derfor ikke beregnes.')
-    source(compare,'Euronext · OSEBX','https://live.euronext.com/en/product/indices/NO0007035327-XOSL')
-    return
-  }
-  paragraph(compare,'Sluttverdi '+number(index.slutt)+' den '+norskDato(index.dato)+'.')
-  if(!morning && dailyIndex(index,r.tid.slice(0,10).split('.').reverse().join('-'))!=null && r.dagstart>0) {
-    element(compare,'h4','Dagens utvikling')
-    bars(compare,[{name:'Porteføljen',value:100*(r.verdi/r.dagstart-1)},{name:'OSEBX',value:index.dag}])
-  }
-  if(index.total!=null && r.avkastning!=null && (!morning || r.tid.slice(-5)<'09:00')) {
-    element(compare,'h4','Siden oppstart')
-    bars(compare,[{name:'Porteføljen',value:r.avkastning},{name:'OSEBX',value:index.total}])
-    const diff=r.avkastning-index.total
-    element(compare,'strong','Meravkastning '+signed(diff)+' prosentpoeng',tone(diff))
-    paragraph(compare,'Indeksgrunnlag fra siste børsdag før første kjøp, '+norskDato(index.fra)+'.')
-  } else paragraph(compare,'Sammenlignbart grunnlag siden start mangler.')
-  source(compare,'Kilde for indeksverdier',index.kilde)
+  const compare=element(box,'section')
+  showComparison(compare,index,r.tid.slice(0,10).split('.').reverse().join('-'),
+    dailyRate(r.verdi,r.resultat,r.dagstart,r.dagsavkastning),r.avkastning,r.startkapital)
 }
 function planTomorrow(box,r) {
   const part=section(box,'Dagens vurdering')
