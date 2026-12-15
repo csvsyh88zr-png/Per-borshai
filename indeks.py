@@ -80,6 +80,12 @@ def comparison(p, now, evening, get, close, previous):
     levels = {key:row["kurs"] for key,row in index.items()}
     rates = benchmark(dict(symbol="OSEBX",currency="NOK",closes=levels),
                       str(end),str(previous(end)),str(start)) or {}
+    # Bruk urundede indeksnivåer også når historikken kommer forsinket.
+    for point in points:
+        key = point["dato"]
+        prior = str(previous(date.fromisoformat(key)))
+        if key in history and key in levels and prior in levels:
+            point["dag"] = 100 * (levels[key] / levels[prior] - 1)
     comparable = bool(points and points[-1]["verdi"] is not None)
     return dict(info, status=status, serie=points, fra=str(start), dato=str(end),
                 dag=rates.get("dag"), total=rates.get("total"), sammenlignbar=comparable)

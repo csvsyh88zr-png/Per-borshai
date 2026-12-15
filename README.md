@@ -80,6 +80,10 @@ Ingen kilde med bekreftet tillatelse til offentlig visning av en gratis OSEBX-se
 
 Bare ved dokumentert tillatelse til automatisk bruk, beregning og offentlig visning kan repository-variabelen OSEBX_AUTHORIZED settes til 1. OSEBX_URL må da være en offentlig HTTPS-adresse uten påloggingsinfo, spørring eller fragment. Den publiseres i rapporten. Kilden må levere JSON med symbol OSEBX, isin NO0007035327, currency NOK og objektene closes og timestamps. Begge bruker ISO-datoer som nøkler, med henholdsvis positive sluttverdier og ISO-tidsstempler med tidssone som verdier. Bruk hele perioden fra siste børsslutt før første kjøp. Feil indeks, fremtidige observasjoner og ugyldige tidspunkter avvises. Kildens rettigheter og autentisitet må bekreftes uavhengig av skjemavalideringen.
 
+Ved begge rapportkjøringer etterfylles også OSEBX-avkastningen i dagshistorikken der kilden har sluttverdier for to påfølgende børsdager. Manglende data overskriver ikke tidligere registrert dagsavkastning.
+
+For å kontrollere en godkjent kilde etter dagens kveldsrapport, start `python3 -m http.server 8061 --bind 127.0.0.1` i prosjektmappen. Kjør `python3 sjekk_osebx.py` i en annen terminal med Playwright, Chromium og kildevariablene ovenfor. Testen henter serien, sender resultatet til den lokale forsiden i minnet og kontrollerer gullkurven, samlet indeksavkastning og meravkastning. Den avbryter ved manglende kilde eller data og endrer ingen rapporter.
+
 Ved morgen- og kveldskjøring lagres en datert serie i rapporten og til forsiden. Begge kurvene har 20 000 kr ved børsslutt før første simulerte kjøp (11.12.2026). OSEBX-verdien i kroner er startkapital ganger sluttindeks delt på startindeks. Manglende startindeks gir ingen gullkurve. Hull i data forbindes ikke. Simulatorens verdi ved børsslutt bygger på siste observerte handler i dagsfilen. Morgenrapporten og forsiden før kveldsoppdateringen viser siste sammenlignbare sluttperiode separat. Dagens indeksendring krever sluttkurs for både dagens og forrige børsdag. Differanser i prosentpoeng krever at datoene samsvarer. Grafen viser dagsverdier, ikke sanntid.
 
 ### Delbare dashboardrapporter

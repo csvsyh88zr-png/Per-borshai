@@ -420,8 +420,9 @@ def update(p, now, get=fetch, schedule=""):
             report["oppfolging"] = follow_up(p.get("morgen"), day, prices)
             remember_close(p)
         p["osebx"] = report["osebx"] = comparison(p, now, evening, get, close, previous)
-        if evening and str(day) in p["dagshistorikk"]:
-            p["dagshistorikk"][str(day)]["osebx"] = p["osebx"].get("dag")
+        for point in p["osebx"].get("serie", []):
+            if "dag" in point:
+                p["dagshistorikk"][point["dato"]]["osebx"] = point["dag"]
     return True
 
 

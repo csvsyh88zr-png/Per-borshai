@@ -27,6 +27,8 @@ class Index(TestCase):
         self.assertEqual(result["fra"],"2026-12-11")
         self.assertAlmostEqual(result["dag"],10)
         self.assertAlmostEqual(result["total"],21)
+        for point in result["serie"][1:]:
+            self.assertAlmostEqual(point["dag"], 10)
         self.assertEqual([(x["verdi"],x["indeks"]) for x in result["serie"]],
                          [(20000,20000),(20100,22000),(20400,24200)])
 
@@ -35,6 +37,7 @@ class Index(TestCase):
         result=self.load()
         self.assertIsNone(result["dag"])
         self.assertIsNone(result["serie"][1]["indeks"])
+        self.assertTrue(all("dag" not in point for point in result["serie"]))
         del self.data["closes"]["2026-12-11"]
         result=self.load()
         self.assertIsNone(result["total"])
