@@ -46,6 +46,7 @@ class TestSimulator(unittest.TestCase):
         self.assertEqual(len(self.p["handler"]), 1)
         self.assertEqual(self.p["kontanter"], 16000.44)
         self.assertEqual(self.p["portefoljeverdi"], 19971)
+        self.assertEqual(self.p["dagsavkastning"], -.145)
 
     def test_stale(self):
         at = clock("2026-12-11T09:59:56.524579Z")

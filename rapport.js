@@ -123,23 +123,29 @@ function headline(box,r,morning) {
   const hero=element(box,'div',null,'hero')
   const left=element(hero,'div')
   element(left,'h2','Hovedstatus')
-  element(left,'small','Porteføljeverdi')
+  element(left,'small','Total porteføljeverdi')
   element(left,'strong',cash(r.verdi),'total')
-  const returns=element(left,'div','Samlet avkastning ')
+  const returns=element(left,'div','Avkastning siden start ')
   element(returns,'b',r.avkastning==null?'Ukjent':signed(r.avkastning)+' %',tone(r.avkastning))
   const pending=r.beholdning?.filter(a=>a.ordre).length
   if(r.beholdning) element(left,'span',r.beholdning.length+' åpne posisjoner'+(pending?' · '+pending+' ventende salg':''),'pill')
   const grid=element(hero,'div',null,'metrics')
+  const rate=dailyRate(r.verdi,r.resultat,r.dagstart,r.dagsavkastning)
+  const index=dailyIndex(r.osebx,day.split('.').reverse().join('-'))
+  metric(grid,'Dagens resultat',r.resultat==null?'Ukjent':signed(r.resultat)+' kr',r.resultat)
+  metric(grid,'Dagens avkastning',rate==null?'Ukjent':signed(rate)+' %',rate)
+  if(index!=null) {
+    metric(grid,'OSEBX i dag',signed(index)+' %',index)
+    if(rate!=null) metric(grid,'Mot OSEBX',signed(rate-index)+' prosentpoeng',rate-index)
+  }
   metric(grid,'Startkapital',r.startkapital!=null?cash(r.startkapital):'Ukjent')
   metric(grid,'Disponible kontanter',cash(r.kontanter))
-  metric(grid,'Dagens resultat',r.resultat==null?'Ukjent':signed(r.resultat)+' kr',r.resultat)
   metric(grid,'Realisert netto',r.statistikk?.netto==null?'Ukjent':cash(r.statistikk.netto),r.statistikk?.netto)
-  metric(grid,morning?'OSEBX forrige dag':'OSEBX i dag',r.osebx?.dag==null?'Mangler':signed(r.osebx.dag)+' %',r.osebx?.dag)
   const b=breadthText(r)
   const panel=section(box,morning?'Før dagens handel':'Dagens oppsummering')
   panel.className='brief'
   const buys=r.handler?.filter(h=>h.type==='Kjøp').length
-  if(!morning && buys!=null) paragraph(panel,buys+' kjøp og '+(r.handler.length-buys)+' salg. '+(r.resultat===0?'Porteføljen var uendret.':'Porteføljen '+(r.resultat>0?'steg':'falt')+' med '+cash(Math.abs(r.resultat))+'.'))
+  if(!morning && buys!=null) paragraph(panel,buys+' kjøp og '+(r.handler.length-buys)+' salg. '+(r.resultat==null?'Dagens resultat mangler.':r.resultat===0?'Porteføljen var uendret.':'Porteføljen '+(r.resultat>0?'steg':'falt')+' med '+cash(Math.abs(r.resultat))+'.'))
   if(morning) paragraph(panel,r.utvalg?.length?'Vi følger '+r.utvalg.length+' aksjer i dag.':r.tid.slice(-5)>='09:00'?'Rapporten ble laget etter åpning. Det finnes ingen forhåndsrangering.':'Ingen aksjer kvalifiserte med det tilgjengelige grunnlaget.')
   if(b) {
     const track=element(panel,'div',null,'breadth')
@@ -245,7 +251,7 @@ function accounts(box,r,morning) {
     return
   }
   paragraph(compare,'Sluttverdi '+number(index.slutt)+' den '+norskDato(index.dato)+'.')
-  if(!morning && index.dag!=null && r.dagstart>0) {
+  if(!morning && dailyIndex(index,r.tid.slice(0,10).split('.').reverse().join('-'))!=null && r.dagstart>0) {
     element(compare,'h4','Dagens utvikling')
     bars(compare,[{name:'Porteføljen',value:100*(r.verdi/r.dagstart-1)},{name:'OSEBX',value:index.dag}])
   }

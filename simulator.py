@@ -155,6 +155,65 @@ def sale(pos, now, q, points, change, news_threshold):
     return None, "Ventende salgsordre · " + reason
 
 
+def daily_result(value, base):
+    if base is None or base <= 0:
+        return None, None
+    change = money(value - base)
+    return change, round(100 * change / base, 6)
+
+
+def remember_close(p):
+    """Ta vare på siste kveldsrapport, også ved overgang fra gammel lagringsform."""
+    report = p.get("kveld")
+    if not report or "verdi" not in report:
+        return
+    day = datetime.strptime(report["tid"], "%d.%m.%Y %H:%M").date().isoformat()
+    history = p.setdefault("dagshistorikk", {})
+    if day in history or any(x.startswith("Eldre verdsetting") for x in report.get("feil", [])):
+        return
+    if any(not a.get("tid", "").startswith(day) for a in report.get("beholdning", [])):
+        return
+    base = report.get("dagstart")
+    if "dagstart" not in report and report.get("resultat") is not None:
+        base = money(report["verdi"] - report["resultat"])
+    change, rate = daily_result(report["verdi"], base)
+    index = report.get("osebx") or {}
+    history[day] = dict(verdi=report["verdi"], dagstart=base, resultat=change,
+                        avkastning=rate, osebx=index.get("dag") if index.get("dato")==day else None)
+
+
+def establish_base(p, day, prior, errors):
+    """Bruk beholdningen før dagens handler, også ved forsinket kilde."""
+    prior_day = previous(day).isoformat()
+    if p.get("grunnlagsdato") != prior_day:
+        p["grunnlagsdato"] = prior_day
+        p["dagstart"] = p.get("dagshistorikk", {}).get(prior_day, {}).get("verdi")
+        p.pop("grunnlag", None)
+        if p["dagstart"] is None and not any(h.get("tid","").startswith(str(day)) for h in p["handler"]):
+            p["grunnlag"] = dict(kontanter=p["kontanter"],
+                                 antall={a["ticker"]:a["antall"] for a in p["beholdning"]})
+    snapshot = p.get("grunnlag")
+    if snapshot and snapshot["antall"].keys() <= prior.keys():
+        # Kontantene inkluderer allerede betalt kurtasje.
+        p["dagstart"] = money(snapshot["kontanter"] + sum(
+            money(n*prior[k]["kurs"]) for k,n in snapshot["antall"].items()))
+        # Fyll et hull etter uteblitt kveldsjobb bare med to dokumenterte sluttverdier.
+        history = p.setdefault("dagshistorikk", {})
+        previous_base = history.get(str(previous(previous(day))), {}).get("verdi")
+        if previous_base and prior_day not in history:
+            change, rate = daily_result(p["dagstart"], previous_base)
+            history[prior_day] = dict(verdi=p["dagstart"], dagstart=previous_base,
+                                      resultat=change, avkastning=rate, osebx=None)
+        # Oppdater kun gammel verdsetting, aldri dagens handler eller antall.
+        for a in p["beholdning"]:
+            q = prior.get(a["ticker"])
+            if q and a.get("tid", "") < q["tid"]:
+                a.update(kurs=q["kurs"], tid=q["tid"])
+        p.pop("grunnlag")
+    if not p.get("dagstart"):
+        errors.append("Mangler fullstendig porteføljeverdi ved forrige børsslutt")
+
+
 def process(p, now, prices, trade):
     positions = {a["ticker"]: a for a in p["beholdning"]}
     for pos in positions.values():
@@ -245,7 +304,8 @@ def process(p, now, prices, trade):
     p["signaler"] = signals
     p["statistikk"] = evaluate(p["handler"])
     value = money(p["kontanter"] + sum(money(x["kurs"]*x["antall"]) for x in positions.values()))
-    p.update(portefoljeverdi=value, dagens_resultat=money(value-p["dagstart"]),
+    change, rate = daily_result(value, p["dagstart"])
+    p.update(portefoljeverdi=value, dagens_resultat=change, dagsavkastning=rate,
              avkastning=round((value/p["startkapital"]-1)*100, 3))
     if prices:
         p["historikk"] = (p["historikk"] + [[now.isoformat(), value]])[-2000:]
@@ -278,25 +338,28 @@ def update(p, now, get=fetch, schedule=""):
         errors.append(name)
         return None
 
+    remember_close(p)
     p.setdefault("kurser", {})
     if p.get("dato") != str(day):
-        p.update(dato=str(day), dagstart=p["portefoljeverdi"], referanse={}, vurderinger={},
+        p.update(dato=str(day), dagstart=None, referanse={}, vurderinger={},
                  kurser={x["ticker"]: p["kurser"][x["ticker"]] for x in p["beholdning"]
                          if x["ticker"] in p["kurser"]})
     cutoff = now - timedelta(minutes=15)
     prior = {}
-    if not p["referanse"]:
+    if not p["referanse"] or p.get("grunnlag"):
         prior = load("Forrige børsdag", BASE+"PREVIOUS_TRADING_DAY/OSL",
                      lambda b: quotes(b, previous(day), cutoff, p["beholdning"])) or {}
         for pos in p["beholdning"]:
             prior_high = prior.get(pos["ticker"], {}).pop("periode_topp", None)
             if prior_high:
                 protect(pos, prior_high)
-        p["referanse"] = {k: q["kurs"] for k, q in prior.items()}
-        p["apning"] = {k: q["forste"] for k, q in prior.items()}
+        if prior and not p["referanse"]:
+            p["referanse"] = {k: q["kurs"] for k, q in prior.items()}
+            p["apning"] = {k: q["forste"] for k, q in prior.items()}
         for key, q in prior.items():
             if p["kurser"].get(key, {}).get("tid", "") < q["tid"]:
                 p["kurser"][key] = q
+    establish_base(p, day, prior, errors)
     if p.get("navnedato") != str(day):
         names = load("DNB · selskapsnavn", DNB, lambda raw: identities(
             raw, SHARES, set(p["kurser"]) | {x["ticker"] for x in p["handler"] + p["beholdning"]}))
@@ -324,7 +387,7 @@ def update(p, now, get=fetch, schedule=""):
             navn=p["navn"], forsinket=minute > (525 if morning else 1050), vurderinger=p.get("vurderinger", {}), hendelser=p["hendelser"], statistikk=p["statistikk"], beholdning=p["beholdning"],
             kilde=MARKET, forrige=str(previous(day)), avkastning=p["avkastning"],
             tid=p["sist_oppdatert"], verdi=p["portefoljeverdi"], kontanter=p["kontanter"],
-            resultat=p["dagens_resultat"], feil=errors, nyheter=p["nyheter"], meldinger=p["meldinger"],
+            dagsavkastning=p["dagsavkastning"], resultat=p["dagens_resultat"], feil=errors, nyheter=p["nyheter"], meldinger=p["meldinger"],
             kurser=p["referanse"] if morning else {k:q["kurs"] for k,q in prices.items()},
             referanse=p.get("apning", {}) if morning else p["referanse"],
             handler=[h for h in p["handler"] if h["tid"][:10] == str(day)])
@@ -337,6 +400,7 @@ def update(p, now, get=fetch, schedule=""):
             report["utvalg"] = shortlist(report, prior) if minute < 540 and prior else None
         else:
             report["oppfolging"] = follow_up(p.get("morgen"), day, prices)
+            remember_close(p)
     return True
 
 
