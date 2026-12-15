@@ -257,6 +257,9 @@ function overview(p) {
   showMetric(el('daily-rate'),rate,'%')
   showMetric(el('return'),p.avkastning,'%')
   const panel=el('comparison')
+  const version=JSON.stringify([p.osebx,p.dato,rate,p.avkastning,p.startkapital])
+  if(panel.chartVersion===version) return
+  panel.chartVersion=version
   panel.replaceChildren()
   showComparison(panel,p.osebx,p.dato,rate,p.avkastning,p.startkapital)
 }
@@ -298,10 +301,30 @@ function comparisonChart(parent,points) {
   if(points.length>1) draw('text',{x:332,y:149,'text-anchor':'end'}).textContent=format(points.at(-1).dato)
   const chart=add(parent,'div',null,'compare-chart')
   const legend=add(chart,'div')
-  add(legend,'b','Per-BørsHai')
-  add(legend,'b',points.some(p=>Number.isFinite(p.indeks))?'OSEBX':'OSEBX mangler')
+  const available=points.some(p=>Number.isFinite(p.indeks))
+  const portfolio=add(legend,available?'b':'button','Per-BørsHai')
+  const index=add(legend,available?'b':'button','OSEBX')
   chart.append(svg)
-  add(chart,'div','Start '+cash(points[0].verdi)+' · sluttverdier i NOK')
+  const caption=add(chart,'div','Start '+cash(points[0].verdi)+' · sluttverdier i NOK')
+  if(available) return
+
+  // TradingView viser bare indeksen. Den lokale grafen beholder sin egen skala.
+  const frame=document.createElement('iframe')
+  frame.title='OSEBX · TradingView · forsinkede dagskurser'
+  function select(showIndex) {
+    portfolio.setAttribute('aria-pressed',String(!showIndex))
+    index.setAttribute('aria-pressed',String(showIndex))
+    if(showIndex && !frame.isConnected) {
+      frame.src='osebx.html'
+      chart.insertBefore(frame,svg)
+    }
+    if(!showIndex) frame.remove()
+    svg.style.display=showIndex?'none':'block'
+    caption.style.display=showIndex?'none':'flex'
+  }
+  portfolio.onclick=()=>select(false)
+  index.onclick=()=>select(true)
+  select(false)
 }
 function showComparison(parent,index,day,rate,total,capital) {
   const panel=add(parent,'div',null,'benchmark-panel')
@@ -331,7 +354,9 @@ function showComparison(parent,index,day,rate,total,capital) {
     add(panel,'p','Ved siste børsslutt '+end.dato+' var samlet avkastning '+signed(then)+' % mot '+signed(index.total)+' % for OSEBX. Forskjell '+signed(then-index.total)+' pp.')
   }
   comparisonChart(panel,points)
-  if(index?.status || !points) add(panel,'p',index?.status||'Verifiserte OSEBX-data mangler for denne målingen.')
+  if(points?.length && !points.some(p=>Number.isFinite(p.indeks))) {
+    add(panel,'p','Velg OSEBX for å se forsinkede kurser fra TradingView. Sammenligningen mangler verifiserte sluttverdier.')
+  } else if(index?.status || !points) add(panel,'p',index?.status||'Verifiserte OSEBX-data mangler for denne målingen.')
   if(!index?.kilde) {
     const link=add(panel,'a','Euronext · OSEBX GR (indeksinformasjon)')
     link.href='https://live.euronext.com/en/product/indices/NO0007035327-XOSL'

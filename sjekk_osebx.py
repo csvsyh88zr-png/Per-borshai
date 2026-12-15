@@ -20,7 +20,7 @@ def check():
         curve = panel.locator('svg path[stroke="#ffce56"]')
         panel.locator("svg").wait_for(state="visible", timeout=5000)
         if not closes:
-            assert curve.count() == 0 and "OSEBX mangler" in panel.inner_text()
+            assert curve.count() == 0 and "mangler verifiserte sluttverdier" in panel.inner_text()
             raise SystemExit("Tom historikk. Grafen viser korrekt at OSEBX mangler.")
         assert index["fra"] == "2026-12-11" and len(points) >= 2
         assert index["dato"] == state["dato"] and not index["status"]
