@@ -1,5 +1,5 @@
 """Per-BørsHai – kun simulering. Alle beløp i NOK."""
-from rapport import breadth, shortlist, follow_up
+from rapport import dashboard, breadth, shortlist, follow_up
 from valuta import rates
 from kilder import DNB, identities
 import csv
@@ -89,6 +89,7 @@ def quotes(data, day, cutoff, holdings=()):
         if key in highs:
             q["periode_topp"] = highs[key]
         q["forste"] = first[key][1]
+        q["forste_tid"] = first[key][0].isoformat()
     return latest
 
 
@@ -328,6 +329,8 @@ def update(p, now, get=fetch, schedule=""):
             referanse=p.get("apning", {}) if morning else p["referanse"],
             handler=[h for h in p["handler"] if h["tid"][:10] == str(day)])
         report = p["morgen" if morning else "kveld"]
+        dashboard(report, p, prior if morning else prices, previous(day) if morning else day,
+                  previous, get, os.getenv("OSEBX_URL", ""))
         report["bredde"] = breadth(report)
         report["valuta"] = rates(get, day, errors)
         if morning:

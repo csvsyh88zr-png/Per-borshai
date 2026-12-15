@@ -27,6 +27,15 @@ jobs:
         env:
           SCHEDULE: ${{ github.event.schedule }}
           NEWSWEB_AUTHORIZED: ${{ vars.NEWSWEB_AUTHORIZED }}
+          OSEBX_URL: ${{ vars.OSEBX_URL }}
+      - name: Lag PDF av nye rapporter
+        timeout-minutes: 2
+        continue-on-error: true
+        run: |
+          if python3 -c 'from eksport import missing; exit(not any(missing()))'; then
+            python3 -m pip install --quiet playwright==1.62.0
+            python3 eksport.py
+          fi
       - name: Lagre simulering
         run: |
           git config user.name "Per-BorsHai"

@@ -123,6 +123,13 @@ function trades(parent,entries,p) {
         profit(row,(h.kurs-entry)*h.antall,entry*h.antall,'Før kurtasje')
       }
     }
+    if(p.verdi!=null) {
+      const why=h.type==='Kjøp' && h.endring!=null && h.poeng!=null?
+        'Oppgang på '+percent(h.endring)+' mot kjøpsgrensen på '+number(Math.max(.25,1-h.poeng))+' % med nyhetsvekt '+number(h.poeng)+'.':
+        h.ordre?'Ordren ble utløst ved '+priceText(h.ordre.kurs)+' og gjennomført etter at kursen nådde minst '+priceText(h.ordre.limit)+'.':h.detalj
+      if(why) add(row,'span',why)
+      for(const x of h.kilder||[]) source(row,x.tittel,x.url)
+    }
     add(row,'small','Handelskurs per '+quotedAt(h.tid)+' · '+h.grunn)
   }
   for(const a of p.beholdning||[]) {
@@ -202,7 +209,8 @@ function report(box,p,name) {
   }
   box.append(nav)
   if (!r) return line(box,name?'Kunne ikke åpne arkivfilen.':'Ingen rapport ennå. Neste rapport på en børsdag kl. '+(morning?'08.45':'17.30'))
-  narrative(box,{...r,navn:{...p.navn,...r.navn}},morning)
+  narrative(box,{startkapital:p.startkapital,...r,navn:{...p.navn,...r.navn}},morning)
+  reportActions(box,r)
 }
 function render(p) {
   if (el('rapport')) return report(el('rapport'),p)
