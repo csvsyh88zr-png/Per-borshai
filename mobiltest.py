@@ -119,6 +119,18 @@ def test(out):
             assert "−8,51 pp" in panel.inner_text() and "−19,00 pp" in panel.inner_text()
             assert panel.locator('path[stroke="#ffce56"]').get_attribute("d").count("M")==2
             assert panel.locator('path[stroke="#44e5a0"]').get_attribute("d").count("M")==1
+            # Isolert visningstest av nye rapportfelt, uten å endre arkiv eller eksport.
+            for kind in ("morgen", "kveld"):
+                page.evaluate("""([report,morning]) => {
+                  report.rotasjon={antall:2,malt:1,bedre:1,netto:12.5,
+                    dagens:{grunn:'Test av bytte',forskjell:12.5}}
+                  const box=document.querySelector('#rapport')
+                  box.replaceChildren()
+                  narrative(box,report,morning)
+                }""", [state[kind], kind=="morgen"])
+                assert "1 av 1 målte bytter" in page.inner_text("#rapport")
+                assert "12,50" in page.inner_text("#rapport")
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
             page.close()
 
 

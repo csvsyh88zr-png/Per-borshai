@@ -1,4 +1,5 @@
 """Per-BørsHai – kun simulering. Alle beløp i NOK."""
+from rotasjon import rotate, results
 from indeks import comparison
 from rapport import dashboard, breadth, shortlist, follow_up
 from valuta import rates
@@ -57,6 +58,7 @@ def fetch(url):
 
 def quotes(data, day, cutoff, holdings=()):
     since = {a["ticker"]: datetime.fromisoformat(a["tid"]) for a in holdings}
+    stats = {}
     highs = {}
     latest = {}
     first = {}
@@ -79,6 +81,16 @@ def quotes(data, day, cutoff, holdings=()):
                 price = float(row["MifidPrice"])
                 if (at.date() == day and at <= cutoff and 540 <= at.hour*60+at.minute < close(day)
                         and math.isfinite(price) and price > 0 and float(row["MifidQuantity"]) > 0):
+                    qty = float(row["MifidQuantity"])
+                    if not math.isfinite(qty*price):
+                        continue
+                    m = stats.setdefault(key, dict(volum=0, omsetning=0, handler_i_fil=0,
+                                                   maks=price, min=price))
+                    m["volum"] += qty
+                    m["omsetning"] += qty*price
+                    m["handler_i_fil"] += 1
+                    m["maks"] = max(m["maks"], price)
+                    m["min"] = min(m["min"], price)
                     if key in since and at > since[key]:
                         highs[key] = max(highs.get(key, 0), price)
                     if key not in first or at < first[key][0]:
@@ -87,6 +99,7 @@ def quotes(data, day, cutoff, holdings=()):
                         continue
                     latest[key] = dict(kurs=price, tid=at.isoformat())
     for key, q in latest.items():
+        q.update(stats[key])
         if key in highs:
             q["periode_topp"] = highs[key]
         q["forste"] = first[key][1]
@@ -231,6 +244,8 @@ def process(p, now, prices, trade):
     traded = {h["ticker"] for h in p["handler"] if h.get("tid","")[:10] == str(now.date())}
     for key in sorted(prices, key=priority):
         q = prices[key].copy()
+        for field in ("volum", "omsetning", "handler_i_fil", "maks", "min"):
+            q.pop(field, None)
         peak = q.pop("periode_topp", q["kurs"])
         price, stamp = q["kurs"], q["tid"]
         previous_quotes = (p["kurser"].get(key), positions.get(key))
@@ -301,6 +316,8 @@ def process(p, now, prices, trade):
         reasons[reason] = reasons.get(reason, 0)+1
         signals.append(dict(ticker=key, endring=round(change, 2) if change is not None else None,
                             signal=reason+detail, **q))
+    rotate(p, positions, {s["ticker"]: s for s in signals}, prices, now, trade, previous,
+           money, commission, protect)
     p["beholdning"] = list(positions.values())
     p["signaler"] = signals
     p["statistikk"] = evaluate(p["handler"])
@@ -393,6 +410,7 @@ def update(p, now, get=fetch, schedule=""):
             referanse=p.get("apning", {}) if morning else p["referanse"],
             handler=[h for h in p["handler"] if h["tid"][:10] == str(day)])
         report = p["morgen" if morning else "kveld"]
+        report["rotasjon"] = results(p, now, evening, prices, money)
         dashboard(report, p, prior if morning else prices)
         report["bredde"] = breadth(report)
         report["valuta"] = rates(get, day, errors)

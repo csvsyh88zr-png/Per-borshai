@@ -101,5 +101,7 @@ class Orders(unittest.TestCase):
             archive.writestr("Trades_Equities.csv",header+"".join(rows))
         prices = quotes(data.getvalue(),self.now.date(),self.now-timedelta(minutes=15),
                         [dict(ticker="EQNR",tid="2026-12-15T09:20:00+01:00")])
+        self.assertEqual(prices["EQNR"]["volum"],3)
+        self.assertEqual(prices["EQNR"]["omsetning"],410)
         self.assertEqual(prices["EQNR"]["kurs"],110)
         self.assertEqual(prices["EQNR"]["periode_topp"],120)

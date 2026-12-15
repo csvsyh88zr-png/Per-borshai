@@ -288,7 +288,7 @@ function narrative(box,r,morning) {
       element(top,'b',h.type,'tag')
       element(item,'b',number(h.antall)+' × '+priceText(h.kurs)+' = '+cash(h.kurs*h.antall))
       const entry=h.type==='Kjøp' && h.endring!=null && h.poeng!=null
-      const reason=entry?'Oppgang på '+percent(h.endring)+' mot en kjøpsgrense på '+number(Math.max(.25,1-h.poeng))+' % etter nyhetsvekting.':
+      const reason=h.bytte?readable(r,h.grunn):entry?'Oppgang på '+percent(h.endring)+' mot en kjøpsgrense på '+number(Math.max(.25,1-h.poeng))+' % etter nyhetsvekting.':
         h.grunn+(h.ordre?' · utløst ved '+priceText(h.ordre.kurs)+' med limit '+priceText(h.ordre.limit):'')
       element(item,'span',reason)
       element(item,'small',time(h.tid)+' · '+(h.kurtasje==null?'Ingen registrert kurtasje':'Kurtasje '+cash(h.kurtasje)))
@@ -296,6 +296,15 @@ function narrative(box,r,morning) {
     }
   }
   accounts(box,r,morning)
+  const stats=r.rotasjon
+  if(stats) {
+    const part=section(box,'Porteføljerotasjon')
+    paragraph(part,'Ved full portefølje vurderer vi ett bytte per børsdag. Kandidaten må få minst 70 av 100 poeng og slå aksjen med 20 poeng, eller 15 etter to rolige børsdager. Begge kurtasjer teller med.')
+    if(stats.dagens) paragraph(part,readable(r,stats.dagens.grunn)+' · '+(stats.dagens.forskjell==null?'Dagens effekt kan ikke måles ennå.':'Dagens forskjell mot å beholde aksjen var '+cash(stats.dagens.forskjell)+'.'))
+    if(stats.avbrutt) paragraph(part,'Siste avbrutte bytte · '+time(stats.avbrutt.slutt)+' · '+stats.avbrutt.status)
+    paragraph(part,stats.malt?stats.bedre+' av '+stats.malt+' målte bytter ga bedre resultat. Samlet forskjell etter kurtasje var '+cash(stats.netto)+'.':'Ingen målbare bytter ennå.')
+    paragraph(part,'Vi sammenligner med å beholde den solgte posten til siste observerte handel samme dag. Dette måler kortsiktig effekt. '+(stats.antall-stats.malt)+' bytter mangler sammenligningsgrunnlag.')
+  }
   if(!morning) {
     outlook(box,r,morning)
     planTomorrow(box,r)
