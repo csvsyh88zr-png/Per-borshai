@@ -5,6 +5,7 @@ import shutil
 import sys
 from tempfile import TemporaryDirectory
 from test_morgentreff import cycle
+from test_indeks import Index
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from rapport import breadth
@@ -23,6 +24,79 @@ def example(p):
     return evening
 
 
+def check_import(browser, state, width):
+    # Bruk den eksisterende regneprøven i en privat kontekst, uten å endre arkivet.
+    page = browser.new_page(viewport={"width":width, "height":844}, service_workers="block")
+    page.set_default_timeout(5000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(e))
+    fixture = Index()
+    fixture.setUp()
+    points = fixture.load()
+    for point in points["serie"]:
+        point.update(slutt=None, tid=None, indeks=None, indeksprosent=None)
+    points.update(kilde=None, dag=None, total=None, tid=None, slutt=None)
+    page.route("**/portfolio.json", lambda route: route.fulfill(json=dict(state, osebx=points)))
+    page.goto(os.getenv("TEST_URL","http://127.0.0.1:8061/")+"index.html")
+    panel = page.locator("#comparison")
+    yellow = panel.locator('svg path[stroke="#ffce56"]')
+    history = page.locator("#history").inner_text()
+    page.click("#osebx-editor > summary")
+    assert not yellow.count()
+    page.fill("#osebx-date", "2026-12-11")
+    page.fill("#osebx-level", "100,00")
+    page.click("#osebx-entry button")
+    assert "(1)" in page.inner_text("#osebx-count")
+    assert not yellow.count()
+
+    def upload(content):
+        page.set_input_files("#osebx-file", dict(name="test.csv", mimeType="text/csv", buffer=content))
+    upload(b"dato;sluttverdi\n14.12.2026;110,0\n12.12.2026;121")
+    page.wait_for_selector("#osebx-note.loss")
+    assert "(1)" in page.inner_text("#osebx-count")
+    # To manuelle sluttkurser skal alene gi to synlige linjer i samme SVG.
+    page.fill("#osebx-date", "2026-12-14")
+    page.fill("#osebx-level", "110,00")
+    page.click("#osebx-entry button")
+    graph = panel.locator(".compare-chart svg")
+    assert graph.count() == 1
+    paths = []
+    for color in ("#44e5a0", "#ffce56"):
+        line = graph.locator(f'path[stroke="{color}"]')
+        assert line.is_visible() and line.evaluate("el => el.getTotalLength() > 0")
+        paths.append(line.get_attribute("d"))
+    assert paths[0] != paths[1] and paths[0].split("L")[0] == paths[1].split("L")[0]
+    assert "−9,50 pp" in panel.inner_text()
+    assert not panel.locator(".compare-chart button, iframe").count()
+    assert page.locator("#history").inner_text() == history
+    page.reload()
+    yellow.wait_for()
+    page.click("#osebx-editor > summary")
+    assert "(2)" in page.inner_text("#osebx-count")
+    upload(b"Date,Close\n2026-12-14,110.0\n2026-12-15,121")
+    yellow.wait_for()
+    assert "−19,00 pp" in panel.inner_text()
+    assert panel.locator(".compare-chart svg").count()==1
+    assert not panel.locator(".compare-chart button, iframe").count()
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    with page.expect_download() as download:
+        page.click("#osebx-export")
+    saved = download.value.path().read_bytes()
+    assert "2026-12-15;121" in saved.decode("utf-8-sig")
+    page.reload()
+    yellow.wait_for()
+    page.click("#osebx-editor > summary")
+    page.click("#osebx-count")
+    page.once("dialog", lambda d: d.accept())
+    page.click('#osebx-list button[aria-label$="2026-12-11"]')
+    assert not yellow.count()
+    upload(saved)
+    yellow.wait_for()
+    assert not errors,errors
+    page.close()
+    print(width, "OSEBX-import OK")
+
+
 def test(out):
     state = json.loads(Path("portfolio.json").read_text())
     if not state.get("kveld"):
@@ -32,6 +106,8 @@ def test(out):
         test_evening = cycle(Path(tmp))["kveld"]
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"), args=["--no-sandbox"])
+        for width in (320, 1280):
+            check_import(browser, state, width)
         for width in (320, 375, 390, 430):
             page = browser.new_page(viewport={"width":width, "height":844}, is_mobile=True, has_touch=True)
             errors = []
@@ -109,20 +185,37 @@ def test(out):
                 assert not errors,errors
                 print(width,url)
             # Isolert regnetest etter visning av de faktiske rapportene.
-            page.evaluate("""() => {
+            fixture = Index()
+            fixture.setUp()
+            page.evaluate("""data => {
               const target=document.createElement('div')
               target.id='comparison-test'
               document.body.append(target)
-              const serie=[{dato:'2026-12-11',verdi:20000,indeks:20000},
-                           {dato:'2026-12-14',verdi:20100,indeks:null},
-                           {dato:'2026-12-15',verdi:20400,indeks:24200}]
-              showComparison(target,{serie,dato:'2026-12-15',fra:'2026-12-11',sammenlignbar:true,
-                dag:10,total:21},'2026-12-15',1.492537,2,20000)
-            }""")
+              showComparison(target,data,data.dato,1.492537,2,20000)
+            }""", fixture.from_archive())
             panel = page.locator("#comparison-test")
             assert "−8,51 pp" in panel.inner_text() and "−19,00 pp" in panel.inner_text()
-            assert panel.locator('path[stroke="#ffce56"]').get_attribute("d").count("M")==2
-            assert panel.locator('path[stroke="#44e5a0"]').get_attribute("d").count("M")==1
+            chart = panel.locator(".compare-chart")
+            assert chart.locator("svg").count()==1 and not chart.locator("button,iframe").count()
+            assert "0 %" in chart.inner_text() and "−19,00 pp" in chart.inner_text()
+            paths = [chart.locator(f'path[stroke="{color}"]').get_attribute("d")
+                     for color in ("#44e5a0", "#ffce56")]
+            assert paths[0].split("L")[0] == paths[1].split("L")[0]
+            assert all(path.count("L")==2 for path in paths)
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            page.evaluate("""data => {
+              const target=document.querySelector('#comparison-test')
+              target.replaceChildren()
+              const series=sharedReturns(data,20000)
+              series[1].indeks=null
+              comparisonChart(target,series,true)
+            }""", fixture.load())
+            assert chart.locator('path[stroke="#ffce56"]').get_attribute("d").count("M")==2
+            assert chart.locator('path[stroke="#44e5a0"]').get_attribute("d").count("M")==1
+            del fixture.data["closes"]["2026-12-14"]
+            assert page.evaluate("index=>sharedReturns(index,20000)", fixture.load()) is None
+            del fixture.data["closes"]["2026-12-11"]
+            assert page.evaluate("index=>sharedReturns(index,20000)", fixture.load()) is None
             # Isolert visningstest av nye rapportfelt, uten å endre arkiv eller eksport.
             for kind in ("morgen", "kveld"):
                 page.evaluate("""([report,morning]) => {

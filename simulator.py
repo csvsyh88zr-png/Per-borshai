@@ -329,6 +329,13 @@ def process(p, now, prices, trade):
         p["historikk"] = (p["historikk"] + [[now.isoformat(), value]])[-2000:]
 
 
+def apply_index(p, index):
+    p["osebx"] = index
+    for point in index.get("serie", []):
+        if "dag" in point:
+            p["dagshistorikk"][point["dato"]]["osebx"] = point["dag"]
+
+
 def update(p, now, get=fetch, schedule="", index_file=None, archive_dir=None):
     day = now.date()
     minute = now.hour*60+now.minute
@@ -345,7 +352,15 @@ def update(p, now, get=fetch, schedule="", index_file=None, archive_dir=None):
 
     morning = minute < 1050 and missing("morgen")
     evening = minute >= 1050
-    if (minute < 540 and not morning) or (evening and not missing("kveld")):
+    if evening and not missing("kveld"):
+        # Reservekjøringen kan reparere grafen uten ny rapport, nettverkskall eller handel.
+        if index_file and os.getenv("OSEBX_AUTHORIZED") == "1":
+            index = comparison(p, now, True, None, close, previous, index_file, archive_dir)
+            if index.get("verifisert") and index["serie"] != (p.get("osebx") or {}).get("serie"):
+                apply_index(p, index)
+                return True
+        return False
+    if minute < 540 and not morning:
         return False
     if end+15 <= minute < 1050:
         return False
@@ -425,10 +440,8 @@ def update(p, now, get=fetch, schedule="", index_file=None, archive_dir=None):
         else:
             review_day(p, report, day, prices, archive_dir)
             remember_close(p)
-        p["osebx"] = report["osebx"] = comparison(p, now, evening, get, close, previous, index_file)
-        for point in p["osebx"].get("serie", []):
-            if "dag" in point:
-                p["dagshistorikk"][point["dato"]]["osebx"] = point["dag"]
+        report["osebx"] = comparison(p, now, evening, get, close, previous, index_file, archive_dir)
+        apply_index(p, report["osebx"])
     return True
 
 
