@@ -1,0 +1,15 @@
+name: OSEBX kildekontroll
+on:
+  push:
+    branches: [osebx-vilkar]
+permissions:
+  contents: read
+jobs:
+  sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python3 kildekontroll.py
