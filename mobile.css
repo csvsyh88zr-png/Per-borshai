@@ -48,3 +48,7 @@ body:not(.report){padding:12px}
 body:not(.report) .card{padding:14px}
 .holding{margin-inline:0;padding:10px}
 }
+.limits{margin-top:6px;font-variant-numeric:tabular-nums}
+.limits strong,.limits small{display:block;font-size:14px;line-height:1.55}
+.limits strong{color:#f4cc77}
+.limits small{color:#c0ccdd}

@@ -64,6 +64,17 @@ const validPrice=n=>Number.isFinite(n)&&n>0
 const quotedAt=stamp=>stamp && Number.isFinite(Date.parse(stamp))?time(stamp):'Tid mangler'
 const priceText=n=>n.toLocaleString('nb-NO',{minimumFractionDigits:2,maximumFractionDigits:6})+' kr'
 const cash=n=>n.toLocaleString('nb-NO',{minimumFractionDigits:2,maximumFractionDigits:2})+' kr'
+function protection(box,a) {
+  const order=a.ordre
+  const limits=add(box,'div',null,'limits')
+  const amount=n=>validPrice(n)?priceText(n):'Ikke registrert'
+  add(limits,'strong',order?'Ventende salgsordre':a.salgslimit?
+    (a.glidende?'Glidende gevinstsikring aktiv':'Stop-loss aktiv'):'Venter på regeloppdatering')
+  add(limits,'small','Toppkurs '+amount(a.topp))
+  add(limits,'small','Salgsgrense '+amount(a.stopp)+' · Salgslimit '+amount(order?.limit??a.salgslimit))
+  if(order) add(limits,'small',order.grunn+' · opprettet '+quotedAt(order.opprettet)+
+    '. Venter på ny gyldig kurs på eller over limiten.')
+}
 function holding(box,a,p) {
   const card=add(box,'div',null,'holding')
   const title=add(card,'div',null,'holding-title')
@@ -83,7 +94,7 @@ function holding(box,a,p) {
   if(current && entry) profit(card,value-a.antall*a.inngang,a.antall*a.inngang,'Urealisert')
   else add(card,'small','Gevinst og tap kan ikke beregnes.')
   add(card,'small',current?'Kurs per '+quotedAt(a.tid)+' · norsk tid':'Kursoppdatering mangler')
-  if(a.stopp && p.verdi!=null) add(card,'small','Stoppgrense '+kr(a.stopp))
+  if(p.verdi!=null) protection(card,a)
 }
 function holdings(box,p) {
   box.replaceChildren()
@@ -103,6 +114,7 @@ function trades(parent,entries,p) {
     add(row,'span',h.type+' · '+number(h.antall)+' × '+(validPrice(h.kurs)?priceText(h.kurs)+' = '+cash(h.kurs*h.antall):'Kurs mangler')+fee(h))
     if(h.type==='Kjøp') opened.set(h.ticker,{h,row})
     if(h.type==='Salg') {
+      if(h.ordre) add(row,'small','Utført · ordre fra '+quotedAt(h.ordre.opprettet)+' · limit '+priceText(h.ordre.limit))
       const buy=opened.get(h.ticker)?.h
       opened.delete(h.ticker)
       const entry=h.inngang??(buy?.antall===h.antall?buy.kurs:null)
@@ -208,7 +220,14 @@ function render(p) {
   holdings(el('positions'),p)
   el('day').className=tone(p.dagens_resultat)
   el('return').className=tone(p.avkastning)
-  rows(el('stop'),p.beholdning.map(a=>[company(p,a.ticker)+' · Stopp '+kr(a.stopp)+' · Topp '+kr(a.topp)]),'Ingen åpne posisjoner')
+  const orders=el('stop')
+  orders.replaceChildren()
+  if(!p.beholdning.length) line(orders,'Ingen åpne posisjoner')
+  for(const a of p.beholdning) {
+    const row=add(orders,'div',null,'row')
+    add(row,'strong',company(p,a.ticker))
+    protection(row,a)
+  }
   rows(el('signals'),Object.entries(p.kurser||{}).sort().map(([key,q])=>{
     const s = p.signaler?.find(x=>x.ticker===key)
     const change = s?.endring != null ? ' · '+number(s.endring)+' %' : ''
