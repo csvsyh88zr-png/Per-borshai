@@ -1,0 +1,16 @@
+name: Test av OSEBX-innbygging
+on:
+  push:
+    branches: [osebx-widget-test]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: pip install -q playwright beautifulsoup4
+      - run: python widget_check.py
