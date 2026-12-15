@@ -76,6 +76,8 @@ Kveldsrapportens søyler måler prosentvis endring fra første observerte ordin�
 
 ### OSEBX
 
+Når sammenligningsserien mangler, velg **OSEBX** i tegnforklaringen for å vise [TradingViews offisielle grafmodul](https://www.tradingview.com/widget-docs/widgets/charts/advanced-chart/) for [OSL:OSEBX](https://www.tradingview.com/symbols/OSL-OSEBX/). Velg **Per-BørsHai** for å gå tilbake i samme grafområde. TradingView lastes først ved valg av OSEBX. Modulen har egen tidsskala og viser forsinkede dagskurser. [Nettlesertesten](https://github.com/csvsyh88zr-png/Per-borshai/actions/runs/49648850053) viste 15 minutters forsinkelse. Ingen verdier kopieres fra modulen til historikk, avkastningstabell eller rapporter.
+
 Ingen kilde med bekreftet tillatelse til offentlig visning av en gratis OSEBX-serie er tilkoblet. [Kildekontroll](https://github.com/csvsyh88zr-png/Per-borshai/actions/runs/49584723740) omfattet SSB, Norges Bank og [Euronext](https://live.euronext.com/en/product/indices/NO0007035327-XOSL). [Euronexts lisensinformasjon](https://www.euronext.com/en/euronext-indices/index-licensing-for-benchmarking) gir ikke i seg selv tillatelse til publisering her.
 
 [Kildekontroll i GitHub Actions 15.12.2026](https://github.com/csvsyh88zr-png/Per-borshai/actions/runs/49646491527) for daglige sluttkurser fra 11.12.2026
