@@ -5,7 +5,7 @@ Startkapital 20 000 NOK. Valgte regler er eksempler og er ikke validert for løn
 
 ## Drift
 
-GitHub Actions kjører på main med Europe/Oslo. Planlagt kl. 08.17, 08.37 og 08.52, deretter hvert kvarter 09.04–16.34 og kl. 17.30 og 17.52 på hverdager. Python filtrerer fridager og onsdag før påske (slutt 13.10). Kalenderen følger ordinære regler og må kontrolleres årlig mot [Euronext](https://live.euronext.com/en/resources/trading-hours-holidays). Ekstraordinære stengninger er ikke modellert. GitHub kan forsinke eller hoppe over jobber. Kontroller Actions ved manglende data, særlig etter lang inaktivitet. Jobben trenger skrivetilgang til portfolio.json og rapporter/ på main. På github.io leses filen fra offentlig main siden bot-commits ikke automatisk bygger Pages på nytt.
+GitHub Actions kjører på main med Europe/Oslo. Planlagt kl. 08.45 og 08.52, deretter hvert kvarter 09.04–16.34 og kl. 17.30 og 17.52 på hverdager. Python filtrerer fridager og onsdag før påske (slutt 13.10). Kalenderen følger ordinære regler og må kontrolleres årlig mot [Euronext](https://live.euronext.com/en/resources/trading-hours-holidays). Ekstraordinære stengninger er ikke modellert. GitHub kan forsinke eller hoppe over jobber. Kontroller Actions ved manglende data, særlig etter lang inaktivitet. Jobben trenger skrivetilgang til portfolio.json og rapporter/ på main. På github.io leses filen fra offentlig main siden bot-commits ikke automatisk bygger Pages på nytt.
 
 ## Oppdateringsknapp
 
@@ -51,6 +51,10 @@ Python 3.11 eller nyere. Kjør `python3 -m unittest` og `python3 -m http.server`
 ## Morgenanalyse og kveldsevaluering
 
 Rapportene bruker regelbasert norsk tekst og lagrer vurderingsgrunnlaget med hver rapport. Markedsbredden teller alle observerte papirer med sammenlignbare kurser likt. Medianen er ingen indeksavkastning. Kursene er siste observerte ordinære handler.
+
+Morgenanalysen er planlagt kl. 08.45 norsk tid med reserveforsøk kl. 08.52. Ved forsinkelser lagres faktisk tidspunkt. Den første rapporten lagres i `rapporter/ÅÅÅÅ-MM-DD-morgen.json` med dato, tid og feltet `utvalg`. Hver kandidat har identitet, referansekurs, observasjonstid og forventet retning. Den eksisterende modellen velger kun kandidater for videre oppgang. En sen rapport fra kl. 09.00 gir ingen forhåndsprognose.
+
+Kl. 17.30 bruker kveldsrapporten morgenfilen fra samme børsdag. Hvis filen mangler, kan den bruke en datert analyse i porteføljen fra før åpning. Feltet `oppfolging` viser utfallet per aksje. `morgentreff` i porteføljen inneholder ett resultat per analysert dag, og `samlet_morgentreff` i hver nye kveldsrapport viser antall treff delt på antall målbare vurderinger til og med den dagen. Tomt grunnlag gir ingen prosent. Tidligere resultater kan gjenopprettes fra daterte rapportpar med lagrede forhåndsvalg og dagskurser. Rapportene 14. og 15. desember 2026 ble opprettet etter åpning, kl. 11.04 og 10.11. De inneholder ingen forhåndsvalg og teller ikke med.
 
 Morgenutvalget fryses ved første rapport før kl. 09.00 norsk tid. Ingen utvelgelse i ettertid. For hvert papir kreves bekreftet navn, siste kurs fra forrige børsdag, 1–5 % oppgang fra dagens første observasjon den børsdagen, pris innen kjøpsbudsjettet, positiv selskapsmelding, ingen negativ selskapsmelding og minst ett samlet nyhetspoeng. Inntil fem rangeres etter prosentvis endring pluss nyhetspoeng. Handelssimulatoren vurderer fortsatt hele universet.
 

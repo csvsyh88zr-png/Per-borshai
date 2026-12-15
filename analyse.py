@@ -181,11 +181,14 @@ def archive(p, directory=Path("rapporter")):
             continue
         day = datetime.strptime(r["tid"], "%d.%m.%Y %H:%M").date()
         name = f"{day}-{kind}.json"
-        if name in index:
-            continue
-        directory.mkdir(exist_ok=True)
         path = directory/name
         if not path.exists():
-            path.write_text(json.dumps(r, ensure_ascii=False, allow_nan=False))
+            directory.mkdir(exist_ok=True)
+            data = json.dumps(r, ensure_ascii=False, allow_nan=False)
+            try:
+                with path.open("x") as output:
+                    output.write(data)
+            except FileExistsError:
+                pass
         index.add(name)
     p["arkiv"] = sorted(index, reverse=True)

@@ -37,7 +37,11 @@ def export(page, path, destination):
     }""")
     page.set_viewport_size({"width":1040,"height":1400})
     page.locator("body").evaluate("body=>body.classList.add('snapshot')")
-    page.screenshot(path=str(destination.with_suffix(".jpg")),quality=88,full_page=True)
+    image = destination.with_suffix(".jpg")
+    if not image.exists():
+        page.screenshot(path=str(image),quality=88,full_page=True)
+    if destination.exists():
+        return
     page.emulate_media(media="print")
     pdf = page.pdf(format="A4", print_background=True, prefer_css_page_size=True)
     if len(pdf)<10000:
