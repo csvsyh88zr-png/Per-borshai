@@ -40,6 +40,7 @@ def check_import(browser, state, width):
     page.goto(os.getenv("TEST_URL","http://127.0.0.1:8061/")+"index.html")
     panel = page.locator("#comparison")
     yellow = panel.locator('svg path[stroke="#ffce56"]')
+    history = page.locator("#history").inner_text()
     page.click("#osebx-editor > summary")
     assert not yellow.count()
     page.fill("#osebx-date", "2026-12-11")
@@ -53,6 +54,25 @@ def check_import(browser, state, width):
     upload(b"dato;sluttverdi\n14.12.2026;110,0\n12.12.2026;121")
     page.wait_for_selector("#osebx-note.loss")
     assert "(1)" in page.inner_text("#osebx-count")
+    # To manuelle sluttkurser skal alene gi to synlige linjer i samme SVG.
+    page.fill("#osebx-date", "2026-12-14")
+    page.fill("#osebx-level", "110,00")
+    page.click("#osebx-entry button")
+    graph = panel.locator(".compare-chart svg")
+    assert graph.count() == 1
+    paths = []
+    for color in ("#44e5a0", "#ffce56"):
+        line = graph.locator(f'path[stroke="{color}"]')
+        assert line.is_visible() and line.evaluate("el => el.getTotalLength() > 0")
+        paths.append(line.get_attribute("d"))
+    assert paths[0] != paths[1] and paths[0].split("L")[0] == paths[1].split("L")[0]
+    assert "−9,50 pp" in panel.inner_text()
+    assert not panel.locator(".compare-chart button, iframe").count()
+    assert page.locator("#history").inner_text() == history
+    page.reload()
+    yellow.wait_for()
+    page.click("#osebx-editor > summary")
+    assert "(2)" in page.inner_text("#osebx-count")
     upload(b"Date,Close\n2026-12-14,110.0\n2026-12-15,121")
     yellow.wait_for()
     assert "−19,00 pp" in panel.inner_text()
