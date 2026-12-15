@@ -9,6 +9,7 @@ jobs:
       info: ${{ steps.sources.outputs.info }}
     steps:
       - uses: actions/checkout@v4
+      - run: python3 -m pip install pypdf
       - id: sources
         run: python3 check.py
   results:
