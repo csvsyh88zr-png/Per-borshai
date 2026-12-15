@@ -329,7 +329,7 @@ def process(p, now, prices, trade):
         p["historikk"] = (p["historikk"] + [[now.isoformat(), value]])[-2000:]
 
 
-def update(p, now, get=fetch, schedule=""):
+def update(p, now, get=fetch, schedule="", index_file=None):
     day = now.date()
     minute = now.hour*60+now.minute
     end = close(day)
@@ -419,9 +419,10 @@ def update(p, now, get=fetch, schedule=""):
         else:
             report["oppfolging"] = follow_up(p.get("morgen"), day, prices)
             remember_close(p)
-        p["osebx"] = report["osebx"] = comparison(p, now, evening, get, close, previous)
-        if evening and str(day) in p["dagshistorikk"]:
-            p["dagshistorikk"][str(day)]["osebx"] = p["osebx"].get("dag")
+        p["osebx"] = report["osebx"] = comparison(p, now, evening, get, close, previous, index_file)
+        for point in p["osebx"].get("serie", []):
+            if "dag" in point:
+                p["dagshistorikk"][point["dato"]]["osebx"] = point["dag"]
     return True
 
 
@@ -429,6 +430,6 @@ if __name__ == "__main__":
     path = Path("portfolio.json")
     state = json.loads(path.read_text())
     archive(state)
-    if update(state, datetime.now(OSLO), schedule=os.getenv("SCHEDULE", "")):
+    if update(state, datetime.now(OSLO), schedule=os.getenv("SCHEDULE", ""), index_file=Path("osebx.json")):
         archive(state)
         path.write_text(json.dumps(state, ensure_ascii=False, indent=2, allow_nan=False)+"\n")

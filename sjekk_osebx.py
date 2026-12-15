@@ -1,0 +1,42 @@
+"""Kontroller en godkjent kilde mot forsiden uten å skrive portefølje eller rapporter."""
+import json
+import os
+import shutil
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+
+def check():
+    state = json.loads(Path("portfolio.json").read_text())
+    closes = json.loads(Path("osebx.json").read_text()).get("closes", {})
+    index = state["osebx"]
+    points = index["serie"]
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
+        page = browser.new_page(service_workers="block")
+        page.goto(os.getenv("TEST_URL", "http://127.0.0.1:8061/"))
+        panel = page.locator("#comparison")
+        curve = panel.locator('svg path[stroke="#ffce56"]')
+        panel.locator("svg").wait_for(state="visible", timeout=5000)
+        if not closes:
+            assert curve.count() == 0 and "mangler verifiserte sluttverdier" in panel.inner_text()
+            raise SystemExit("Tom historikk. Grafen viser korrekt at OSEBX mangler.")
+        assert index["fra"] == "2026-12-11" and len(points) >= 2
+        assert index["dato"] == state["dato"] and not index["status"]
+        base = closes[index["fra"]]
+        for point in points:
+            assert point["indeks"] == round(state["startkapital"] * closes[point["dato"]] / base, 2)
+        curve.wait_for(state="visible", timeout=5000)
+        assert curve.get_attribute("d").count("L") == len(points) - 1
+        rows = panel.locator("tbody tr")
+        for row, value, unit in ((1, index["total"], "%"),
+                                 (2, state["avkastning"] - index["total"], "pp")):
+            expected = page.evaluate("value => signed(value)", value)
+            assert rows.nth(row).locator("td").last.inner_text() == expected + " " + unit
+        print(index["kilde"], index["dato"], index["slutt"], len(points), "børsdager")
+        browser.close()
+
+
+if __name__ == "__main__":
+    check()

@@ -52,7 +52,7 @@ def series(history, index, start, end, capital, close):
     return points
 
 
-def comparison(p, now, evening, get, close, previous):
+def comparison(p, now, evening, get, close, previous, index_file=None):
     if not p["handler"]:
         return dict(status="Ingen første handel å knytte sammenligningen til.")
     start = previous(datetime.fromisoformat(p["handler"][0]["tid"]).date())
@@ -65,8 +65,18 @@ def comparison(p, now, evening, get, close, previous):
     if os.getenv("OSEBX_AUTHORIZED") == "1" and public_url(url):
         info["kilde"] = url
         try:
-            index = verified(json.loads(get(url)), now, close)
-            info["hentet"] = now.isoformat()
+            saved = json.loads(index_file.read_text()) if index_file else {}
+            if saved.get("kilde") == url:
+                index = verified(saved, now, close)
+            if evening and str(end) not in index:
+                incoming = verified(json.loads(get(url)), now, close)
+                index.update({k: v for k, v in incoming.items() if str(start) <= k <= str(end)})
+                info["hentet"] = now.isoformat()
+                if index_file and index:
+                    data = dict(kilde=url, symbol="OSEBX", isin=ISIN, currency="NOK",
+                                closes={k: v["kurs"] for k, v in index.items()},
+                                timestamps={k: v["tid"] for k, v in index.items()})
+                    index_file.write_text(json.dumps(data, indent=2, sort_keys=True)+"\n")
             status = "" if str(end) in index else "Siste sluttverdi mangler."
             if str(start) not in index:
                 status = "Indeksverdien ved oppstart mangler."
@@ -80,6 +90,12 @@ def comparison(p, now, evening, get, close, previous):
     levels = {key:row["kurs"] for key,row in index.items()}
     rates = benchmark(dict(symbol="OSEBX",currency="NOK",closes=levels),
                       str(end),str(previous(end)),str(start)) or {}
+    # Bruk urundede indeksnivåer også når historikken kommer forsinket.
+    for point in points:
+        key = point["dato"]
+        prior = str(previous(date.fromisoformat(key)))
+        if key in history and key in levels and prior in levels:
+            point["dag"] = 100 * (levels[key] / levels[prior] - 1)
     comparable = bool(points and points[-1]["verdi"] is not None)
     return dict(info, status=status, serie=points, fra=str(start), dato=str(end),
                 dag=rates.get("dag"), total=rates.get("total"), sammenlignbar=comparable)

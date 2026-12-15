@@ -1,5 +1,7 @@
 """Kun numeriske testverdier. Ingen markedsdata lagres."""
-from datetime import datetime
+from datetime import datetime, timedelta
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 import json
@@ -27,6 +29,8 @@ class Index(TestCase):
         self.assertEqual(result["fra"],"2026-12-11")
         self.assertAlmostEqual(result["dag"],10)
         self.assertAlmostEqual(result["total"],21)
+        for point in result["serie"][1:]:
+            self.assertAlmostEqual(point["dag"], 10)
         self.assertEqual([(x["verdi"],x["indeks"]) for x in result["serie"]],
                          [(20000,20000),(20100,22000),(20400,24200)])
 
@@ -35,13 +39,37 @@ class Index(TestCase):
         result=self.load()
         self.assertIsNone(result["dag"])
         self.assertIsNone(result["serie"][1]["indeks"])
+        self.assertTrue(all("dag" not in point for point in result["serie"]))
         del self.data["closes"]["2026-12-11"]
         result=self.load()
         self.assertIsNone(result["total"])
         self.assertTrue(all(x["indeks"] is None for x in result["serie"]))
 
-    def test_morning(self):
-        result=self.load(False)
+    def test_evening_cache_and_read_only_morning(self):
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, OSEBX_AUTHORIZED="1",
+                                                       OSEBX_URL="https://example.org/data"):
+            path = Path(tmp) / "osebx.json"
+            path.write_text("{}")
+            def read(evening, get=self.fail):
+                return comparison(self.state, self.now, evening, get, close, previous, path)
+            self.assertIsNone(read(False)["total"])
+            previous_closes = self.data["closes"].copy()
+            today = str(self.now.date())
+            latest = {today: previous_closes.pop(today)}
+            self.now -= timedelta(days=1)
+            read(True, lambda url: json.dumps(dict(self.data, closes=previous_closes)))
+            self.assertEqual(json.loads(path.read_text())["closes"], previous_closes)
+            self.now += timedelta(days=1)
+            read(True, lambda url: json.dumps(dict(self.data, closes=latest)))
+            self.assertEqual(json.loads(path.read_text())["closes"], self.data["closes"])
+            self.assertAlmostEqual(read(True)["total"], 21)
+            result = read(False)
+            self.assertAlmostEqual(result["total"], 10)
+            self.now = self.now.replace(day=16)
+            failed = read(True, lambda url: b"")
+            self.assertIsNone(failed["total"])
+            self.assertEqual(failed["serie"][-2]["indeks"], 24200)
+            self.assertEqual(json.loads(path.read_text())["closes"], self.data["closes"])
         self.assertEqual(result["dato"],"2026-12-14")
         self.assertEqual(len(result["serie"]),2)
 
