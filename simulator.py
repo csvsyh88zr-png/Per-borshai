@@ -1,7 +1,7 @@
 """Per-BørsHai – kun simulering. Alle beløp i NOK."""
 from rotasjon import rotate, results
 from indeks import comparison
-from rapport import dashboard, breadth, shortlist, follow_up
+from rapport import archived, dashboard, breadth, shortlist, review_day
 from valuta import rates
 from kilder import DNB, identities
 import csv
@@ -329,14 +329,19 @@ def process(p, now, prices, trade):
         p["historikk"] = (p["historikk"] + [[now.isoformat(), value]])[-2000:]
 
 
-def update(p, now, get=fetch, schedule="", index_file=None):
+def update(p, now, get=fetch, schedule="", index_file=None, archive_dir=None):
     day = now.date()
     minute = now.hour*60+now.minute
     end = close(day)
-    if not end or minute < 497:
+    if not end or minute < 525:
         return False
     def missing(kind):
         return not p.get(kind, {}).get("tid", "").startswith(now.strftime("%d.%m.%Y "))
+
+    if archive_dir is not None and minute < 1050 and missing("morgen"):
+        saved = archived(archive_dir, day, "morgen")
+        if saved:
+            p["morgen"] = saved
 
     morning = minute < 1050 and missing("morgen")
     evening = minute >= 1050
@@ -415,9 +420,10 @@ def update(p, now, get=fetch, schedule="", index_file=None):
         report["bredde"] = breadth(report)
         report["valuta"] = rates(get, day, errors)
         if morning:
+            report["dato"] = day.isoformat()
             report["utvalg"] = shortlist(report, prior) if minute < 540 and prior else None
         else:
-            report["oppfolging"] = follow_up(p.get("morgen"), day, prices)
+            review_day(p, report, day, prices, archive_dir)
             remember_close(p)
         p["osebx"] = report["osebx"] = comparison(p, now, evening, get, close, previous, index_file)
         for point in p["osebx"].get("serie", []):
@@ -430,6 +436,7 @@ if __name__ == "__main__":
     path = Path("portfolio.json")
     state = json.loads(path.read_text())
     archive(state)
-    if update(state, datetime.now(OSLO), schedule=os.getenv("SCHEDULE", ""), index_file=Path("osebx.json")):
+    if update(state, datetime.now(OSLO), schedule=os.getenv("SCHEDULE", ""), index_file=Path("osebx.json"),
+              archive_dir=Path("rapporter")):
         archive(state)
         path.write_text(json.dumps(state, ensure_ascii=False, indent=2, allow_nan=False)+"\n")

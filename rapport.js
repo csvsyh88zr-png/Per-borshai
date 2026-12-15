@@ -73,7 +73,7 @@ function morningPicks(box,r) {
     const card=element(part,'article')
     element(card,'h4',(i+1)+'. '+x.navn+' ('+x.ticker+')')
     element(card,'strong',kr(x.kurs)+' · '+percent(x.endring),'price')
-    paragraph(card,'Siste observerte handel '+time(x.tid)+' norsk tid.')
+    paragraph(card,'Forventet '+(x.retning==='ned'?'nedgang':'oppgang')+' fra siste observerte handel '+time(x.tid)+' norsk tid.')
     element(card,'h5','Hvorfor denne aksjen?')
     paragraph(card,'Aksjen steg fra '+kr(x.fra)+' til '+kr(x.kurs)+' gjennom forrige børsdag. Nyhetene ga samlet '+number(x.poeng)+' poeng. '+(r.bredde && x.endring>r.bredde.median?'Oppgangen var sterkere enn medianen blant papirene med sammenlignbare kurser.':'Utvalget bygger på kombinasjonen av kursoppgang og positiv selskapsinformasjon.'))
     for(const e of x.nyheter) source(card,e.tittel+' · '+e.kilde+' · '+time(e.tid),e.url)
@@ -98,16 +98,34 @@ function morningPicks(box,r) {
 function review(box,r) {
   const part=section(box,'Traff morgenanalysen?')
   const f=r.oppfolging
-  if(!f) return paragraph(part,'Det finnes ingen lagret analyse fra før åpning samme dag som kan vurderes. Treffsikkerheten er ukjent.')
+  const total=r.samlet_morgentreff
+  if(total) {
+    element(part,'strong',total.antall?
+      'Siden oppstart · '+number(total.prosent)+' % ('+total.treff+' av '+total.antall+')':
+      'Siden oppstart · ingen målbare vurderinger')
+  }
+  if(!f) {
+    if(r.uten_utvalg) return paragraph(part,'Morgenrapporten fra '+r.uten_utvalg+
+      (r.uten_utvalg.slice(-5)>='09:00'?' ble laget etter åpning.':' manglet et verifisert utvalg.')+
+      ' Dagen er ikke med i treffsikkerheten.')
+    return paragraph(part,'Ingen lagret analyse fra før åpning samme dag. Dagens treffsikkerhet er ukjent.')
+  }
   if(!f.resultater.length) return paragraph(part,'Morgenens utvalg var tomt. Det er ingen forventninger å måle i kveld.')
-  paragraph(part,'Utvalget fra '+f.tid+' er låst. Vi teller oppgang fra morgenens referansekurs til siste observerte handel som treff. Uendret kurs teller ikke som treff. Manglende kurser holdes utenfor.')
-  paragraph(part,f.antall?f.treff+' av '+f.antall+' målbare aksjer steg ('+number(100*f.treff/f.antall)+' %). '+(f.resultater.length-f.antall)+' manglet kurs. Én dag er for lite til å bedømme strategien.':'Ingen av aksjene har en bekreftet kurs fra dagens handel.')
-  for(const [i,{aksje:x,siste,endring}] of f.resultater.entries()) {
+  element(part,'h4',f.antall?'I dag · '+number(f.prosent??100*f.treff/f.antall)+' % ('+f.treff+' av '+f.antall+')':'I dag · ingen målbare vurderinger')
+  paragraph(part,'Vi sammenligner referansekursene fra '+f.tid+' med siste observerte handel samme dag. Uendret kurs gir bom. Manglende kurser holdes utenfor.')
+  for(const [i,{aksje:x,siste,endring,treff}] of f.resultater.entries()) {
     const card=element(part,'article')
     element(card,'h4',(i+1)+'. '+x.navn+' ('+x.ticker+')')
+    const down=x.retning==='ned'
+    const hit=treff??(Number.isFinite(endring)?(down?endring<0:endring>0):null)
+    element(card,'strong',hit==null?'Ikke målt':hit?'Treff':'Bom',hit==null?'':hit?'gain':'loss')
+    const expected=x.retning??(r.samlet_morgentreff?null:'opp')
+    paragraph(card,expected==='opp'||expected==='ned'?
+      'Forventet '+(down?'nedgang':'oppgang')+' fra '+(x.kurs>0?kr(x.kurs):'ukjent referansekurs')+'.':
+      'Mangler forventet retning.')
     if(siste?.forste_tid) paragraph(card,'Første handel i uttrekket · '+priceText(siste.forste)+' kl. '+time(siste.forste_tid))
-    paragraph(card,'Morgenens referanse var '+kr(x.kurs)+'. '+(siste?'Siste observerte handel '+time(siste.tid)+' var '+kr(siste.kurs)+' ('+percent(endring)+'). '+(endring>0?'Oppgangen fortsatte som forventet.':'Forventningen om videre oppgang slo ikke til.'):'Dagens kurs mangler. Utfallet er uavklart.'))
-    for(const e of x.nyheter) source(card,'Morgengrunnlag · '+e.tittel,e.url)
+    paragraph(card,siste?'Siste observerte handel '+time(siste.tid)+' var '+kr(siste.kurs)+' ('+percent(endring)+').':'Mangler sammenlignbare kurser.')
+    for(const e of x.nyheter||[]) source(card,'Morgengrunnlag · '+e.tittel,e.url)
     source(card,'Euronext · '+x.ticker,product(x.isin))
   }
 }

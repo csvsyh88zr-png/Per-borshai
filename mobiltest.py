@@ -3,6 +3,8 @@ import json
 import os
 import shutil
 import sys
+from tempfile import TemporaryDirectory
+from test_morgentreff import cycle
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from rapport import breadth
@@ -26,6 +28,8 @@ def test(out):
     if not state.get("kveld"):
         state["kveld"] = example(state)
     morning = next(x for x in state["arkiv"] if x.endswith("-morgen.json"))
+    with TemporaryDirectory() as tmp:
+        test_evening = cycle(Path(tmp))["kveld"]
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"), args=["--no-sandbox"])
         for width in (320, 375, 390, 430):
@@ -131,6 +135,18 @@ def test(out):
                 assert "1 av 1 målte bytter" in page.inner_text("#rapport")
                 assert "12,50" in page.inner_text("#rapport")
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            page.evaluate("""report => {
+              const box=document.querySelector('#rapport')
+              box.replaceChildren()
+              narrative(box,report,false)
+            }""", test_evening)
+            part = page.locator("#rapport section").filter(has_text="Traff morgenanalysen?").last
+            assert "I dag · 50 %" in part.inner_text() and "Siden oppstart · 50 %" in part.inner_text()
+            assert part.locator("strong.gain").inner_text() == "Treff"
+            assert part.locator("strong.loss").inner_text() == "Bom"
+            assert "Ikke målt" in part.inner_text()
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            assert not errors,errors
             page.close()
 
 

@@ -21,7 +21,7 @@ class DailyReturn(unittest.TestCase):
                  handler=[], beholdning=[], historikk=[], dato="2026-12-11",
                  kveld=dict(tid="11.12.2026 17:30", verdi=19971, resultat=-29))
         for hour,kind in [(8,"morgen"),(17,"kveld")]:
-            now = datetime(2026,12,14,hour,37,tzinfo=OSLO)
+            now = datetime(2026,12,14,hour,45 if kind=="morgen" else 37,tzinfo=OSLO)
             update(p,now,lambda url:b"")
             self.assertEqual(p[kind]["dagstart"], 19971)
             self.assertEqual(p[kind]["dagsavkastning"], 0)
