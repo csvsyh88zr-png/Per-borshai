@@ -1,4 +1,5 @@
 """Per-BørsHai – kun simulering. Alle beløp i NOK."""
+from indeks import comparison
 from rapport import dashboard, breadth, shortlist, follow_up
 from valuta import rates
 from kilder import DNB, identities
@@ -392,8 +393,7 @@ def update(p, now, get=fetch, schedule=""):
             referanse=p.get("apning", {}) if morning else p["referanse"],
             handler=[h for h in p["handler"] if h["tid"][:10] == str(day)])
         report = p["morgen" if morning else "kveld"]
-        dashboard(report, p, prior if morning else prices, previous(day) if morning else day,
-                  previous, get, os.getenv("OSEBX_URL", ""))
+        dashboard(report, p, prior if morning else prices)
         report["bredde"] = breadth(report)
         report["valuta"] = rates(get, day, errors)
         if morning:
@@ -401,6 +401,9 @@ def update(p, now, get=fetch, schedule=""):
         else:
             report["oppfolging"] = follow_up(p.get("morgen"), day, prices)
             remember_close(p)
+        p["osebx"] = report["osebx"] = comparison(p, now, evening, get, close, previous)
+        if evening and str(day) in p["dagshistorikk"]:
+            p["dagshistorikk"][str(day)]["osebx"] = p["osebx"].get("dag")
     return True
 
 

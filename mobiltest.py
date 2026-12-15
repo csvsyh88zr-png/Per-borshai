@@ -104,6 +104,21 @@ def test(out):
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"),url
                 assert not errors,errors
                 print(width,url)
+            # Isolert regnetest etter visning av de faktiske rapportene.
+            page.evaluate("""() => {
+              const target=document.createElement('div')
+              target.id='comparison-test'
+              document.body.append(target)
+              const serie=[{dato:'2026-12-11',verdi:20000,indeks:20000},
+                           {dato:'2026-12-14',verdi:20100,indeks:null},
+                           {dato:'2026-12-15',verdi:20400,indeks:24200}]
+              showComparison(target,{serie,dato:'2026-12-15',fra:'2026-12-11',sammenlignbar:true,
+                dag:10,total:21},'2026-12-15',1.492537,2,20000)
+            }""")
+            panel = page.locator("#comparison-test")
+            assert "−8,51 pp" in panel.inner_text() and "−19,00 pp" in panel.inner_text()
+            assert panel.locator('path[stroke="#ffce56"]').get_attribute("d").count("M")==2
+            assert panel.locator('path[stroke="#44e5a0"]').get_attribute("d").count("M")==1
             page.close()
 
 

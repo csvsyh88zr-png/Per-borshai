@@ -224,3 +224,16 @@ body:not(.report) .card{padding:14px}
 .figures dt{color:#d4dfec;font-size:15px}
 .figures dd{margin:0 0 0 auto;font-weight:700;text-align:right}
 #comparison{margin:0}
+
+.benchmark-panel{font-variant-numeric:tabular-nums;break-inside:avoid}
+.benchmark-panel h3{margin:0 0 10px}
+.benchmark-panel table{width:100%;border-collapse:collapse;font-size:clamp(13px,3.6vw,16px)}
+.benchmark-panel :is(th,td){text-align:right;border-bottom:1px solid #8498b155;padding:9px 0}
+.benchmark-panel th:first-child{text-align:left}
+.benchmark-panel small,.benchmark-panel a{display:block;margin-top:9px}
+.compare-chart{background:#0b2039;padding:12px;margin-top:16px;border-radius:14px;color:#cfdfef}
+.compare-chart div{display:flex;justify-content:space-between;font-size:14px}
+.compare-chart b:first-child{color:#44e5a0}
+.compare-chart b:last-child{color:#ffce56}
+.compare-chart svg{width:100%;max-height:280px;margin:8px auto}
+.compare-chart text{fill:#cfdfef;font-size:11px}

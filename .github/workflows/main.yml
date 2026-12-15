@@ -27,6 +27,7 @@ jobs:
         env:
           SCHEDULE: ${{ github.event.schedule }}
           NEWSWEB_AUTHORIZED: ${{ vars.NEWSWEB_AUTHORIZED }}
+          OSEBX_AUTHORIZED: ${{ vars.OSEBX_AUTHORIZED }}
           OSEBX_URL: ${{ vars.OSEBX_URL }}
       - name: Lag PDF og bilde av nye rapporter
         timeout-minutes: 2
