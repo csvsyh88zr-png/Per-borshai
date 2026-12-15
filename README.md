@@ -7,6 +7,14 @@ Startkapital 20 000 NOK. Valgte regler er eksempler og er ikke validert for løn
 
 GitHub Actions kjører på main med Europe/Oslo. Planlagt kl. 08.17, 08.37 og 08.52, deretter hvert kvarter 09.04–16.34 og kl. 17.30 og 17.52 på hverdager. Python filtrerer fridager og onsdag før påske (slutt 13.10). Kalenderen følger ordinære regler og må kontrolleres årlig mot [Euronext](https://live.euronext.com/en/resources/trading-hours-holidays). Ekstraordinære stengninger er ikke modellert. GitHub kan forsinke eller hoppe over jobber. Kontroller Actions ved manglende data, særlig etter lang inaktivitet. Jobben trenger skrivetilgang til portfolio.json og rapporter/ på main. På github.io leses filen fra offentlig main siden bot-commits ikke automatisk bygger Pages på nytt.
 
+## Oppdateringsknapp
+
+Pilen øverst til høyre henter siste publiserte `portfolio.json` med kurser, beholdning, rapporter, arkivliste og grafdata. Den starter ingen GitHub Actions-jobb og skriver ingenting til porteføljen. «Sist hentet» er lokal tid i nettleseren. «Siste kontroll» i porteføljekortet viser når simulatoren sist kontrollerte markedet. Prisene kan derfor være uendret etter vellykket henting.
+
+Ved trykk sammenlignes HTML, JavaScript, stilark og manifest med publiserte filer. Nettleseren oppdaterer mellomlagrede appfiler og sjekker service workeren når den støttes. Ved endring i hovedfilene lastes siden på nytt. En åpen TradingView-graf lastes på nytt ved manuell dataoppdatering. Den vanlige minuttkontrollen fortsetter uten full versjonssjekk.
+
+Kjør `python3 oppdateringstest.py` med Playwright og Chromium for å teste oppdatering, nettverksfeil og ny app- og service worker-versjon i en midlertidig lokal kopi.
+
 ## Datakilder og avgrensninger
 
 - [Euronext MiFID II](https://marketdata.euronext.com/data-reporting-service/trades-file), EQUITIES / OSL. Vilkår punkt 5–8 om kildeangivelse, ansvarsfraskrivelse og gratis distribusjon. Behold teksten på alle sider. Kommersiell bruk eller betalt distribusjon krever ny vurdering og eventuelt avtale. Siste observerte ordinære XOSL-handel i NOK, minst 15 minutter forsinket. Dette er ikke en offisiell sluttkurs. Identifikatorer kontrollert mot [DNB Carnegie](https://www.dnb.no/en/markets/shares/si-systematic-internaliser).
