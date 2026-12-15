@@ -259,9 +259,11 @@ function overview(p) {
   const panel=el('comparison')
   const version=JSON.stringify([p.osebx,p.dato,rate,p.avkastning,p.startkapital])
   if(panel.chartVersion===version) return
-  panel.chartVersion=version
+  const viewingIndex=panel.querySelector('iframe')
   panel.replaceChildren()
   showComparison(panel,p.osebx,p.dato,rate,p.avkastning,p.startkapital)
+  panel.chartVersion=version
+  if(viewingIndex) panel.querySelector('.compare-chart button:last-child')?.click()
 }
 function comparisonChart(parent,points) {
   if(!points?.length) return
@@ -400,14 +402,81 @@ function render(p) {
   rows(el('news'),p.nyheter,'Ingen nyheter hentet')
   rows(el('sec'),p.meldinger,'Ingen meldinger hentet')
 }
-async function refresh() {
-  if (el('rapport')?.querySelector('details[open]')) return
+const refreshButton=el('refresh')
+const message=el('refresh-message')
+let refreshing=false
+
+// Compare the loaded shell with files actually published on Pages, not the tip of main.
+const shell=[location.href.split('#')[0],'app.js','mobile.css','manifest.webmanifest']
+async function readShell(cache,signal) {
+  return Promise.all(shell.map(async file=>{
+    const response=await fetch(file,{cache,signal})
+    if(!response.ok) throw Error(file+' '+response.status)
+    return response.text()
+  }))
+}
+const loadedShell=refreshButton && readShell('force-cache',AbortSignal.timeout?.(15000)).catch(()=>null)
+
+async function updateWorker() {
+  if(!navigator.serviceWorker) return
+  const registration=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})
+  await registration.update()
+  const worker=registration.installing || registration.waiting || registration.active
+  if(worker && worker.state!=='activated') {
+    await new Promise((resolve,reject)=>{
+      function check() {
+        if(worker.state==='activated') resolve()
+        else if(worker.state==='redundant') reject(Error('Service worker kunne ikke aktiveres'))
+        else return
+        worker.removeEventListener('statechange',check)
+      }
+      worker.addEventListener('statechange',check)
+      check()
+    })
+  }
+}
+
+async function updateApp(signal) {
+  const [loaded,published]=await Promise.all([
+    loadedShell,readShell('reload',signal),updateWorker(),
+    fetch(document.querySelector('main > .logo').src,{cache:'no-cache',signal}).then(response=>{
+      if(!response.ok) throw Error('Logo '+response.status)
+      return response.blob()
+    }),
+    ...['morgenrapport.html','kveldsrapport.html','rapport.js','osebx.html','app-icon.svg','morgen.svg','kveld.svg'].map(async file=>{
+      const response=await fetch(file,{cache:'reload',signal})
+      if(!response.ok) throw Error(file+' '+response.status)
+      await response.arrayBuffer()
+    })
+  ])
+  return !loaded || published.some((text,i)=>text!==loaded[i])
+}
+
+async function refresh(manual=false) {
+  if (refreshing || el('rapport')?.querySelector('details[open]')) return
+  refreshing=true
+  const controller=new AbortController()
+  const signal=controller.signal
+  let timer
+  if(refreshButton) {
+    refreshButton.disabled=true
+    refreshButton.setAttribute('aria-busy','true')
+    message.className=''
+    message.textContent=manual?'Oppdaterer data og app …':'Henter data …'
+  }
   const url = location.hostname.endsWith('.github.io') ?
     'https://raw.githubusercontent.com/csvsyh88zr-png/Per-borshai/main/portfolio.json' : 'portfolio.json'
   try {
-    const response = await fetch(url,{cache:'no-store'})
-    if (!response.ok) throw Error(response.status)
-    const p = await response.json()
+    const timeout=new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(Error('Tidsavbrudd')),20000)
+    })
+    const [p,changed]=await Promise.race([timeout,Promise.all([
+      fetch(url,{cache:'no-store',signal}).then(response=>{
+        if(!response.ok) throw Error(response.status)
+        return response.json()
+      }),
+      manual && updateApp(signal)
+    ])])
     const box = el('rapport')
     const name = new URLSearchParams(location.search).get('rapport')
     if (box && name && /^\d{4}-\d{2}-\d{2}-(morgen|kveld)\.json$/.test(name) &&
@@ -419,16 +488,42 @@ async function refresh() {
       } catch(err) { console.error(err) }
       return report(box,p,name)
     }
+    if(refreshButton && (!Number.isFinite(p.portefoljeverdi) || !p.kurser ||
+        !Array.isArray(p.handler) || !Array.isArray(p.historikk))) throw Error('Ugyldige porteføljedata')
+    const previousFrame=manual && el('comparison')?.querySelector('iframe')
     render(p)
+    if(refreshButton) {
+      const now=new Date()
+      const stamp=el('refresh-time')
+      stamp.dateTime=now.toISOString()
+      stamp.textContent='Sist hentet kl. '+now.toLocaleTimeString('nb-NO')
+      message.textContent=changed?'Ny versjon funnet. Laster inn …':''
+      if(changed) location.reload()
+      else if(previousFrame?.isConnected) previousFrame.src=previousFrame.src
+    }
   } catch (err) {
     console.error(err)
+    if(refreshButton) {
+      message.className='error'
+      message.textContent='Oppdatering mislyktes. Prøv igjen.'
+      if(el('refresh-time').dateTime) return
+    }
     if (el('rapport')) el('rapport').dataset.shown = ''
     else if(!el('archive-list').dataset.version) {
       for(const kind of ['morgen','kveld']) el(kind+'-tid').textContent='Tidspunkt mangler'
       el('archive-list').textContent='Kunne ikke hente arkivet.'
     }
     ;(el('status')||el('rapport')).textContent = 'Kunne ikke hente oppdaterte data. Prøver igjen om ett minutt.'
+  } finally {
+    clearTimeout(timer)
+    controller.abort()
+    refreshing=false
+    if(refreshButton) {
+      refreshButton.disabled=false
+      refreshButton.setAttribute('aria-busy','false')
+    }
   }
 }
+refreshButton?.addEventListener('click',()=>refresh(true))
 refresh()
 setInterval(refresh,60000)

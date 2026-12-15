@@ -242,3 +242,15 @@ body:not(.report) .card{padding:14px}
 .compare-chart button:last-child{color:#ffce56}
 .compare-chart button[aria-pressed=true]{text-decoration:underline;text-underline-offset:3px}
 .compare-chart iframe{display:block;border:0;width:100%;aspect-ratio:340/155;min-height:160px;max-height:280px;margin:8px auto}
+
+.refresh-bar{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-bottom:10px;text-align:right;font-size:13px;line-height:1.45;color:#c0ccdd}
+#refresh-time{display:block;font-variant-numeric:tabular-nums}
+#refresh-message{color:#f4cc77}
+#refresh-message.error{color:#ffabab;font-weight:bold}
+#refresh{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;margin:0;padding:0;background:#172335;color:#44e5a0;border:1px solid #40516a}
+#refresh:hover{background:#24354b}
+#refresh:focus-visible{outline:2px solid #f4cc77;outline-offset:3px}
+#refresh:disabled{cursor:progress;color:#f4cc77}
+#refresh:disabled svg{animation:refresh-spin .9s linear infinite}
+@keyframes refresh-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#refresh:disabled svg{animation:none}}
