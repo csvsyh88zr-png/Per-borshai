@@ -43,10 +43,11 @@ def series(history, index, start, end, capital, close):
         if close(day):
             value = capital if day == start else history.get(key, {}).get("verdi")
             observation = index.get(key)
-            equivalent = None
+            equivalent = percent = None
             if base and observation:
+                percent = 100 * (observation["kurs"] / base["kurs"] - 1)
                 equivalent = round(capital * observation["kurs"] / base["kurs"], 2)
-            points.append(dict(dato=key, verdi=value, indeks=equivalent,
+            points.append(dict(dato=key, verdi=value, indeks=equivalent, indeksprosent=percent,
                                tid=observation["tid"] if observation else None))
         day += timedelta(days=1)
     return points

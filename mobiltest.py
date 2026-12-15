@@ -5,6 +5,7 @@ import shutil
 import sys
 from tempfile import TemporaryDirectory
 from test_morgentreff import cycle
+from test_indeks import Index
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from rapport import breadth
@@ -109,20 +110,37 @@ def test(out):
                 assert not errors,errors
                 print(width,url)
             # Isolert regnetest etter visning av de faktiske rapportene.
-            page.evaluate("""() => {
+            fixture = Index()
+            fixture.setUp()
+            page.evaluate("""data => {
               const target=document.createElement('div')
               target.id='comparison-test'
               document.body.append(target)
-              const serie=[{dato:'2026-12-11',verdi:20000,indeks:20000},
-                           {dato:'2026-12-14',verdi:20100,indeks:null},
-                           {dato:'2026-12-15',verdi:20400,indeks:24200}]
-              showComparison(target,{serie,dato:'2026-12-15',fra:'2026-12-11',sammenlignbar:true,
-                dag:10,total:21},'2026-12-15',1.492537,2,20000)
-            }""")
+              showComparison(target,data,data.dato,1.492537,2,20000)
+            }""", fixture.load())
             panel = page.locator("#comparison-test")
             assert "−8,51 pp" in panel.inner_text() and "−19,00 pp" in panel.inner_text()
-            assert panel.locator('path[stroke="#ffce56"]').get_attribute("d").count("M")==2
-            assert panel.locator('path[stroke="#44e5a0"]').get_attribute("d").count("M")==1
+            chart = panel.locator(".compare-chart")
+            assert chart.locator("svg").count()==1 and not chart.locator("button,iframe").count()
+            assert "0 %" in chart.inner_text() and "−19,00 pp" in chart.inner_text()
+            paths = [chart.locator(f'path[stroke="{color}"]').get_attribute("d")
+                     for color in ("#44e5a0", "#ffce56")]
+            assert paths[0].split("L")[0] == paths[1].split("L")[0]
+            assert all(path.count("L")==2 for path in paths)
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            page.evaluate("""data => {
+              const target=document.querySelector('#comparison-test')
+              target.replaceChildren()
+              const series=sharedReturns(data,20000)
+              series[1].indeks=null
+              comparisonChart(target,series,true)
+            }""", fixture.load())
+            assert chart.locator('path[stroke="#ffce56"]').get_attribute("d").count("M")==2
+            assert chart.locator('path[stroke="#44e5a0"]').get_attribute("d").count("M")==1
+            del fixture.data["closes"]["2026-12-14"]
+            assert page.evaluate("index=>sharedReturns(index,20000)", fixture.load()) is None
+            del fixture.data["closes"]["2026-12-11"]
+            assert page.evaluate("index=>sharedReturns(index,20000)", fixture.load()) is None
             # Isolert visningstest av nye rapportfelt, uten å endre arkiv eller eksport.
             for kind in ("morgen", "kveld"):
                 page.evaluate("""([report,morning]) => {

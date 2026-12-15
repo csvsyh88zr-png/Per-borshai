@@ -29,6 +29,8 @@ class Index(TestCase):
         self.assertEqual(result["fra"],"2026-12-11")
         self.assertAlmostEqual(result["dag"],10)
         self.assertAlmostEqual(result["total"],21)
+        self.assertEqual(result["serie"][0]["indeksprosent"], 0)
+        self.assertEqual(result["serie"][-1]["indeksprosent"], result["total"])
         for point in result["serie"][1:]:
             self.assertAlmostEqual(point["dag"], 10)
         self.assertEqual([(x["verdi"],x["indeks"]) for x in result["serie"]],
@@ -39,10 +41,12 @@ class Index(TestCase):
         result=self.load()
         self.assertIsNone(result["dag"])
         self.assertIsNone(result["serie"][1]["indeks"])
+        self.assertIsNone(result["serie"][1]["indeksprosent"])
         self.assertTrue(all("dag" not in point for point in result["serie"]))
         del self.data["closes"]["2026-12-11"]
         result=self.load()
         self.assertIsNone(result["total"])
+        self.assertTrue(all(p["indeksprosent"] is None for p in result["serie"]))
         self.assertTrue(all(x["indeks"] is None for x in result["serie"]))
 
     def test_evening_cache_and_read_only_morning(self):

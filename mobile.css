@@ -233,6 +233,8 @@ body:not(.report) .card{padding:14px}
 .benchmark-panel small,.benchmark-panel a{display:block;margin-top:9px}
 .compare-chart{background:#0b2039;padding:12px;margin-top:16px;border-radius:14px;color:#cfdfef}
 .compare-chart div{display:flex;justify-content:space-between;font-size:14px}
+.compare-chart .return-legend{gap:6px;flex-wrap:wrap;font-size:clamp(12px,3.4vw,14px)}
+.compare-chart .return-legend b{white-space:nowrap}
 .compare-chart b:first-child{color:#44e5a0}
 .compare-chart b:last-child{color:#ffce56}
 .compare-chart svg{width:100%;max-height:280px;margin:8px auto}
