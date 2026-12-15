@@ -1,12 +1,13 @@
 from simulator import fetch
-import json,os,re,html
+import json,os,re,html,urllib.parse
 out=[]
-for k,u in [('nb','https://data.norges-bank.no/api/dataflow'),('ssb','https://data.ssb.no/api/pxwebapi/v2/tables?lang=no&pageSize=10000'),('oslo','https://live.euronext.com/en/product/indices/NO0007035327-XOSL'),('terms','https://www.euronext.com/en/market-data/market-data-agreements')]:
+u="https://www.euronext.com/en/market-data/market-data-agreements"
+urls=set(urllib.parse.urljoin(u,x) for x in re.findall('href="([^"]+)"',fetch(u).decode()) if any(k in x for k in ['index-licens','index-data','indices-data']) and '/en/' in x)
+for u in sorted(urls)[:5]:
  try:
-  raw=fetch(u).decode('utf-8-sig')
+  raw=fetch(u).decode()
   t=' '.join(html.unescape(re.sub('<[^>]*>',' ',re.sub('<script.*?</script>','',raw,flags=re.S))).split())
-  matches=re.findall('.{0,35}(?:OSEBX|aksjeindeks|oslo børs|stock market|equity index|index data|free of charge|redistribution).{0,95}',t,re.I)
-  s=str(len(raw))+' '+t[:65]+' '+str(matches[:5])
-  out.extend(k+str(i)+' '+s[i:i+220] for i in range(0,min(len(s),880),220))
- except Exception as e:out.append(k+str(e))
-with open(os.environ['GITHUB_OUTPUT'],'a') as f: print('info='+json.dumps(out),file=f)
+  s=u+' '+' '.join(re.findall('.{0,65}(?:free of charge|public display|non-commercial|redistribution|licence is|license is|prior permission|licence agreement|licensing agreement|internal use|external use).{0,110}',t,re.I)[-5:])
+  out.extend(str(i)+' '+s[i:i+210] for i in range(0,min(len(s),840),210))
+ except Exception as e:out.append(str(e))
+with open(os.environ['GITHUB_OUTPUT'],'a') as f: print('info='+json.dumps(out or ['none']),file=f)
