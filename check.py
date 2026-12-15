@@ -1,14 +1,13 @@
 from simulator import fetch
-import json,os,re,html,urllib.parse
+import json,os,re,urllib.parse,subprocess
+u='https://www.euronext.com/en/euronext-indices/index-licensing-for-benchmarking'
 out=[]
-u="https://www.euronext.com/en/market-data/market-data-agreements"
-urls=set(urllib.parse.urljoin(u,x) for x in re.findall('href="([^"]+)"',fetch(u).decode()) if any(k in x for k in ['index-licens','index-data','indices-data']) and '/en/' in x)
-for u in sorted(urls)[:2]:
- try:
-  raw=fetch(u).decode()
-  raw=raw.split("<main")[-1].split("</main>")[0]
-  t=' '.join(html.unescape(re.sub('<[^>]*>',' ',re.sub('<script.*?</script>','',raw,flags=re.S))).split())
-  s=u+" "+t[:1500]
-  out.extend(str(i)+' '+s[i:i+210] for i in range(0,min(len(s),2100),210))
- except Exception as e:out.append(str(e))
+for link in set(re.findall('href="([^"]+\\.pdf)"',fetch(u).decode())):
+ if 'benchmark' not in link.lower(): continue
+ url=urllib.parse.urljoin(u,link)
+ out.append(url)
+ if urllib.parse.urlsplit(url).hostname=='www.euronext.com':
+  t=' '.join(subprocess.check_output(['pdftotext','-','-'],input=fetch(url)).decode().split())
+  s=' '.join(re.findall('.{0,75}(?:personal|free of charge|non-commercial|private investor|individual|public display|exempt|not required).{0,105}',t,re.I))
+  out.extend(str(i)+' '+s[i:i+210] for i in range(0,min(len(s),1260),210))
 with open(os.environ['GITHUB_OUTPUT'],'a') as f: print('info='+json.dumps(out or ['none']),file=f)
