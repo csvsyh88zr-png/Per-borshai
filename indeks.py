@@ -1,6 +1,6 @@
 """OSEBX GR. Sammenlign datomerkede sluttverdier, aldri interpolerte kurser."""
 from datetime import date, datetime, timedelta
-from rapport import benchmark
+from rapport import archived, benchmark
 import csv
 import json
 import re
@@ -84,7 +84,63 @@ def series(history, index, start, end, capital, close):
     return points
 
 
-def comparison(p, now, evening, get, close, previous, index_file=None):
+def restore_evenings(index, directory, latest, url, start, end, now, close):
+    """Les manglende sluttkurser fra daterte rapporter med samme godkjente kilde."""
+    missing = set()
+    day = start
+    while day <= end:
+        if close(day) and str(day) not in index:
+            missing.add(str(day))
+        day += timedelta(days=1)
+    if not missing:
+        return
+    # Den nyeste rapporten kan også inneholde startkursen før første handel.
+    dates = missing | {str(end)}
+    if directory:
+        # Ved manglende startkurs, prøv også siste tilgjengelige kveldsarkiv.
+        newest = max((path.name[:10] for path in directory.glob("????-??-??-kveld.json")
+                      if str(start) <= path.name[:10] <= str(end)), default=None)
+        if newest:
+            dates.add(newest)
+    for key in sorted(dates, reverse=True):
+        if not missing:
+            break
+        try:
+            day = date.fromisoformat(key)
+        except ValueError:
+            continue
+        report = archived(directory, day, "kveld") if directory else None
+        if report is None and latest and latest.get("tid", "").startswith(day.strftime("%d.%m.%Y ")):
+            report = latest
+        if not report:
+            continue
+        try:
+            stamp = datetime.strptime(report["tid"], "%d.%m.%Y %H:%M").replace(tzinfo=now.tzinfo)
+            data = report["osebx"]
+            if (stamp > now or stamp.hour*60+stamp.minute < 1050 or data["dato"] != key
+                    or data["kilde"] != url or data.get("verifisert") is not True):
+                continue
+            rows = {key: (data["slutt"], data["tid"])}
+            for point in data.get("serie", []):
+                when = point["dato"]
+                if when == key and (point.get("manuell") or
+                                    (point.get("slutt"), point.get("tid")) != rows[key]):
+                    raise ValueError("Sluttverdien stemmer ikke med rapportens dagsserie")
+                if point.get("manuell") or not point.get("tid"):
+                    continue
+                if when in missing and when < key:
+                    rows[when] = (point["slutt"], point["tid"])
+            checked = verified(dict(symbol=data["symbol"], isin=data["isin"], currency=data["currency"],
+                                    closes={k:v[0] for k,v in rows.items()},
+                                    timestamps={k:v[1] for k,v in rows.items()}), stamp, close)
+        except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
+            continue
+        for when in missing.intersection(checked):
+            index[when] = checked[when]
+            missing.remove(when)
+
+
+def comparison(p, now, evening, get, close, previous, index_file=None, archive_dir=None):
     if not p["handler"]:
         return dict(status="Ingen første handel å knytte sammenligningen til.")
     start = previous(datetime.fromisoformat(p["handler"][0]["tid"]).date())
@@ -97,20 +153,27 @@ def comparison(p, now, evening, get, close, previous, index_file=None):
     if os.getenv("OSEBX_AUTHORIZED") == "1" and public_url(url):
         info["kilde"] = url
         try:
-            saved = json.loads(index_file.read_text()) if index_file else {}
+            saved = json.loads(index_file.read_text()) if index_file and index_file.exists() else {}
             if saved.get("kilde") == url:
                 index = verified(saved, now, close)
-            if evening and str(end) not in index:
-                incoming = verified(json.loads(get(url)), now, close)
-                index.update({k: v for k, v in incoming.items() if str(start) <= k <= str(end)})
-                info["hentet"] = now.isoformat()
-                if index_file and index:
-                    data = dict(kilde=url, symbol="OSEBX", isin=ISIN, currency="NOK",
-                                closes={k: v["kurs"] for k, v in index.items()},
-                                timestamps={k: v["tid"] for k, v in index.items()})
-                    index_file.write_text(json.dumps(data, indent=2, sort_keys=True)+"\n")
-        except Exception:
-            errors.append("OSEBX kunne ikke hentes eller valideres.")
+            count = len(index)
+            restore_evenings(index, archive_dir, p.get("kveld"), url, start, end, now, close)
+            if evening and get is not None and str(end) not in index:
+                try:
+                    incoming = verified(json.loads(get(url)), now, close)
+                    index.update({k: v for k, v in incoming.items() if str(start) <= k <= str(end)})
+                    info["hentet"] = now.isoformat()
+                except Exception:
+                    errors.append("OSEBX kunne ikke hentes eller valideres.")
+            if index_file and index and (len(index) > count or "hentet" in info):
+                data = dict(kilde=url, symbol="OSEBX", isin=ISIN, currency="NOK",
+                            closes={k: v["kurs"] for k, v in index.items()},
+                            timestamps={k: v["tid"] for k, v in index.items()})
+                index_file.write_text(json.dumps(data, indent=2, sort_keys=True)+"\n")
+            if str(end) in index:
+                info.update(symbol="OSEBX", isin=ISIN, currency="NOK", verifisert=True)
+        except (OSError, KeyError, TypeError, ValueError, AttributeError, OverflowError):
+            errors.append("OSEBX-historikken kunne ikke leses eller lagres.")
     # Hold publisert CSV adskilt fra leverandørens mellomlager og tillatelser.
     if index_file:
         manual = index_file.with_name("osebx-manuell.csv")

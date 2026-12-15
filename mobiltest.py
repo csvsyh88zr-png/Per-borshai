@@ -172,7 +172,7 @@ def test(out):
               target.id='comparison-test'
               document.body.append(target)
               showComparison(target,data,data.dato,1.492537,2,20000)
-            }""", fixture.load())
+            }""", fixture.from_archive())
             panel = page.locator("#comparison-test")
             assert "−8,51 pp" in panel.inner_text() and "−19,00 pp" in panel.inner_text()
             chart = panel.locator(".compare-chart")

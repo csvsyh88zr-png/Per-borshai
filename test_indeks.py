@@ -8,7 +8,7 @@ import json
 import os
 
 from indeks import comparison, manual_closes, verified, ISIN
-from simulator import OSLO, close, previous
+from simulator import OSLO, close, previous, update
 
 
 class Index(TestCase):
@@ -23,6 +23,28 @@ class Index(TestCase):
     def load(self,evening=True):
         with patch.dict(os.environ,OSEBX_URL="https://example.org/data",OSEBX_AUTHORIZED="1"):
             return comparison(self.state,self.now,evening,lambda url:json.dumps(self.data),close,previous)
+
+    @patch.dict(os.environ, OSEBX_URL="https://example.org/data", OSEBX_AUTHORIZED="1")
+    def from_archive(self):
+        with TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            report = dict(tid="15.12.2026 17:30", osebx=self.load())
+            (directory/"2026-12-15-kveld.json").write_text(json.dumps(report))
+            return comparison(self.state, self.now, True, self.fail, close, previous,
+                              directory/"osebx.json", directory)
+
+    @patch.dict(os.environ, OSEBX_URL="https://example.org/data", OSEBX_AUTHORIZED="1")
+    def test_single_close_never_implies_a_start_level(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)/"osebx.json"
+            latest = self.load()
+            del latest["serie"]
+            self.state["kveld"] = dict(tid="15.12.2026 17:30", osebx=latest)
+            result = comparison(self.state,self.now,True,self.fail,close,previous,path)
+            self.assertEqual(json.loads(path.read_text())["closes"], {"2026-12-15":121})
+            self.assertIsNone(result["total"])
+            self.assertIsNone(result["dag"])
+            self.assertTrue(all(x["indeksprosent"] is None for x in result["serie"]))
 
     def test_common_start(self):
         result=self.load()
@@ -118,6 +140,67 @@ class Index(TestCase):
                 csv.write_text("dato;sluttverdi\n"+row)
                 with self.assertRaises(ValueError):
                     manual_closes(csv, self.now.date().replace(day=11), self.now, close)
+
+    @patch.dict(os.environ, OSEBX_URL="https://example.org/data", OSEBX_AUTHORIZED="1")
+    def test_evening_archive_restores_history_without_trading(self):
+        with TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            path = directory/"osebx.json"
+            report = dict(tid="15.12.2026 17:30", osebx=self.load())
+            self.assertTrue(report["osebx"]["verifisert"])
+            file = directory/"2026-12-15-kveld.json"
+            original = json.dumps(report)
+            file.write_text(original)
+            # Test også reservekjøringen med tapt aktiv graf og bare arkivert indeks.
+            self.state["kveld"] = dict(tid=report["tid"])
+            before = json.dumps(self.state["handler"])
+            def retry():
+                return update(self.state, self.now.replace(minute=52), self.fail,
+                              index_file=path, archive_dir=directory)
+            self.assertTrue(retry())
+            saved = path.read_bytes()
+            self.assertEqual(json.loads(saved)["closes"], self.data["closes"])
+            self.assertEqual(self.state["osebx"]["serie"], report["osebx"]["serie"])
+            self.assertAlmostEqual(self.state["osebx"]["total"], 21)
+            self.assertAlmostEqual(self.state["dagshistorikk"]["2026-12-15"]["osebx"], 10)
+            self.assertFalse(retry())
+            self.assertEqual(path.read_bytes(), saved)
+            self.assertEqual(file.read_text(), original)
+            self.assertEqual(json.dumps(self.state["handler"]), before)
+
+    @patch.dict(os.environ, OSEBX_URL="https://example.org/data", OSEBX_AUTHORIZED="1")
+    def test_no_unverified_evening_import(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)/"osebx.json"
+            def read(data, stamp="15.12.2026 17:30"):
+                self.state["kveld"] = dict(tid=stamp,osebx=data)
+                return comparison(self.state,self.now,True,None,close,previous,path)
+            original = self.load()
+            for invalid in (dict(verifisert=False), dict(slutt=None), dict(tid=""),
+                            dict(kilde="https://example.org/other"), dict(dato="2026-12-14"),
+                            dict(tid=None), dict(tid="2026-12-15T15:00:00+01:00"),
+                            dict(tid="2026-12-15T17:31:00+01:00"), dict(slutt=0),
+                            dict(isin="other"), dict(symbol="OBX"), dict(currency="USD")):
+                self.assertIsNone(read(dict(original, **invalid))["total"])
+            self.assertIsNone(read(original, "15.12.2026 08:45")["total"])
+            with patch.dict(os.environ, OSEBX_AUTHORIZED="0"):
+                self.assertIsNone(read(original)["total"])
+            self.assertFalse(path.exists())
+
+    @patch.dict(os.environ, OSEBX_URL="https://example.org/data", OSEBX_AUTHORIZED="1")
+    def test_manual_rows_are_never_promoted_by_evening_report(self):
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)/"osebx.json"
+            manual = Path(tmp)/"osebx-manuell.csv"
+            manual.write_text("dato;sluttverdi\n2026-12-11;100\n")
+            latest = dict(self.data, closes={"2026-12-15":121})
+            index = comparison(self.state,self.now,True,lambda url:json.dumps(latest),close,previous,path)
+            self.state["kveld"] = dict(tid="15.12.2026 17:30",osebx=index)
+            path.write_text("{}")
+            result = comparison(self.state,self.now,True,self.fail,close,previous,path)
+            self.assertAlmostEqual(result["total"],21)
+            self.assertEqual(json.loads(path.read_text())["closes"],latest["closes"])
+            self.assertEqual(manual.read_text(),"dato;sluttverdi\n2026-12-11;100\n")
 
     def test_requires_permission(self):
         with patch.dict(os.environ,OSEBX_URL="https://example.org/data",OSEBX_AUTHORIZED="0"):
