@@ -48,3 +48,20 @@ class Rapport(TestCase):
         self.assertEqual(len(rates(lambda url:csv, self.day, errors)),1)
         self.assertEqual(len(errors),1)
         self.assertFalse(rates(lambda url:csv, date(2026,12,22), []))
+
+    def test_benchmark_returns(self):
+        from rapport import benchmark
+        fixture = dict(symbol="OSEBX", currency="NOK", closes={"start":100,"prev":110,"day":121})
+        result = benchmark(fixture,"day","prev","start")
+        self.assertAlmostEqual(result["dag"], 10)
+        self.assertAlmostEqual(result["total"],21)
+
+    def test_no_substitution_for_missing_index(self):
+        from rapport import benchmark
+        fixture = dict(symbol="OSEBX", currency="NOK", closes={"day":100})
+        self.assertIsNone(benchmark(fixture,"day","prev","start")["total"])
+        self.assertIsNone(benchmark(fixture,"tomorrow","prev","start"))
+        for value in (0,-1,None,float("nan")):
+            fixture["closes"]["day"]=value
+            self.assertIsNone(benchmark(fixture,"day","prev","start"))
+        self.assertIsNone(benchmark(dict(symbol="OBX"),"day","prev","start"))

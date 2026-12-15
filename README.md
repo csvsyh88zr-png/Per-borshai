@@ -65,3 +65,17 @@ Kjør python3 -m unittest og node --check på app.js og rapport.js. Start python
 - Stoppsignal eller negativt nyhetssignal lagrer én ventende ordre på posisjonen. Limiten låses når ordren opprettes. Toppkursen følges fortsatt. Ordren står over natten og ved databrudd.
 - Første senere kontroll med en ny, 15–35 minutter gammel observasjon fra etter ordreopprettelsen på eller over limiten simulerer salg av hele posisjonen til observert pris. Ingen salg eller kurtasje ved manglende kurs, kurs under limit eller bare et utløsende signal. Modellen har ingen ordrebok, køplass eller delutførelser. Faktisk likviditet er ukjent.
 - Nordnet Mini trekkes én gang ved utført salg. Nyhetsgrunnlag, ordretid og limit lagres i handelshistorikken. Tidligere handler og rapportfiler skrives ikke om.
+
+## Dashboard og PDF
+
+Begge rapporter bruker samme daterte arkivdata på skjerm og i PDF. GitHub Actions skriver opptil fire manglende PDF-er per kjøring med Chrome og Playwright. Eksporten har en egen tidsgrense. Ved feil lagres fortsatt simulering og JSON-arkiv, og neste jobb prøver PDF-eksport på nytt. Knappen «Skriv ut / PDF» virker også uten ferdig fil. «Del PDF» bruker telefonens delingsmeny når fildeling støttes. Ellers deles eller kopieres den daterte lenken.
+
+Resultat siden start er verdi minus startkapital. Realisert netto omfatter avsluttede handler etter registrert kurtasje. Urealisert resultat er før kurtasje. Nye rapporter viser også akkumulert kurtasje. Eldre filer beholder opprinnelige data. Der det mangler salgslimit, indeks eller morgenutvalg vises ingen konstruerte historiske verdier.
+
+Kveldsrapportens søyler måler prosentvis endring fra første observerte ordinære handel i dagens fulle fil til siste observerte handel. Begge tidspunkter oppgis. Det er ikke nødvendigvis offisiell åpningsauksjon. Morgenanalysens treffprosent måles fortsatt mot den låste referansekursen.
+
+### OSEBX
+
+Ingen godkjent gratis dagsserie er konfigurert. [SSB-søket](https://github.com/csvsyh88zr-png/Per-borshai/actions/runs/49556289639) ga ingen treff. Dagens markedsbredde brukes aldri som indeks. Beregningen er tilgjengelig for en dokumentert offentlig HTTPS-kilde med tillatelse til gjenbruk. Repository-variabelen OSEBX_URL må i så fall peke til offentlig JSON med symbol OSEBX, currency NOK og closes som objekt med ISO-datoer som nøkler og positive sluttverdier som tall. Adressen publiseres i rapporten og må ikke inneholde hemmeligheter.
+
+Dagens avkastning måles mot forrige børsdag. For avkastning siden oppstart er indeksens referanse siste sluttverdi før første simulerte kjøp. Meravkastning er porteføljens prosentvise avkastning minus indeksens i prosentpoeng. Manglende datoer gir ingen sammenligning. Morgenrapporten bruker siste avsluttede børsdag og utelater meravkastning ved forsinkelse til etter åpning.
