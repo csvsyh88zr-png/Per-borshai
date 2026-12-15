@@ -53,13 +53,24 @@ def test(out):
                         assert page.inner_text("#answer") and expected in page.inner_text("#answer")
                 else:
                     page.wait_for_selector("#rapport h3",timeout=4000)
+                    kind = "kveld" if url.startswith("kvelds") else "morgen"
+                    report = state[kind] if "?" not in url else json.loads((Path("rapporter")/morning).read_text())
+                    assert page.locator(".positions tbody tr").count() == len(report.get("beholdning", []))
+                    if width==390 and "?" not in url:
+                        stem = "-".join(reversed(report["tid"][:10].split(".")))+"-"+kind
+                        for selector, ext in [("#save","pdf"),("#picture","jpg")]:
+                            expected = Path("rapporter")/(stem+"."+ext)
+                            if expected.exists():
+                                with page.expect_download(timeout=6000) as download:
+                                    page.click(selector, timeout=5000)
+                                assert download.value.path().read_bytes()==expected.read_bytes()
                     raw = page.locator("#rapport > details").last
                     assert not raw.locator("pre").is_visible()
                     if width==390 and "?" not in url:
                         # Selvstendige, statiske HTML-filer uten automatisk oppdatering.
                         html = page.evaluate("""() => {
                             const root=document.documentElement.cloneNode(true)
-                            root.querySelectorAll('script,link,img,main>a,#rapport>details:first-child').forEach(e=>e.remove())
+                            root.querySelectorAll('script,link,img,header a,#tools,#rapport>details:first-child').forEach(e=>e.remove())
                             return '<!doctype html>'+root.outerHTML
                         }""")
                         css = Path("mobile.css").read_text()
