@@ -234,23 +234,46 @@ function reportLinks(p) {
   }
   if(!list.childElementCount) line(list,'Ingen arkiverte rapporter ennå.')
 }
+// Gamle rapporter har resultat og verdi, men mangler et eget prosentfelt.
+function dailyRate(value,change,base,saved) {
+  if(Number.isFinite(saved)) return saved
+  if(!Number.isFinite(change) || !Number.isFinite(value)) return null
+  const start=base===undefined ? Math.round((value-change)*100)/100 : base
+  return start>0 ? 100*change/start : null
+}
+function dailyIndex(index,day) {
+  return index?.dato===day && Number.isFinite(index.dag) ? index.dag : null
+}
+function showMetric(node,value,unit) {
+  node.className=tone(value)
+  node.textContent=Number.isFinite(value)?signed(value)+' '+unit:'Mangler grunnlag'
+}
+function overview(p) {
+  el('portfolio-total').textContent=cash(p.portefoljeverdi)
+  const rate=dailyRate(p.portefoljeverdi,p.dagens_resultat,p.dagstart,p.dagsavkastning)
+  showMetric(el('day'),p.dagens_resultat,'kr')
+  showMetric(el('daily-rate'),rate,'%')
+  showMetric(el('return'),p.avkastning,'%')
+  const index=dailyIndex(p.kveld?.osebx,p.dato)
+  el('comparison').hidden=index==null || rate==null
+  if(!el('comparison').hidden) {
+    showMetric(el('benchmark'),index,'%')
+    showMetric(el('excess'),rate-index,'prosentpoeng')
+  }
+}
 function render(p) {
   if (el('rapport')) return report(el('rapport'),p)
   reportLinks(p)
-  document.querySelector('.value').textContent = kr(p.portefoljeverdi)
+  overview(p)
   el('updated').textContent = 'Siste kontroll · '+p.sist_oppdatert
   el('status').textContent = p.feil?.length ? 'Mangler data · '+readable(p,p.feil.join(', ')) :
     'Euronext · minst 15 min forsinkelse'
   el('cash').textContent = 'Kontanter · '+kr(p.kontanter)
   el('stats').textContent = result(p.statistikk)
   el('coverage').textContent = Object.keys(p.kurser||{}).length+' observerte papirer · '+(p.signaler||[]).length+' nye vurderinger ved siste kontroll'
-  el('day').textContent = kr(p.dagens_resultat)
-  el('return').textContent = number(p.avkastning)+' %'
   search(p)
   graph(p.historikk)
   holdings(el('positions'),p)
-  el('day').className=tone(p.dagens_resultat)
-  el('return').className=tone(p.avkastning)
   const orders=el('stop')
   orders.replaceChildren()
   if(!p.beholdning.length) line(orders,'Ingen åpne posisjoner')

@@ -87,3 +87,11 @@ GitHub Actions lager nå både en A4-PDF og et JPEG-bilde av hele rapporten med 
 Søylene viser morgenutvalgets utvikling fra første observerte ordinære handel i kveldsrapporten, og forrige børsdags kursendring for kandidatene i morgenrapporten. Uten en lagret kandidatliste vises en separat graf over åpne posisjoner siden kjøp hvis det finnes beholdninger. Denne grafen inngår aldri i målingen av morgentreff. Eldre rapporter uten salgslimit eller status for gevinstsikring merkes med manglende data.
 
 Ved lokal test brukes python3 eksport.py og python3 mobiltest.py /tmp/eksempler med lokal server som beskrevet ovenfor. Testen kontrollerer også at nedlastede PDF- og JPEG-filer samsvarer med datert arkiv.
+
+## Dagsavkastning
+
+Dagens resultat er porteføljeverdien minus verdien ved forrige børsslutt. Dagens avkastning i prosent er 100 ganger dette resultatet delt på forrige sluttverdi. Avkastning siden start bruker fortsatt startkapitalen. Kontanter er allerede belastet med registrert kurtasje ved kjøp og salg.
+
+Simulatoren bruker kveldsverdien fra forrige børsdag, inkludert alle åpne posisjoner. Sluttverdien bygger på siste observerte ordinære handler i dagsfilen. Ved manglende kveldsrapport forsøker den å rekonstruere verdien med forrige børsdags kurser og beholdningen før dagens handler. Uten tilstrekkelig grunnlag vises manglende data. Eldre rapporter kan vise prosent fra lagret verdi og dagsresultat.
+
+Feltet dagshistorikk i portfolio.json bruker børsdato som nøkkel og lagrer verdi, dagstart, resultat, avkastning i prosent og eventuell OSEBX-endring. Det er én observasjon per avsluttet børsdag. Den eksisterende intradagshistorikken er uendret. OSEBX vises kun ved tilgjengelig indeksavkastning på samme dato. Forskjellen uttrykkes i prosentpoeng.
