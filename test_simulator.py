@@ -57,14 +57,13 @@ class TestSimulator(unittest.TestCase):
                                                        antall=10, topp=384.6)])
         at = clock("2026-12-11T15:00:22.449527Z")
         process(self.p, at+timedelta(minutes=16), {"EQNR": dict(tid=at.isoformat(), kurs=366.2)}, True)
-        self.assertEqual(self.p["handler"][0]["grunn"], "Stop-loss")
-        self.assertEqual(self.p["handler"][0]["inngang"], 384.6)
-        self.assertEqual(self.p["dagens_resultat"], -213)
-        self.assertEqual(self.p["avkastning"], -1.065)
-        self.assertFalse(self.p["beholdning"])
+        self.assertFalse(self.p["handler"])
+        self.assertEqual(self.p["beholdning"][0]["ordre"]["grunn"], "Stop-loss")
+        self.assertEqual(self.p["kontanter"], 16154)
+        self.assertEqual(self.p["dagens_resultat"], -184)
 
     def test_trailing_ratio(self):
-        self.assertAlmostEqual(stop_level(1,1.04), 1.04*.98)
+        self.assertAlmostEqual(stop_level(1,1.04), 1.04*.96)
         self.assertAlmostEqual(stop_level(1,1.039), .97)
 
     def test_commission(self):

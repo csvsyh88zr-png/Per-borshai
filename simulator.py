@@ -54,7 +54,9 @@ def fetch(url):
         return response.read(32_000_000)
 
 
-def quotes(data, day, cutoff):
+def quotes(data, day, cutoff, holdings=()):
+    since = {a["ticker"]: datetime.fromisoformat(a["tid"]) for a in holdings}
+    highs = {}
     latest = {}
     first = {}
     with ZipFile(io.BytesIO(data)) as archive:
@@ -76,12 +78,16 @@ def quotes(data, day, cutoff):
                 price = float(row["MifidPrice"])
                 if (at.date() == day and at <= cutoff and 540 <= at.hour*60+at.minute < close(day)
                         and math.isfinite(price) and price > 0 and float(row["MifidQuantity"]) > 0):
+                    if key in since and at > since[key]:
+                        highs[key] = max(highs.get(key, 0), price)
                     if key not in first or at < first[key][0]:
                         first[key] = (at, price)
                     if key in latest and latest[key]["tid"] > at.isoformat():
                         continue
                     latest[key] = dict(kurs=price, tid=at.isoformat())
     for key, q in latest.items():
+        if key in highs:
+            q["periode_topp"] = highs[key]
         q["forste"] = first[key][1]
     return latest
 
@@ -94,12 +100,65 @@ def commission(amount):
     return money(max(29, amount * .0015))
 
 
+def levels(entry, high):
+    # Unngå at flyttallsstøy forskyver en eksakt grense med ett kurstrinn.
+    entry, high = Decimal(str(entry)), Decimal(str(high))
+    if high >= entry * Decimal("1.04"):
+        return float(high * Decimal(".96")), float(high * Decimal(".95")), True
+    return float(entry * Decimal(".97")), float(entry * Decimal(".96")), False
+
+
 def stop_level(entry, high):
-    return high*.98 if high >= entry*1.04 else entry*.97
+    return levels(entry, high)[0]
+
+
+def protect(pos, price):
+    high = max(pos["inngang"], pos.get("topp", 0), price)
+    if pos.get("ordre"):
+        pos["topp"] = high
+        return
+    stop, limit, trailing = levels(pos["inngang"], high)
+    pos.update(topp=high, stopp=max(pos.get("stopp", 0), stop),
+               salgslimit=max(pos.get("salgslimit", 0), limit), glidende=trailing)
+
+
+def valid_quote(q, now):
+    try:
+        price = q["kurs"]
+        at = datetime.fromisoformat(q["tid"])
+        return (type(price) in (int, float) and math.isfinite(price) and price > 0
+                and at.tzinfo and at.astimezone(OSLO).date() == now.date()
+                and now-at >= timedelta(minutes=15))
+    except (ValueError, TypeError, KeyError):
+        return False
+
+
+def sale(pos, now, q, points, change, news_threshold):
+    order = pos.get("ordre")
+    if order:
+        if (datetime.fromisoformat(q["tid"]) > datetime.fromisoformat(order["opprettet"])
+                and q["kurs"] >= order["limit"]):
+            return "Salg", order["grunn"]
+        return None, "Ventende salgsordre"
+    if q["kurs"] <= pos["stopp"]:
+        reason = "Gevinstsikring" if pos["glidende"] else "Stop-loss"
+    elif points <= -1.5:
+        reason = "Sterkt negativ nyhetsvekt"
+    elif points < 0 and change is not None and change <= news_threshold:
+        reason = "Fall med negativ nyhetsvekt"
+    else:
+        return None, "Behold"
+    pos["ordre"] = dict(opprettet=now.isoformat(), tid=q["tid"], kurs=q["kurs"],
+                        grunn=reason, limit=pos["salgslimit"], grense=pos["stopp"],
+                        antall=pos["antall"], poeng=points)
+    return None, "Ventende salgsordre · " + reason
 
 
 def process(p, now, prices, trade):
     positions = {a["ticker"]: a for a in p["beholdning"]}
+    for pos in positions.values():
+        protect(pos, pos.get("kurs", pos["inngang"]))
+    prices = {k:q for k,q in prices.items() if valid_quote(q, now)}
     signals = []
     events = p.get("hendelser", [])
 
@@ -110,15 +169,18 @@ def process(p, now, prices, trade):
 
     traded = {h["ticker"] for h in p["handler"] if h.get("tid","")[:10] == str(now.date())}
     for key in sorted(prices, key=priority):
-        q = prices[key]
+        q = prices[key].copy()
+        peak = q.pop("periode_topp", q["kurs"])
         price, stamp = q["kurs"], q["tid"]
-        old = p["kurser"].get(key)
-        if old and datetime.fromisoformat(old["tid"]) >= datetime.fromisoformat(stamp):
+        previous_quotes = (p["kurser"].get(key), positions.get(key))
+        if any(old and old.get("tid") and datetime.fromisoformat(old["tid"]) >= datetime.fromisoformat(stamp)
+               for old in previous_quotes):
             continue
         p["kurser"][key] = q
         pos = positions.get(key)
         if pos:
             pos.update(q)
+            protect(pos, max(price, peak))
         if not trade or not timedelta(minutes=15) <= now - datetime.fromisoformat(stamp) <= timedelta(minutes=35):
             continue
         ref = p["referanse"].get(key)
@@ -130,17 +192,16 @@ def process(p, now, prices, trade):
         if change is not None and 1 <= change <= 5 and change < entry:
             reason = "Nyheter hever kjøpsgrensen"
         action = None
+        sources = [x for x in events if x["poeng"] and x["mal"] in ("Marked",key)]
         if pos:
-            reason = "Behold"
-            pos["topp"] = max(pos["topp"], price)
-            pos["stopp"] = stop_level(pos["inngang"], pos["topp"])
-            if price <= pos["stopp"]:
-                reason = "Stop-loss" if price < pos["inngang"] else "Gevinstsikring"
-                action = "Salg"
-            elif points <= -1.5:
-                action, reason = "Salg", "Sterkt negativ nyhetsvekt"
-            elif change is not None and change <= exit_limit:
-                action, reason = "Salg", "Fall fra forrige børsdag"
+            pending = pos.get("ordre")
+            action, reason = sale(pos, now, q, points, change, exit_limit)
+            if not pending and pos.get("ordre"):
+                pos["ordre"].update(kilder=sources, endring=change)
+            elif action == "Salg":
+                sources = pending["kilder"]
+                points = pending["poeng"]
+                change = pending["endring"]
         elif change is not None and entry <= change <= 5 and points > -1.5:
             if key in traded:
                 reason = "Allerede handlet i dag"
@@ -155,21 +216,26 @@ def process(p, now, prices, trade):
                 else:
                     action = "Kjøp"
                     positions[key] = dict(ticker=key, antall=count, inngang=price,
-                                          topp=price, stopp=price*.97, **q)
+                                          topp=price, **q)
+                    protect(positions[key], price)
         if points <= -1.5 and not pos:
             reason = "Kjøpsstopp ved negative nyheter"
-        detail = f" · nyheter {points:+.3f} · kjøp fra {entry:.2f} % · salg ved {exit_limit:.2f} %"
+        detail = f" · nyheter {points:+.3f} · kjøp fra {entry:.2f} %"
+        if action == "Salg":
+            detail = f" · ordre {pending['opprettet']} · salgslimit {pending['limit']} kr"
+        elif points < 0:
+            detail += f" · nyhetssalg ved {exit_limit:.2f} %"
         if action:
             count = positions[key]["antall"]
             basis = {}
             if action == "Salg":
-                basis["inngang"] = positions.pop(key)["inngang"]
+                sold = positions.pop(key)
+                basis.update(inngang=sold["inngang"], ordre=sold["ordre"])
             cost = money(price*count)
             p["kontanter"] = money(p["kontanter"] - commission(cost) + (cost if action == "Salg" else -cost))
             p["handler"].append(dict(ticker=key, type=action, grunn=reason, detalj=detail,
                                      antall=count, kurtasje=commission(cost), kontroll=now.isoformat(), poeng=points,
-                                     endring=change, kilder=[x for x in events if x["poeng"] and
-                                                            x["mal"] in ("Marked",key)], **basis, **q))
+                                     endring=change, kilder=sources, **basis, **q))
         reasons = p.setdefault("vurderinger", {})
         reasons[reason] = reasons.get(reason, 0)+1
         signals.append(dict(ticker=key, endring=round(change, 2) if change is not None else None,
@@ -220,7 +286,11 @@ def update(p, now, get=fetch, schedule=""):
     prior = {}
     if not p["referanse"]:
         prior = load("Forrige børsdag", BASE+"PREVIOUS_TRADING_DAY/OSL",
-                     lambda b: quotes(b, previous(day), cutoff)) or {}
+                     lambda b: quotes(b, previous(day), cutoff, p["beholdning"])) or {}
+        for pos in p["beholdning"]:
+            prior_high = prior.get(pos["ticker"], {}).pop("periode_topp", None)
+            if prior_high:
+                protect(pos, prior_high)
         p["referanse"] = {k: q["kurs"] for k, q in prior.items()}
         p["apning"] = {k: q["forste"] for k, q in prior.items()}
         for key, q in prior.items():
@@ -237,7 +307,7 @@ def update(p, now, get=fetch, schedule=""):
     if minute >= 555:
         period = "CURRENT_TRADING_DAY" if evening else "LAST_HOUR"
         prices = load("Dagens kurser", BASE+period+"/OSL",
-                      lambda b: quotes(b, day, cutoff)) or {}
+                      lambda b: quotes(b, day, cutoff, p["beholdning"])) or {}
     process(p, now, prices, minute < end)
     for a in p["beholdning"]:
         if minute >= 555 and (a["ticker"] not in prices or

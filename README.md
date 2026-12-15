@@ -18,7 +18,7 @@ GitHub Actions kjører på main med Europe/Oslo. Planlagt kl. 08.17, 08.37 og 08
 
 Regelbasert analyse uten betalt tjeneste eller språkmodell. Norges Banks overskrifter får kildevekt 1 og markedsvekt 0,4. Selskapsmeldinger får kildevekt 0,8 og gjelder bare utstederen. Styrken er den største entydige regelvekten (−3 til +3). Motstridende treff gir null. Aktualitet avtar lineært til null etter sju dager. Samme URL telles én gang. Usikre formuleringer, fravær av dekning og gamle hendelser i nye dokumenter kan gi feil. Kildevektene er valg i modellen, ikke målte sannsynligheter.
 
-Samlet poeng P begrenses til ±3. Kjøpsintervallet er maks(0,25, 1−P) til 5 prosent opp fra forrige børsdag. Salgsgrensen er min(−0,25, −2−P) prosent. Ved P ≤ −1,5 selges beholdningen og nye kjøp sperres ved neste gyldige observasjon. Åpne posisjoner prioriteres før kandidater sortert etter kursendring pluss P. Maks 4 000 kr per kjøp og fem posisjoner, ingen gjenkjøp samme dag. Stop-loss på 3 prosent og etter 4 prosent oppgang en stopp 2 prosent under observert topp. Ingen utførelse uten ny kurs med alder 15–35 minutter i åpningstiden. Modellen ignorerer likviditet, valutaveksling, splitter og utbytte.
+Samlet poeng P begrenses til ±3. Kjøpsintervallet er maks(0,25, 1−P) til 5 prosent opp fra forrige børsdag. Ved negativ P utløser fall til min(−0,25, −2−P) prosent en salgsordre. Ved P ≤ −1,5 legges en salgsordre inn og nye kjøp sperres ved neste gyldige observasjon. Åpne posisjoner prioriteres før kandidater sortert etter kursendring pluss P. Maks 4 000 kr per kjøp og fem posisjoner, ingen gjenkjøp samme dag. Ved nøytral eller positiv nyhetsvekt brukes bare salgsgrensene nedenfor. Ingen utførelse uten ny kurs med alder 15–35 minutter i åpningstiden. Modellen ignorerer likviditet, valutaveksling, splitter og utbytte.
 
 Treffsikkerhet er andelen par av avsluttede kjøp og salg med positivt resultat. Grafen viser siste 2 000 målinger. Første lagrede rapport per dato og type arkiveres som JSON i rapporter/. Tidligere rapporter som fortsatt finnes i portfolio.json importeres ved kjøring. Manglende historikk rekonstrueres ikke.
 
@@ -57,3 +57,11 @@ To gratis, maskinlesbare kilder er kontrollert 14.12.2026. [Norges Bank](https:/
 Kjør python3 -m unittest og node --check på app.js og rapport.js. Start python3 -m http.server 8061 --bind 127.0.0.1 og kjør python3 mobiltest.py /tmp/eksempler i et annet terminalvindu med Python Playwright og Chromium. Dette lager frittstående HTML-filer og skjermbilder uten å endre arkivet. Ved manglende kveldsrapport brukes et tydelig merket foreløpig eksempel fra siste måling.
 
 24 enhetstester bestått. Chromium i mobilmodus på 320, 375, 390 og 430 CSS-piksler testet forsiden med søk, morgen, arkiv og foreløpig kveld, inkludert åpning av rådata. Ingen fysisk iPhone- eller Safari-test. Det forelå ikke en reell rangert morgenliste i arkivet. Oppfølgingsreglene ble testet isolert.
+
+## Simulerte salgsordrer
+
+- Salgsgrensen er 97 % av kjøpskurs og salgslimiten 96 %. Ved minst 4 % oppgang blir de 96 % og 95 % av høyeste observerte kurs. Ingen øvre gevinstgrense. Eksisterende høyere stopp beholdes.
+- Toppkursen inkluderer også handler mellom kontrollene som finnes i uttrekket etter siste registrerte kurs. Manglende intervaller rekonstrueres ikke. Utløsning og utførelse vurderes på den siste gyldige kursen per kontroll i åpningstiden. Midlertidige fall og oppganger kan derfor gå tapt.
+- Stoppsignal eller negativt nyhetssignal lagrer én ventende ordre på posisjonen. Limiten låses når ordren opprettes. Toppkursen følges fortsatt. Ordren står over natten og ved databrudd.
+- Første senere kontroll med en ny, 15–35 minutter gammel observasjon fra etter ordreopprettelsen på eller over limiten simulerer salg av hele posisjonen til observert pris. Ingen salg eller kurtasje ved manglende kurs, kurs under limit eller bare et utløsende signal. Modellen har ingen ordrebok, køplass eller delutførelser. Faktisk likviditet er ukjent.
+- Nordnet Mini trekkes én gang ved utført salg. Nyhetsgrunnlag, ordretid og limit lagres i handelshistorikken. Tidligere handler og rapportfiler skrives ikke om.

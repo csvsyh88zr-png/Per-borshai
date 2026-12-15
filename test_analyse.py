@@ -54,7 +54,12 @@ class Analyse(unittest.TestCase):
                       antall=100, topp=13.84)], handler=[dict(ticker="NAS",type="Kjøp",
                       kurs=13.84,antall=100)], hendelser=[dict(mal="NAS",poeng=-1.6)])
         process(self.p,self.now,self.q,True)
+        self.assertEqual(self.p["beholdning"][0]["ordre"]["grunn"],"Sterkt negativ nyhetsvekt")
+        self.p["hendelser"] = []
+        later = self.at+timedelta(minutes=20)
+        process(self.p,later+timedelta(minutes=16),{"NAS":dict(tid=later.isoformat(),kurs=14.08)},True)
         self.assertEqual(self.p["handler"][-1]["type"],"Salg")
+        self.assertEqual(self.p["handler"][-1]["poeng"],-1.6)
         self.assertEqual(self.p["statistikk"]["treff"],0)
         self.assertEqual(self.p["statistikk"]["netto"],-5)
         self.assertIsNone(evaluate(self.p["handler"][:1])["treff"])
