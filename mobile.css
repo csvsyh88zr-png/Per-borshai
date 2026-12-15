@@ -256,3 +256,18 @@ body:not(.report) .card{padding:14px}
 #refresh:disabled svg{animation:refresh-spin .9s linear infinite}
 @keyframes refresh-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#refresh:disabled svg{animation:none}}
+
+#osebx-editor{margin-top:14px;border-top:1px solid #34445a;font-size:14px;line-height:1.45}
+#osebx-editor summary{padding:12px 0 4px;color:#e9bd59}
+#osebx-editor label,#osebx-editor small{display:block;margin-top:10px}
+#osebx-editor input{display:block;width:100%;min-width:0;color-scheme:dark;background:#0b1220;border:1px solid #536981;color:white;font:16px Arial,sans-serif;padding:10px;border-radius:10px;margin-top:4px}
+#osebx-editor input[type=file]{font-size:13px}
+#osebx-editor button{min-height:44px;padding:9px}
+#osebx-entry{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px}
+#osebx-entry button{grid-column:1/-1;color:#44e5a0}
+#osebx-editor button:disabled{opacity:.55}
+#osebx-note{margin-top:8px}
+#osebx-list{max-height:240px;overflow:auto;font-variant-numeric:tabular-nums}
+#osebx-list div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#osebx-list button{width:auto;margin:2px 0}
+@media(max-width:400px){#osebx-entry{grid-template-columns:minmax(0,1fr)}}

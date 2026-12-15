@@ -88,7 +88,18 @@ Kveldsrapportens søyler måler prosentvis endring fra første observerte ordin�
 
 ### OSEBX
 
-Den innebygde SVG-grafen viser Per-BørsHai i grønt og OSEBX GR i gult på én prosentakse når en godkjent kilde har en datert sluttverdi 11.12.2026 og begge seriene har sammenlignbare observasjoner to børsdager på rad. Begge starter på 0 %. For hver serie er avkastningen 100 × (sluttverdi / startverdi − 1). Indeksens prosent beregnes før avrunding til kroner. Tegnforklaringen og differansen i prosentpoeng bruker siste dato med begge sluttverdier. Linjene brytes ved manglende kurser.
+#### Registrering og CSV
+
+Velg **Registrer eller importer OSEBX** under grafen. Bruk kontrollert sluttverdi i indekspoeng for OSEBX GR, ISIN NO0007035327. Start med 11.12.2026. Datoene følger de avsluttede børsdagene i appens sammenligningsserie. Appen validerer dato og tallformat. Du må selv kontrollere at verdien er en offisiell sluttverdi.
+
+- Skriv én verdi, eller importer UTF-8 CSV med to kolonner. Bruk `dato;sluttverdi` med desimalkomma eller `Date,Close` med desimalpunkt. Tillatte datoformater er `ÅÅÅÅ-MM-DD` og `DD.MM.ÅÅÅÅ`. Unngå tusenskilletegn. En feil eller motstridende dublett stopper hele importen.
+- Lokale verdier lagres i nettleseren, brukes straks på forsiden og beholdes ved oppdatering. De sendes ikke til GitHub eller til rapportjobben. Velg **Eksporter CSV** for en sikkerhetskopi. Sletting av nettstedsdata eller avsluttet privat økt kan fjerne lokale verdier. Importer sikkerhetskopien for å gjenopprette dem eller flytte dem til en annen enhet.
+- For varig felles historikk kan en redaktør med publiseringsrettigheter legge til kontrollerte rader i [osebx-manuell.csv](osebx-manuell.csv) på hovedgrenen. Behold tidligere rader. Filen og avledede data blir offentlige. Rapportjobben leser filen ved neste morgen- eller kveldsrapport. Eksisterende rapporter endres ikke.
+- Godkjent automatisk kilde har prioritet, deretter den felles CSV-filen og til slutt lokale verdier. Manuelle data får ikke konstruerte klokkeslett og skrives aldri til den automatiske kildens mellomlager.
+
+#### Sammenligningsgraf og kilder
+
+Den innebygde SVG-grafen viser Per-BørsHai i grønt og OSEBX GR i gult på én prosentakse når en automatisk eller manuelt registrert serie har en datert sluttverdi 11.12.2026 og begge seriene har sammenlignbare observasjoner to børsdager på rad. Begge starter på 0 %. For hver serie er avkastningen 100 × (sluttverdi / startverdi − 1). Indeksens prosent beregnes før avrunding til kroner. Tegnforklaringen og differansen i prosentpoeng bruker siste dato med begge sluttverdier. Linjene brytes ved manglende kurser.
 
 [Euronexts avtaleoversikt](https://www.euronext.com/en/data/pricing-specs-agreements/data-agreements-types) skiller mellom intern bruk og videreformidling. [Kontrollen av bruksvilkår](https://github.com/csvsyh88zr-png/Per-borshai/actions/runs/49657161653) bekreftet ingen gratis publiseringsrett. Kontakt databyeuronext@euronext.com for å avklare om de eller en [godkjent distributør](https://connect2.euronext.com/data/market-data-agreements) tilbyr én offisiell sluttverdi per børsdag for OSEBX GR (NO0007035327) fra 11.12.2026. Be om skriftlig avklaring av automatisk nedlasting, lagring i et offentlig GitHub-repo og visning av avkastning på GitHub Pages, inkludert krav til kildeangivelse og eventuelle kostnader.
 

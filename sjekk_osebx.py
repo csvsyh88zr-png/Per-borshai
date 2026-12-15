@@ -2,6 +2,9 @@
 import json
 import os
 import shutil
+from datetime import date, datetime
+from indeks import manual_closes
+from simulator import OSLO, close
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -9,7 +12,9 @@ from playwright.sync_api import sync_playwright
 
 def check():
     state = json.loads(Path("portfolio.json").read_text())
-    closes = json.loads(Path("osebx.json").read_text()).get("closes", {})
+    closes = manual_closes(Path("osebx-manuell.csv"),date(2026,12,11),datetime.now(OSLO),close)
+    if state["osebx"].get("kilde"):
+        closes.update(json.loads(Path("osebx.json").read_text()).get("closes", {}))
     index = state["osebx"]
     points = index["serie"]
     with sync_playwright() as pw:
@@ -41,7 +46,7 @@ def check():
                                  (2, portfolio - index["total"], "pp")):
             expected = page.evaluate("value => signed(value)", value)
             assert rows.nth(row).locator("td").last.inner_text() == expected + " " + unit
-        print(index["kilde"], index["dato"], index["slutt"], len(points), "børsdager")
+        print(index.get("kilde","Manuell CSV"), index["dato"], index["slutt"], len(points), "børsdager")
         browser.close()
 
 

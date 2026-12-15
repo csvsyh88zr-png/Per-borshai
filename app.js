@@ -256,24 +256,25 @@ function overview(p) {
   showMetric(el('day'),p.dagens_resultat,'kr')
   showMetric(el('daily-rate'),rate,'%')
   showMetric(el('return'),p.avkastning,'%')
-  const panel=el('comparison')
-  const version=JSON.stringify([p.osebx,p.dato,rate,p.avkastning,p.startkapital])
+  const panel=el('comparison-view') || el('comparison')
+  const index=window.osebxEditor?.connect(p) ?? p.osebx
+  const version=JSON.stringify([index,p.dato,rate,p.avkastning,p.startkapital])
   if(panel.chartVersion===version) return
   const viewingIndex=panel.querySelector('iframe')
   panel.replaceChildren()
-  showComparison(panel,p.osebx,p.dato,rate,p.avkastning,p.startkapital)
+  showComparison(panel,index,p.dato,rate,p.avkastning,p.startkapital)
   panel.chartVersion=version
   if(viewingIndex) panel.querySelector('.compare-chart button:last-child')?.click()
 }
 // Indeksprosent kommer fra validerte sluttverdier, før avrunding til kroner.
 function sharedReturns(index,capital) {
   const points=index?.serie
-  if(!index?.kilde?.startsWith('https://') || !(capital>0) || !points?.length ||
+  if(!(index?.manuell || index?.kilde?.startsWith('https://')) || !(capital>0) || !points?.length ||
      points[0].dato!=='2026-12-11' || points[0].verdi!==capital) return null
   const returns=points.map(p=>({
     dato:p.dato,
     verdi:Number.isFinite(p.verdi)?100*(p.verdi/capital-1):null,
-    indeks:p.tid && Number.isFinite(p.indeksprosent)?p.indeksprosent:null
+    indeks:(p.tid || p.manuell) && Number.isFinite(p.indeksprosent)?p.indeksprosent:null
   }))
   const pair=p=>Number.isFinite(p.verdi) && Number.isFinite(p.indeks)
   if(returns[0].indeks!==0 || !returns.some((p,i)=>i>0 && pair(p) && pair(returns[i-1]))) return null
@@ -392,9 +393,12 @@ function showComparison(parent,index,day,rate,total,capital) {
     add(panel,'p','Ved siste børsslutt '+end.dato+' var samlet avkastning '+signed(then)+' % mot '+signed(index.total)+' % for OSEBX. Forskjell '+signed(then-index.total)+' pp.')
   }
   comparisonChart(panel,shared || points,!!shared)
-  if(points?.length && !shared) {
+  if(points?.length && !shared && !index.manuell) {
     add(panel,'p','Velg OSEBX for å se forsinkede kurser fra TradingView. Sammenligningen mangler verifiserte sluttverdier.')
-  } else if(index?.status || !points) add(panel,'p',index?.status||'Verifiserte OSEBX-data mangler for denne målingen.')
+  }
+  if(index?.status || !points) add(panel,'small',index?.status||'Verifiserte OSEBX-data mangler for denne målingen.')
+  if(index?.manuell && !shared) add(panel,'small','For felles graf trenger du sluttverdien 11.12.2026 og to påfølgende børsdager med verdier for begge kurvene.')
+  if(index?.manuell) add(panel,'small',index.lokal?'Inkluderer egne OSEBX-verdier fra denne nettleseren.':'Inkluderer manuelt registrerte OSEBX-verdier.')
   if(!index?.kilde) {
     const link=add(panel,'a','Euronext · OSEBX GR (indeksinformasjon)')
     link.href='https://live.euronext.com/en/product/indices/NO0007035327-XOSL'
@@ -443,7 +447,7 @@ const message=el('refresh-message')
 let refreshing=false
 
 // Compare the loaded shell with files actually published on Pages, not the tip of main.
-const shell=[location.href.split('#')[0],'app.js','mobile.css','manifest.webmanifest']
+const shell=[location.href.split('#')[0],'app.js','osebx-input.js','mobile.css','manifest.webmanifest']
 async function readShell(cache,signal) {
   return Promise.all(shell.map(async file=>{
     const response=await fetch(file,{cache,signal})

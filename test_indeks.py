@@ -7,7 +7,7 @@ from unittest.mock import patch
 import json
 import os
 
-from indeks import comparison, verified, ISIN
+from indeks import comparison, manual_closes, verified, ISIN
 from simulator import OSLO, close, previous
 
 
@@ -85,6 +85,39 @@ class Index(TestCase):
                       "2026-12-14T16:30:00+01:00","2026-12-15T16:30:00"):
             self.data["timestamps"]["2026-12-15"]=stamp
             self.assertNotIn("tid",self.load())
+
+    def test_manual_and_automatic_closes(self):
+        with TemporaryDirectory() as tmp, patch.dict(os.environ, OSEBX_AUTHORIZED="0"):
+            cache = Path(tmp)/"osebx.json"
+            cache.write_text("{}")
+            manual = Path(tmp)/"osebx-manuell.csv"
+            manual.write_text("\ufeffdato;sluttverdi\n11.12.2026;100,0\n2026-12-14;110\n")
+            result = comparison(self.state,self.now,True,self.fail,close,previous,cache)
+            self.assertTrue(result["manuell"])
+            self.assertAlmostEqual(result["serie"][1]["indeksprosent"],10)
+            self.assertIsNone(result["serie"][1]["tid"])
+            self.assertIsNone(result["total"])
+            self.assertEqual(cache.read_text(),"{}")
+            with patch.dict(os.environ, OSEBX_AUTHORIZED="1", OSEBX_URL="https://example.org/data"):
+                latest = dict(self.data, closes={"2026-12-15":121})
+                combined = comparison(self.state,self.now,True,lambda url:json.dumps(latest),close,previous,cache)
+                self.assertAlmostEqual(combined["total"],21)
+                self.assertAlmostEqual(combined["dag"],10)
+                self.assertFalse(combined["serie"][-1]["manuell"])
+                self.assertEqual(json.loads(cache.read_text())["closes"],latest["closes"])
+                manual.write_text("Date,Close\n2026-12-11,100\n2026-12-15,110\n")
+                result = comparison(self.state,self.now,True,self.fail,close,previous,cache)
+                self.assertEqual(result["slutt"],121)
+                self.assertIsNone(result["dag"])
+
+    def test_invalid_manual_rows(self):
+        with TemporaryDirectory() as tmp:
+            csv = Path(tmp)/"osebx-manuell.csv"
+            for row in ("2026-12-12;110", "2026-12-16;100", "2026-12-10;100",
+                        "2026-12-11;0", "2026-12-11;nan", "2026-12-11;100\n2026-12-11;110"):
+                csv.write_text("dato;sluttverdi\n"+row)
+                with self.assertRaises(ValueError):
+                    manual_closes(csv, self.now.date().replace(day=11), self.now, close)
 
     def test_requires_permission(self):
         with patch.dict(os.environ,OSEBX_URL="https://example.org/data",OSEBX_AUTHORIZED="0"):

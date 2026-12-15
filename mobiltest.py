@@ -24,6 +24,59 @@ def example(p):
     return evening
 
 
+def check_import(browser, state, width):
+    # Bruk den eksisterende regneprøven i en privat kontekst, uten å endre arkivet.
+    page = browser.new_page(viewport={"width":width, "height":844}, service_workers="block")
+    page.set_default_timeout(5000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(e))
+    fixture = Index()
+    fixture.setUp()
+    points = fixture.load()
+    for point in points["serie"]:
+        point.update(slutt=None, tid=None, indeks=None, indeksprosent=None)
+    points.update(kilde=None, dag=None, total=None, tid=None, slutt=None)
+    page.route("**/portfolio.json", lambda route: route.fulfill(json=dict(state, osebx=points)))
+    page.goto(os.getenv("TEST_URL","http://127.0.0.1:8061/")+"index.html")
+    panel = page.locator("#comparison")
+    yellow = panel.locator('svg path[stroke="#ffce56"]')
+    page.click("#osebx-editor > summary")
+    assert not yellow.count()
+    page.fill("#osebx-date", "2026-12-11")
+    page.fill("#osebx-level", "100,00")
+    page.click("#osebx-entry button")
+    assert "(1)" in page.inner_text("#osebx-count")
+    assert not yellow.count()
+
+    def upload(content):
+        page.set_input_files("#osebx-file", dict(name="test.csv", mimeType="text/csv", buffer=content))
+    upload(b"dato;sluttverdi\n14.12.2026;110,0\n12.12.2026;121")
+    page.wait_for_selector("#osebx-note.loss")
+    assert "(1)" in page.inner_text("#osebx-count")
+    upload(b"Date,Close\n2026-12-14,110.0\n2026-12-15,121")
+    yellow.wait_for()
+    assert "−19,00 pp" in panel.inner_text()
+    assert panel.locator(".compare-chart svg").count()==1
+    assert not panel.locator(".compare-chart button, iframe").count()
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+    with page.expect_download() as download:
+        page.click("#osebx-export")
+    saved = download.value.path().read_bytes()
+    assert "2026-12-15;121" in saved.decode("utf-8-sig")
+    page.reload()
+    yellow.wait_for()
+    page.click("#osebx-editor > summary")
+    page.click("#osebx-count")
+    page.once("dialog", lambda d: d.accept())
+    page.click('#osebx-list button[aria-label$="2026-12-11"]')
+    assert not yellow.count()
+    upload(saved)
+    yellow.wait_for()
+    assert not errors,errors
+    page.close()
+    print(width, "OSEBX-import OK")
+
+
 def test(out):
     state = json.loads(Path("portfolio.json").read_text())
     if not state.get("kveld"):
@@ -33,6 +86,8 @@ def test(out):
         test_evening = cycle(Path(tmp))["kveld"]
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"), args=["--no-sandbox"])
+        for width in (320, 1280):
+            check_import(browser, state, width)
         for width in (320, 375, 390, 430):
             page = browser.new_page(viewport={"width":width, "height":844}, is_mobile=True, has_touch=True)
             errors = []
