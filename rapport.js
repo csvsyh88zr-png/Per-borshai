@@ -12,7 +12,7 @@ const norskDato=day=>day?.split('-').reverse().join('.')||'forrige børsdag'
 const percent=value=>(value>0?'+':'')+number(value)+' %'
 function source(box,title,url) {
   if(!url?.startsWith('https://')) return
-  element(box,'a',title+' ↗','source').href=url
+  element(box,'a',title,'source').href=url
 }
 function section(box,title) {
   const part=element(box,'section')
@@ -100,9 +100,6 @@ function review(box,r) {
   const f=r.oppfolging
   if(!f) return paragraph(part,'Det finnes ingen lagret analyse fra før åpning samme dag som kan vurderes. Treffsikkerheten er ukjent.')
   if(!f.resultater.length) return paragraph(part,'Morgenens utvalg var tomt. Det er ingen forventninger å måle i kveld.')
-  element(part,'h4','Utvikling fra første observerte handel')
-  bars(part,f.resultater.map(({aksje,siste})=>({name:aksje.ticker,value:siste?.forste_tid && siste.forste>0?100*(siste.kurs/siste.forste-1):null})))
-  paragraph(part,'Første tilgjengelige ordinære handel kan avvike fra åpningsauksjonen. Treffsikkerheten måles separat fra morgenens referanse.')
   paragraph(part,'Utvalget fra '+f.tid+' er låst. Vi teller oppgang fra morgenens referansekurs til siste observerte handel som treff. Uendret kurs teller ikke som treff. Manglende kurser holdes utenfor.')
   paragraph(part,f.antall?f.treff+' av '+f.antall+' målbare aksjer steg ('+number(100*f.treff/f.antall)+' %). '+(f.resultater.length-f.antall)+' manglet kurs. Én dag er for lite til å bedømme strategien.':'Ingen av aksjene har en bekreftet kurs fra dagens handel.')
   for(const [i,{aksje:x,siste,endring}] of f.resultater.entries()) {
@@ -120,27 +117,88 @@ function metric(grid,title,value,variation) {
   element(cell,'strong',value,variation==null?'':tone(variation))
 }
 function headline(box,r,morning) {
+  const [day,clock]=r.tid.split(' ')
+  const date=new Date(day.split('.').reverse().join('-')+'T12:00:00')
+  el('stamp').textContent=date.toLocaleDateString('nb-NO',{dateStyle:'full'})+' kl. '+clock
   const hero=element(box,'div',null,'hero')
-  element(hero,'small','PORTEFØLJEVERDI')
-  element(hero,'strong',cash(r.verdi),'total')
+  const left=element(hero,'div')
+  element(left,'h2','Hovedstatus')
+  element(left,'small','Porteføljeverdi')
+  element(left,'strong',cash(r.verdi),'total')
+  const returns=element(left,'div','Samlet avkastning ')
+  element(returns,'b',r.avkastning==null?'Ukjent':signed(r.avkastning)+' %',tone(r.avkastning))
+  const pending=r.beholdning?.filter(a=>a.ordre).length
+  if(r.beholdning) element(left,'span',r.beholdning.length+' åpne posisjoner'+(pending?' · '+pending+' ventende salg':''),'pill')
   const grid=element(hero,'div',null,'metrics')
-  metric(grid,'Siden start',r.avkastning==null?'Ukjent':signed(r.avkastning)+' %',r.avkastning)
-  metric(grid,'I dag',r.resultat==null?'Ukjent':signed(r.resultat)+' kr',r.resultat)
+  metric(grid,'Startkapital',r.startkapital!=null?cash(r.startkapital):'Ukjent')
   metric(grid,'Disponible kontanter',cash(r.kontanter))
-  metric(grid,'Åpne posisjoner',r.beholdning?.length??'Ukjent')
+  metric(grid,'Dagens resultat',r.resultat==null?'Ukjent':signed(r.resultat)+' kr',r.resultat)
+  metric(grid,'Realisert netto',r.statistikk?.netto==null?'Ukjent':cash(r.statistikk.netto),r.statistikk?.netto)
+  metric(grid,morning?'OSEBX forrige dag':'OSEBX i dag',r.osebx?.dag==null?'Mangler':signed(r.osebx.dag)+' %',r.osebx?.dag)
   const b=breadthText(r)
-  if(!b) return
-  const panel=section(box,morning?'Forrige børsdag':'Dagens oppsummering')
-  const track=element(panel,'div',null,'breadth')
-  for(const [n,cls] of [[b.opp,'up'],[b.antall-b.opp-b.ned,'even'],[b.ned,'down']])
-    element(track,'i',null,cls).style.width=100*n/b.antall+'%'
-  const labels=element(panel,'div',null,'legend')
-  element(labels,'b',b.opp+' steg','gain')
-  element(labels,'span',(b.antall-b.opp-b.ned)+' uendret')
-  element(labels,'b',b.ned+' falt','loss')
+  const panel=section(box,morning?'Før dagens handel':'Dagens oppsummering')
+  panel.className='brief'
   const buys=r.handler?.filter(h=>h.type==='Kjøp').length
   if(!morning && buys!=null) paragraph(panel,buys+' kjøp og '+(r.handler.length-buys)+' salg. '+(r.resultat===0?'Porteføljen var uendret.':'Porteføljen '+(r.resultat>0?'steg':'falt')+' med '+cash(Math.abs(r.resultat))+'.'))
+  if(morning) paragraph(panel,r.utvalg?.length?'Vi følger '+r.utvalg.length+' aksjer i dag.':r.tid.slice(-5)>='09:00'?'Rapporten ble laget etter åpning. Det finnes ingen forhåndsrangering.':'Ingen aksjer kvalifiserte med det tilgjengelige grunnlaget.')
+  if(b) {
+    const track=element(panel,'div',null,'breadth')
+    for(const [n,cls] of [[b.opp,'up'],[b.antall-b.opp-b.ned,'even'],[b.ned,'down']])
+      element(track,'i',null,cls).style.width=100*n/b.antall+'%'
+    const labels=element(panel,'div',null,'legend')
+    element(labels,'b',b.opp+' steg','gain')
+    element(labels,'span',(b.antall-b.opp-b.ned)+' uendret'+(morning?' · '+norskDato(r.forrige):''))
+    element(labels,'b',b.ned+' falt','loss')
+  }
   if(r.siste_tid) element(panel,'small','Siste markedsobservasjon · '+time(r.siste_tid))
+}
+
+function performance(box,r,morning) {
+  let rows,caption,title
+  if(!morning && r.oppfolging?.resultater?.length) {
+    title='Morgenutvalget · dagens utvikling'
+    rows=r.oppfolging.resultater.map(({aksje,siste})=>({name:aksje.navn+' ('+aksje.ticker+')',
+      value:siste?.forste_tid && siste.forste>0?100*(siste.kurs/siste.forste-1):null}))
+    caption='Fra første observerte ordinære handel til siste kurs. Åpningsauksjonen er ikke bekreftet.'
+  } else if(morning && r.utvalg?.length) {
+    title='Dagens kandidater · forrige børsdag'
+    rows=r.utvalg.map(x=>({name:x.navn+' ('+x.ticker+')',value:x.endring}))
+    caption='Utvikling fra første til siste observerte handel forrige børsdag.'
+  } else {
+    title='Åpne posisjoner · siden kjøp'
+    rows=(r.beholdning||[]).map(a=>({name:company(r,a.ticker),value:validPrice(a.kurs)&&validPrice(a.inngang)?100*(a.kurs/a.inngang-1):null}))
+    caption='Kursendring før kurtasje. Ingen lagret kandidatliste for dagen.'
+  }
+  if(!rows.length) return
+  const panel=section(box,title)
+  panel.className='market'
+  const chart=element(panel,'div',null,'chart')
+  bars(chart,rows)
+  element(panel,'small',caption)
+}
+
+function positionTable(box,r) {
+  if(!r.beholdning?.length) return paragraph(box,r.beholdning?'Ingen åpne posisjoner.':'Posisjonsdata mangler.')
+  const table=element(box,'table',null,'positions')
+  const headers=['Aksje','Antall','Kjøpskurs','Siste kurs','Toppkurs','Stop-loss','Salgslimit','Gevinstsikring']
+  const head=element(element(table,'thead'),'tr')
+  for(const h of headers) element(head,'th',h).scope='col'
+  const body=element(table,'tbody')
+  for(const a of r.beholdning) {
+    const row=element(body,'tr')
+    const price=v=>validPrice(v)?priceText(v):'Mangler'
+    const values=[company(r,a.ticker),number(a.antall),price(a.inngang),price(a.kurs),price(a.topp),price(a.stopp),
+      price(a.ordre?.limit??a.salgslimit),a.ordre?'Salg venter':a.glidende==null?'Ikke lagret':a.glidende?'Aktiv':'Ikke aktiv']
+    values.forEach((v,i)=>{
+      const cell=element(row,i?'td':'th',v)
+      cell.dataset.label=headers[i]
+      if(i===0) cell.scope='row'
+      if(i===3 && validPrice(a.kurs) && validPrice(a.inngang)) cell.className=tone(a.kurs-a.inngang)
+      if(i===3) element(cell,'small',quotedAt(a.tid))
+    })
+  }
+  const delayed=r.beholdning.filter(a=>a.ordre)
+  for(const a of delayed) paragraph(box,company(r,a.ticker)+' · '+a.ordre.grunn+' · salgsordre opprettet '+time(a.ordre.opprettet)+'.')
 }
 function bars(part,rows) {
   const max=Math.max(0.01,...rows.map(x=>Math.abs(x.value??0)))
@@ -157,7 +215,8 @@ function bars(part,rows) {
   }
 }
 function accounts(box,r,morning) {
-  const part=section(box,'Resultat og kostnader')
+  const columns=element(box,'div',null,'columns')
+  const part=section(columns,'Resultat og kostnader')
   const grid=element(part,'div',null,'metrics')
   const base=r.startkapital
   const total=base!=null?r.verdi-base:null
@@ -168,10 +227,18 @@ function accounts(box,r,morning) {
     metric(grid,title,value==null?'Ukjent':signed(value)+' kr',value)
   metric(grid,'Kurtasje i dag',r.handler?cash(r.handler.reduce((s,h)=>s+(h.kurtasje??0),0)):'Ukjent')
   if(r.kurtasje!=null) metric(grid,'Kurtasje siden start',cash(r.kurtasje))
-  metric(grid,'Treffsikkerhet',r.statistikk?.treff==null?'Ingen utfall':number(r.statistikk.treff)+' %')
-  paragraph(part,result(r.statistikk)+' Realisert resultat inkluderer registrert kurtasje på avsluttede handler. Kjøpsgebyr for åpne posisjoner er trukket fra kontantene.')
+  metric(grid,'Kontanter',cash(r.kontanter))
+  paragraph(part,'Realisert resultat inkluderer registrert kurtasje på avsluttede handler. Kjøpsgebyr for åpne posisjoner er trukket fra kontantene.')
   const index=r.osebx
-  const compare=section(box,'Hovedindeksen OSEBX')
+  const side=element(columns,'div')
+  const stats=section(side,'Statistikk')
+  const counts=element(stats,'div',null,'metrics')
+  const s=r.statistikk
+  metric(counts,'Avsluttede posisjoner',s?.antall??'Ukjent')
+  metric(counts,'Gevinst / tap',s?s.vunnet+' / '+s.tap:'Ukjent')
+  metric(counts,'Treffsikkerhet',s?.treff==null?'Ingen utfall':number(s.treff)+' %')
+  if(r.oppfolging?.antall) metric(counts,'Morgentreff',r.oppfolging.treff+' av '+r.oppfolging.antall)
+  const compare=section(side,'Hovedindeksen OSEBX')
   if(!index) {
     paragraph(compare,'Verifiserte indeksverdier mangler. Meravkastning kan derfor ikke beregnes.')
     source(compare,'Euronext · OSEBX','https://live.euronext.com/en/product/indices/NO0007035327-XOSL')
@@ -192,7 +259,12 @@ function accounts(box,r,morning) {
   source(compare,'Kilde for indeksverdier',index.kilde)
 }
 function planTomorrow(box,r) {
-  const part=section(box,'Vurdering og neste børsdag')
+  const part=section(box,'Dagens vurdering')
+  const b=breadthText(r)
+  if(b && r.resultat!=null) paragraph(part,(r.resultat>0?'Porteføljen steg':r.resultat<0?'Porteføljen falt':'Porteføljen var uendret')+
+    (b.opp>b.antall/2?' på en dag da flertallet av de observerte aksjene steg.':b.ned>b.antall/2?' på en dag da flertallet av de observerte aksjene falt.':' i et marked uten en entydig retning.')+
+    (r.oppfolging?.antall?' Kursretningen var riktig for '+r.oppfolging.treff+' av '+r.oppfolging.antall+' målbare kandidater.':' Vi har ingen målbare morgentreff for dagen.'))
+  element(part,'h4','Neste børsdag')
   const held=r.beholdning||[]
   const pending=held.filter(a=>a.ordre)
   if(pending.length) paragraph(part,'Følg opp '+pending.map(a=>company(r,a.ticker)).join(', ')+'. Ventende salgsordrer krever en ny gyldig handel på eller over limiten.')
@@ -202,12 +274,13 @@ function planTomorrow(box,r) {
 }
 
 function narrative(box,r,morning) {
-  element(box,'time',r.tid+' · norsk tid')
+
   if(r.eksempel) element(box,'p',r.eksempel,'notice')
-  if(morning && r.tid.slice(-5)>='09:00') element(box,'p','Rapporten kom etter åpning. Portefølje og nyheter gjelder tidspunktet over.','notice')
+
   headline(box,r,morning)
-  outlook(box,r,morning)
+  performance(box,r,morning)
   if(morning) {
+    outlook(box,r,morning)
     morningPicks(box,r)
     const plan=section(box,'Dagens simulerte strategi')
     const free=Math.max(0,5-(r.beholdning?.length||0))
@@ -216,14 +289,32 @@ function narrative(box,r,morning) {
     paragraph(plan,weight<=-1.5?'Markedsvekten alene tilsier kjøpsstopp og salgsordre. Selskapsspesifikke nyheter kan endre dette.':'Med dagens markedsvekt og uten egne selskapsnyheter kreves minst '+number(Math.max(.25,1-weight))+' % oppgang fra forrige børsdag. Over 5 % avstår vi for å unngå å kjøpe etter et stort hopp. Nye meldinger kan flytte grensene.')
     paragraph(plan,'Bare nye handler som er 15–35 minutter gamle kan utløse kjøp eller salg. Første salgsgrense ligger 3 % under inngang, med limit 4 % under inngang. Fra 4 % oppgang følger grensen 4 % under toppen og limiten 5 % under. Salg krever en ny handel etter ordreopprettelsen på eller over limiten. Negative nyheter kan utløse ordre tidligere.')
   } else review(box,r)
-  accounts(box,r,morning)
   const status=section(box,'Posisjoner og salgsgrenser')
-  holdings(element(status,'div'),r)
+  status.className='ledger'
+  positionTable(status,r)
   if(r.handler?.length || !morning) {
-    element(status,'h4','Simulerte handler')
-    trades(element(status,'div'),r.handler,r)
+    const dealing=section(box,'Dagens simulerte handler')
+    if(!r.handler?.length) paragraph(dealing,'Ingen registrerte handler i dag.')
+    const deals=element(dealing,'div',null,'deals')
+    for(const h of r.handler||[]) {
+      const item=element(deals,'div',null,'trade')
+      const top=element(item,'div',null,'legend')
+      element(top,'strong',company(r,h.ticker))
+      element(top,'b',h.type,'tag')
+      element(item,'b',number(h.antall)+' × '+priceText(h.kurs)+' = '+cash(h.kurs*h.antall))
+      const entry=h.type==='Kjøp' && h.endring!=null && h.poeng!=null
+      const reason=entry?'Oppgang på '+percent(h.endring)+' mot en kjøpsgrense på '+number(Math.max(.25,1-h.poeng))+' % etter nyhetsvekting.':
+        h.grunn+(h.ordre?' · utløst ved '+priceText(h.ordre.kurs)+' med limit '+priceText(h.ordre.limit):'')
+      element(item,'span',reason)
+      element(item,'small',time(h.tid)+' · '+(h.kurtasje==null?'Ingen registrert kurtasje':'Kurtasje '+cash(h.kurtasje)))
+      for(const e of h.kilder||[]) source(item,e.kilde+' · '+time(e.tid),e.url)
+    }
   }
-  if(!morning) planTomorrow(box,r)
+  accounts(box,r,morning)
+  if(!morning) {
+    outlook(box,r,morning)
+    planTomorrow(box,r)
+  }
   const notes=section(box,'Kilder og datakvalitet')
   if(r.feil?.length) {
     const errors=r.feil.map(s=>readable(r,s).replace(/SEC (\w+) · sjekk kildedato/,'SEC-data for $1 kunne ikke oppdateres').replace('Eldre verdsetting ','Eldre kurs for '))
@@ -267,6 +358,23 @@ function reportActions(box,r) {
       }
     } catch(e) { if(e.name!=='AbortError') note.textContent='Deling er utilgjengelig. Velg Skriv ut og lagre som PDF.' }
   }
+  const picture=el('picture')
+  if(picture.href.startsWith('blob:')) URL.revokeObjectURL(picture.href)
+  picture.hidden=true
+  picture.download=name+'.jpg'
+  picture.href=base+'rapporter/'+picture.download
+  picture.onclick=async event=>{
+    if(picture.href.startsWith('blob:')) return
+    event.preventDefault()
+    try {
+      const response=await fetch(picture.href)
+      if(!response.ok) throw Error()
+      const blob=await response.blob()
+      if(box.dataset.shown!==r.tid) return
+      picture.href=URL.createObjectURL(blob)
+      picture.click()
+    } catch { note.textContent='Bildet er ikke tilgjengelig. Velg PDF i stedet.' }
+  }
   const save=el('save')
   save.hidden=true
   fetch(url).then(async response=>{
@@ -278,6 +386,7 @@ function reportActions(box,r) {
     save.href=URL.createObjectURL(file)
     save.download=file.name
     save.hidden=false
+    picture.hidden=false
     share.textContent=navigator.canShare?.({files:[file]})?'Del PDF':'Del lenke'
   }).catch(()=>{})
 }

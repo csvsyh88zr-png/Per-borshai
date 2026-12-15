@@ -16,8 +16,8 @@ def export(page, path, destination):
     def local(route):
         name = route.request.url.split("/")[-1]
         if name == "portfolio.json":
-            route.fulfill(json={kind:data})
-        elif name in (html,"app.js","rapport.js","mobile.css","7BBA50A0-54A1-4C3C-995D-1B9509F00DFC.png"):
+            route.fulfill(json={kind:data,"startkapital":json.loads(Path("portfolio.json").read_text())["startkapital"]})
+        elif name in (html,"bors.svg","app.js","rapport.js","mobile.css","7BBA50A0-54A1-4C3C-995D-1B9509F00DFC.png"):
             route.fulfill(path=name)
         else:
             route.fulfill(status=404,body="")
@@ -35,6 +35,9 @@ def export(page, path, destination):
         img.src=canvas.toDataURL('image/jpeg',.9)
         await img.decode()
     }""")
+    page.set_viewport_size({"width":1040,"height":1400})
+    page.locator("body").evaluate("body=>body.classList.add('snapshot')")
+    page.screenshot(path=str(destination.with_suffix(".jpg")),quality=88,full_page=True)
     page.emulate_media(media="print")
     pdf = page.pdf(format="A4", print_background=True, prefer_css_page_size=True)
     if len(pdf)<10000:
@@ -44,7 +47,7 @@ def export(page, path, destination):
 
 def missing():
     for path in sorted(Path("rapporter").glob("*.json"),reverse=True):
-        if re.fullmatch(r"\d{4}-\d\d-\d\d-(morgen|kveld)",path.stem) and not path.with_suffix(".pdf").exists():
+        if re.fullmatch(r"\d{4}-\d\d-\d\d-(morgen|kveld)",path.stem) and not all(path.with_suffix(ext).exists() for ext in (".pdf",".jpg")):
             yield path
 
 

@@ -79,3 +79,11 @@ Kveldsrapportens søyler måler prosentvis endring fra første observerte ordin�
 Ingen godkjent gratis dagsserie er konfigurert. [SSB-søket](https://github.com/csvsyh88zr-png/Per-borshai/actions/runs/49556289639) ga ingen treff. Dagens markedsbredde brukes aldri som indeks. Beregningen er tilgjengelig for en dokumentert offentlig HTTPS-kilde med tillatelse til gjenbruk. Repository-variabelen OSEBX_URL må i så fall peke til offentlig JSON med symbol OSEBX, currency NOK og closes som objekt med ISO-datoer som nøkler og positive sluttverdier som tall. Adressen publiseres i rapporten og må ikke inneholde hemmeligheter.
 
 Dagens avkastning måles mot forrige børsdag. For avkastning siden oppstart er indeksens referanse siste sluttverdi før første simulerte kjøp. Meravkastning er porteføljens prosentvise avkastning minus indeksens i prosentpoeng. Manglende datoer gir ingen sammenligning. Morgenrapporten bruker siste avsluttede børsdag og utelater meravkastning ved forsinkelse til etter åpning.
+
+### Delbare dashboardrapporter
+
+GitHub Actions lager nå både en A4-PDF og et JPEG-bilde av hele rapporten med samme datostempel som JSON-filen. Bildet kan lagres fra «Lagre bilde» og deles fra telefonens filer. «Del PDF» bruker systemets delingsmeny når nettleseren støtter det. Børsbygget er en illustrasjon.
+
+Søylene viser morgenutvalgets utvikling fra første observerte ordinære handel i kveldsrapporten, og forrige børsdags kursendring for kandidatene i morgenrapporten. Uten en lagret kandidatliste vises en separat graf over åpne posisjoner siden kjøp hvis det finnes beholdninger. Denne grafen inngår aldri i målingen av morgentreff. Eldre rapporter uten salgslimit eller status for gevinstsikring merkes med manglende data.
+
+Ved lokal test brukes python3 eksport.py og python3 mobiltest.py /tmp/eksempler med lokal server som beskrevet ovenfor. Testen kontrollerer også at nedlastede PDF- og JPEG-filer samsvarer med datert arkiv.

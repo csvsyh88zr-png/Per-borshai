@@ -28,7 +28,7 @@ jobs:
           SCHEDULE: ${{ github.event.schedule }}
           NEWSWEB_AUTHORIZED: ${{ vars.NEWSWEB_AUTHORIZED }}
           OSEBX_URL: ${{ vars.OSEBX_URL }}
-      - name: Lag PDF av nye rapporter
+      - name: Lag PDF og bilde av nye rapporter
         timeout-minutes: 2
         continue-on-error: true
         run: |

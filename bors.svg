@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#03224a"/><stop offset="1" stop-color="#168cd4"/></linearGradient>
+  <linearGradient id="stone"><stop stop-color="#243e62"/><stop offset=".55" stop-color="#bf976e"/><stop offset="1" stop-color="#42516a"/></linearGradient>
+  <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#cf782e"/><stop offset=".55" stop-color="#fff4ac"/><stop offset="1" stop-color="#ffaf46"/></linearGradient>
+  <radialGradient id="light"><stop stop-color="#ffca6a" stop-opacity=".7"/><stop offset="1" stop-color="#f78a2d" stop-opacity="0"/></radialGradient>
+  <g id="window"><rect x="-13" width="26" height="66" rx="2" fill="url(#glass)" stroke="#19283c" stroke-width="4"/><path d="M0 0v66M-13 22h26m-26 22h26" stroke="#593b2b" stroke-width="2"/></g>
+  <g id="column"><path d="M-9 0h18l3 122h-24Z" fill="url(#stone)"/><path d="M-15 0h30v7h-30zm0 117h30v7h-30z" fill="#f4c88a"/><path d="M-11 10h22m-23 104h24" stroke="#273952" stroke-width="3"/></g>
+ </defs>
+ <rect width="400" height="260" fill="url(#sky)"/>
+ <path d="M0 75h400v185H0" fill="#203555"/><path d="M0 79h400M0 93h400M0 233h400" stroke="#937860" stroke-width="6"/>
+ <g transform="translate(223 0)">
+ <rect x="-132" y="96" width="264" height="156" fill="#352a26"/>
+ <ellipse cy="165" rx="190" ry="116" fill="url(#light)"/>
+ <g transform="translate(0 137)"><use href="#window" x="-178"/><use href="#window" x="-96"/><use href="#window" x="-48"/><use href="#window"/><use href="#window" x="48"/><use href="#window" x="96"/><use href="#window" x="175"/></g>
+ <g transform="translate(0 104)"><use href="#column" x="-120"/><use href="#column" x="-72"/><use href="#column" x="-24"/><use href="#column" x="24"/><use href="#column" x="72"/><use href="#column" x="120"/></g>
+ <path d="M-144 78 0 17 144 78v27h-288Z" fill="url(#stone)" stroke="#172a42" stroke-width="4"/>
+ <path d="M-147 78 0 17 147 78M-141 77h282M-142 104h284" fill="none" stroke="#f5d7a6" stroke-width="4"/>
+ <circle cy="54" r="14" fill="#113055" stroke="#ffce8c" stroke-width="3"/><path d="M0 44v10l7 4" fill="none" stroke="#fff2c9" stroke-width="2"/>
+ <text y="97" font-family="serif" font-weight="bold" font-size="16" letter-spacing="5" fill="#0c1c37" text-anchor="middle">OSLO BØRS</text>
+ <path d="M-145 230h290m-299 9h308m-320 10h332" stroke="#ae926f" stroke-width="6"/>
+ </g>
+</svg>
