@@ -97,3 +97,24 @@ Dagens resultat er porteføljeverdien minus verdien ved forrige børsslutt. Dage
 Simulatoren bruker kveldsverdien fra forrige børsdag, inkludert alle åpne posisjoner. Sluttverdien bygger på siste observerte ordinære handler i dagsfilen. Ved manglende kveldsrapport forsøker den å rekonstruere verdien med forrige børsdags kurser og beholdningen før dagens handler. Uten tilstrekkelig grunnlag vises manglende data. Eldre rapporter kan vise prosent fra lagret verdi og dagsresultat.
 
 Feltet dagshistorikk i portfolio.json bruker børsdato som nøkkel og lagrer verdi, dagstart, resultat, avkastning i prosent og eventuell OSEBX-endring. Det er én observasjon per avsluttet børsdag. Den eksisterende intradagshistorikken er uendret. OSEBX vises kun ved tilgjengelig indeksavkastning på samme dato. Forskjellen uttrykkes i prosentpoeng.
+
+## Simulert porteføljerotasjon
+
+GitHub Actions er planlagt hvert kvarter i handelstiden. Forsinkelse eller uteblitte jobber kan gi færre vurderinger. Vi spiller ikke av uteblitte handler i ettertid. Den ordinære strategien fyller ledige plasser. Kjøp og salg samme dag er mulig, men en solgt aksje kjøpes ikke tilbake samme dag.
+
+Ved full portefølje sammenlignes nye observasjoner fra Euronext LAST_HOUR. Vi krever minst tre handler over minst fem minutter og minst 100 000 kr omsatt for hvert av de to papirene. Hver del av poengsummen avgrenses mellom null og oppgitt maksimum.
+
+| Faktor | Maks | Beregning |
+|---|---:|---|
+| Kurs | 20 | 10 + 2 × prosentendring fra forrige børsdag |
+| Momentum | 20 | 10 + 5 × prosentendring fra første observasjon i uttrekket |
+| Nyheter og børsmeldinger | 20 | 10 + 10/3 × eksisterende nyhetsvekt. Uten dokumenterte signaler er bidraget nøytralt. NewsWeb krever fortsatt autorisasjon |
+| Volum | 10 | Antall omsatte enheter delt på 1 000 |
+| Likviditet | 10 | 10 × minste av omsetning delt på 500 000 kr og antall handler delt på 30 |
+| Risiko | 20 | 20 − 4 × prosentvis spenn fra laveste til høyeste kurs |
+
+Likviditet er en indikator, og vi kjenner ikke ordrebok eller faktisk gjennomførbar pris. Ved positivt momentum og ordinært kjøpssignal kreves minst 70 poeng og 20 poengs forsprang. Etter to sammenhengende børsdager med absolutt dagsendring på høyst 0,5 % hver senkes kravet til 15 poeng. Vi bruker kun dokumenterte kveldsobservasjoner på dager uten handel i posten.
+
+Forskjellen i observert dagsutvikling på reinvestert beløp må overstige begge kurtasjer pluss 0,5 prosentpoeng. Det er et kostnadsfilter og gir ingen prognose. Maksimalt ett bytte per børsdag. Neste kontroll må bekrefte paret med nye handler 15–35 minutter gamle etter ordretidspunktet. Kjøpsobservasjonen må være samtidig med eller høyst fem minutter etter salgsobservasjonen. Bare netto salgsproveny opp til 4 000 kr brukes. Bytteordren avbrytes ved bortfalt signal, ved avsluttet handel eller etter en time. Ordinære beskyttelsesordrer har prioritet og beholder sin limit.
+
+Rapportene summerer forskjellen i kroner mellom ny post med restkontanter og uendret gammel post ved siste observerte handler på byttedagen. Ved tidlig salg brukes netto salgsproveny. Manglende senere kurser gir ingen måling. Dette er en kortsiktig sammenligning uten modellering av alternativ stop-loss, markedspåvirkning eller langsiktig rentes rente.

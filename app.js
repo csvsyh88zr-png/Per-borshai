@@ -99,6 +99,8 @@ function holding(box,a,p) {
 function holdings(box,p) {
   box.replaceChildren()
   if(!p.beholdning?.length) return line(box,p.beholdning?'Ingen åpne posisjoner.':'Posisjonsdata mangler.')
+  const swap=p.rotasjon?.ordre
+  if(swap) add(box,'small','Bytte venter · '+readable(p,swap.grunn)+' · limit '+priceText(swap.limit)+' · fra '+quotedAt(swap.opprettet),'basis')
   for(const a of p.beholdning) holding(box,a,p)
   add(box,'small','Urealisert resultat er beregnet før kurtasje. Kursene er minst 15 minutter forsinket.','basis')
 }
@@ -130,7 +132,7 @@ function trades(parent,entries,p) {
       if(why) add(row,'span',why)
       for(const x of h.kilder||[]) source(row,x.tittel,x.url)
     }
-    add(row,'small','Handelskurs per '+quotedAt(h.tid)+' · '+h.grunn)
+    add(row,'small','Handelskurs per '+quotedAt(h.tid)+' · '+readable(p,h.grunn||''))
   }
   for(const a of p.beholdning||[]) {
     const buy=opened.get(a.ticker)
@@ -367,7 +369,7 @@ function render(p) {
   rows(el('signals'),Object.entries(p.kurser||{}).sort().map(([key,q])=>{
     const s = p.signaler?.find(x=>x.ticker===key)
     const change = s?.endring != null ? ' · '+number(s.endring)+' %' : ''
-    return [(!identity(p,key)&&product(key)?'Ubekreftet · '+key:company(p,key))+' · '+kr(q.kurs)+change+' · '+(s?.signal||'Ingen ny vurdering')+' · '+time(q.tid),product(p.navn?.[key]?.isin||key)]
+    return [(!identity(p,key)&&product(key)?'Ubekreftet · '+key:company(p,key))+' · '+kr(q.kurs)+change+' · '+(s?.rangering?number(s.rangering.sum)+' / 100 · ':'')+readable(p,s?.signal||'Ingen ny vurdering')+' · '+time(q.tid),product(p.navn?.[key]?.isin||key)]
   }),'Venter på handelsdata')
   trades(el('history'),p.handler,p)
   rows(el('news'),p.nyheter,'Ingen nyheter hentet')
