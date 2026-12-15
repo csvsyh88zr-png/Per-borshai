@@ -59,3 +59,37 @@ def follow_up(morning, day, observations):
     measured = [x["endring"] for x in results if x["endring"] is not None]
     return dict(tid=morning["tid"], resultater=results, antall=len(measured),
                 treff=sum(x > 0 for x in measured))
+
+
+def benchmark(data, day, previous, start):
+    """Sammenlign bare datomerkede OSEBX-sluttverdier i NOK."""
+    if data.get("symbol") != "OSEBX" or data.get("currency") != "NOK":
+        return None
+    from math import isfinite
+    def value(date):
+        n = data["closes"].get(date)
+        return n if type(n) in (int,float) and isfinite(n) and n > 0 else None
+    close = value(day)
+    if close is None:
+        return None
+    def change(date):
+        base = value(date)
+        return 100*(close/base-1) if base else None
+    return dict(dato=day, slutt=close, dag=change(previous), total=change(start), fra=start)
+
+
+def dashboard(report, p, observations, day, previous, get, index_url):
+    report.update(startkapital=p["startkapital"], dagstart=p["dagstart"],
+                  kurtasje=round(sum(h.get("kurtasje", 0) for h in p["handler"]), 2))
+    stamps = [q["tid"] for q in observations.values()]
+    report["siste_tid"] = max(stamps, default=None)
+    if not index_url.startswith("https://") or not p["handler"]:
+        return
+    import json
+    try:
+        start = previous(datetime.fromisoformat(p["handler"][0]["tid"]).date())
+        result = benchmark(json.loads(get(index_url)), str(day), str(previous(day)), str(start))
+        if result:
+            report["osebx"] = dict(result, kilde=index_url)
+    except (KeyError, TypeError, ValueError, OSError, AttributeError):
+        report["feil"].append("Kunne ikke validere OSEBX")

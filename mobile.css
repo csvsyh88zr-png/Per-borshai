@@ -52,3 +52,70 @@ body:not(.report) .card{padding:14px}
 .limits strong,.limits small{display:block;font-size:14px;line-height:1.55}
 .limits strong{color:#f4cc77}
 .limits small{color:#c0ccdd}
+
+/* Daterte rapporter */
+.report header,.legend,#tools:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px}
+.report header{margin:0 0 22px;border-bottom:1px solid #263951;padding-bottom:14px}
+.report header .logo{width:104px;margin:0}
+.report header .badge{margin:0;font-size:11px}
+.report header a{font-size:14px;text-decoration:none;padding:12px 0}
+#tools>*{flex:1;font:600 14px/1.3 inherit;font-size:14px;min-height:44px;border-radius:12px;display:grid;place-items:center;background:#1d304b;color:white;border:1px solid #3b516d;padding:9px 4px;margin:0;text-decoration:none}
+#tools [hidden]{display:none}
+#tools #save{background:#f5ce78;color:#112339}
+#rapport{font-size:16px;line-height:1.55}
+#rapport>details:first-child{margin:8px 0 4px;background:none;padding:0}
+#rapport .hero{background:linear-gradient(125deg,#153653,#16233a);padding:24px;border:1px solid #37526c;border-radius:21px;margin:14px 0;color:#fff}
+.hero>small{letter-spacing:2px;font-size:11px;color:#bfd0e2}
+.total{display:block;font-size:clamp(29px,8vw,46px);letter-spacing:-.045em;line-height:1.25;margin:4px 0 18px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:13px;font-variant-numeric:tabular-nums}
+.metrics>div{border-top:1px solid #b6cadd;padding-top:9px}
+.hero .metrics>div{border-color:#435b72}
+.metrics strong,.metrics small{display:block}
+.metrics strong{font-size:clamp(16px,4.4vw,21px);letter-spacing:-.02em}
+.metrics small{color:inherit;opacity:.8;font-size:14px}
+#rapport section{background:#f2f6fb;border-radius:19px;padding:clamp(16px,4vw,28px);border:none;color:#122941;margin:16px 0}
+#rapport section h3{color:#112b47;font-size:1.4rem;margin:0 0 15px;letter-spacing:-.025em}
+#rapport section p,#rapport section small,#rapport section .holding dt{color:#364b62}
+#rapport section small{font-size:14px}
+#rapport section a{color:#075f90}
+#rapport section article,#rapport .holding{background:white;margin:14px 0;border-color:#d5e0ea}
+#rapport section .symbol{background:#e4eef7;color:#184b72}
+#rapport section :is(.gain,.Grønn){color:#006c4b}
+#rapport section :is(.loss,.Rød){color:#b32540}
+#rapport section :is(.Gul,.limits strong){color:#875200}
+#rapport section .flat{color:#364b62}
+#rapport section .trade{border-color:#cbd7e2}
+#rapport section .notice{border-color:#c68b20}
+.breadth,.axis{border-radius:6px;display:flex;height:12px;overflow:hidden;background:#d9e3ed}
+.up{background:#008961}
+.down{background:#d53b55}
+.even{background:#98adc3}
+.legend{font-size:14px;margin:7px 0;color:#435a6e}
+.axis{position:relative}
+.axis:after{content:"";position:absolute;left:50%;width:1px;height:100%;background:#617891}
+.axis i{position:absolute;height:100%;border-radius:4px}
+.baritem{margin:14px 0}
+.report main>.card{font-size:12px}
+@media(max-width:480px){
+.report header .badge{max-width:9em}
+.report header .logo{width:82px}
+#rapport .hero{padding:17px}
+#rapport section article,#rapport .holding{margin-inline:-5px}
+}
+@media print{
+@page{size:A4;margin:12mm}
+*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+#tools,#feedback,#rapport details,.report header a,.report footer{display:none!important}
+.report{padding:0;background:#fff;color:#122941}
+.report header{margin-bottom:10px;padding-bottom:6px}
+.report header .logo{width:82px}
+.report header .badge,#rapport time{color:#314862}
+#rapport{font-size:10.5pt}
+#rapport section{padding:14px 18px;margin:10px 0}
+#rapport section p{margin:.55em 0}
+#rapport a{padding:2px 0;min-height:0;font-size:10pt}
+#rapport h3,#rapport h4,#rapport h5{break-after:avoid}
+.hero,.metrics,.holding,.trade,.baritem,.report .card,#rapport p{break-inside:avoid}
+.report main>.card{padding:10px;background:white;color:#354768;border-color:#bbcadd;font-size:9pt}
+.report main>.card p{color:inherit}
+}
