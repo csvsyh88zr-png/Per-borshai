@@ -82,7 +82,7 @@ def rank(events, facts, prices):
         importance = min(100, (95 if danger else 15+25*abs(weight) if weight else 35 if labels else 10)
                          + min(15,int(rel.get("omsetning",0))))
         important=any(a in {"Kontrakt","Tapt kontrakt","Resultatvarsel","Oppkjøp eller fusjon",
-                            "Innsidekjøp","Innsidesalg","Primærinnsider · retning ukjent"} for a in labels)
+                            "Finansiering","Emisjon","Innsidekjøp","Innsidesalg","Primærinnsider · retning ukjent"} for a in labels)
         if important:
             importance=max(importance,60)
         x["prioritet"]=bool(key!="Marked" and (important or danger) and x["aktualitet"]>=5/7)
@@ -94,7 +94,7 @@ def rank(events, facts, prices):
         priced = bool(weight and reaction is not None and reaction*(1 if weight>0 else -1)>=2)
         factor = .4 if key=="Marked" else 1
         points = weight*x["tillit"]*x["aktualitet"]*factor*min(1,importance/65)
-        if q.get("tid") and datetime.fromisoformat(q["tid"])<datetime.fromisoformat(x["tid"]):
+        if not x.get("datofelt") and q.get("tid") and datetime.fromisoformat(q["tid"])<datetime.fromisoformat(x["tid"]):
             points=0
             labels.append("Venter på handel etter publisering")
         if priced and weight>0:
@@ -174,6 +174,10 @@ def monitor(p,now,get):
         try:
             return get(url)
         except HTTPError as exc:
+            if domain=="api.fda.gov" and exc.code==404 and exc.fp:
+                body=json.loads(exc.read(4096))
+                if body.get("error",{}).get("message")=="No matches found!":
+                    return b'{"meta":{"results":{"total":0}},"results":[]}'
             retry=exc.headers.get("Retry-After","") if exc.headers else ""
             until=now.timestamp()+(21600 if exc.code==403 else 900)
             if retry:

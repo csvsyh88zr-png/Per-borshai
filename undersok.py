@@ -10,3 +10,4 @@ errors=[]
 offentlige.collect(p,now,monitor(p,now,fetch),cache,status,errors)
 print("PROBE",status,errors)
 for item in cache.values():print("PROBE",item["mal"],item["tittel"],item.get("oppgitt"))
+import kildetest; kildetest.check()
