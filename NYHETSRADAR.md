@@ -1,6 +1,8 @@
 # Haiens nyhetsradar
 
-## Hva ble faktisk målt 16. desember 2026?
+**Oppdatert 16. desember kl. 18.20.** [Kildekontroll og test av poLight via MFN](KILDEKONTROLL.md) og [kildekart per ISIN](kildekart.csv) erstatter de tidligere deknings- og tilgangstallene nedenfor. Ett av 280 papirer hadde ordinær nyhetsdekning i testen. Registervarsler inngår aldri i dette tallet.
+
+## Historisk kontroll før utstederintegrasjonen kl. 18.01
 
 [Isolert kveldskjøring kl. 18.01](https://github.com/csvsyh88zr-png/Per-borshai/actions/runs/49853554280) med den lagrede porteføljen i minnet ga ti hendelser, ett NOK-regnskap, fem fungerende kildekontroller av sju og null handler. [Kildeloggen](https://github.com/csvsyh88zr-png/Per-borshai/actions/runs/49852405389) viste to hendelser hver fra Norges Bank, SSB, ECB, Federal Reserve og Enhetsregisteret. Ingen løpende pressemeldingsstrøm for enkeltselskaper fungerte. Registervarsler er en smal form for dekning. Kontrollstrategien og radaren startet likt. Ingen meravkastning er påvist.
 
@@ -59,4 +61,4 @@ radarlogg låser første retningssignal per selskapshendelse. Første ferske han
 
 Lokal kvantisert språkmodell via llama.cpp er teknisk mulig uten API-abonnement. Ingen modell, llama.cpp, Ollama, Transformers eller Torch ble funnet i arbeidsmiljøet. Modellisens, minne, nedlastingstid i kortlivede Actions-jobber og nøyaktighet på norske finansmeldinger må vurderes før eventuell bruk. Ingen ekstern KI-tjeneste mottar data. En eventuell kandidat bør først testes uten handel mot et separat sett historiske meldinger.
 
-Kjør python -m unittest, python historisk_kontroll.py, node --check app.js og node --check rapport.js. Kjør python kildetest.py separat med nettverk for en lesetest. Den lagrer ingen portefølje. 84 enhetstester besto. Chromium viste eksisterende rapporter og forside ved 320, 375, 390 og 430 piksler. Et separat forsøk med alle radardetaljer åpne og syntetiske meldinger viste tre farger og ingen horisontal overflyt i de fire breddene eller ved 1024 piksler.
+Kjør python -m unittest, python historisk_kontroll.py, node --check app.js og node --check rapport.js. Kjør python kildetest.py separat med nettverk for en lesetest. Den lagrer ingen portefølje. 90 enhetstester besto etter oppdateringen. Chromium viste eksisterende rapporter og forside ved 320, 375, 390 og 430 piksler. Et separat forsøk med alle radardetaljer åpne og syntetiske meldinger viste tre farger og ingen horisontal overflyt i de fire breddene eller ved 1024 piksler.

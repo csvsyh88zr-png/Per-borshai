@@ -17,7 +17,7 @@ Kjør `python3 oppdateringstest.py` med Playwright og Chromium for å teste oppd
 
 ## Haiens nyhetsradar
 
-[Driftsvalg, kildevilkår, analyser og målemetode](NYHETSRADAR.md) · [Dekning per ISIN](dekning.csv). Dette erstatter tidligere beskrivelser av nyhetsmotoren nedenfor.
+[Driftsvalg, kildevilkår, analyser og målemetode](NYHETSRADAR.md) · [Nyhetsdekning og reelle tester](KILDEKONTROLL.md) · [Kildekart per ISIN](kildekart.csv). Dette erstatter tidligere beskrivelser av nyhetsmotoren nedenfor.
 
 ## Datakilder og avgrensninger
 
