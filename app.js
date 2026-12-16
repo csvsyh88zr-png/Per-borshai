@@ -419,19 +419,51 @@ function newsRadar(p) {
   const r=p.radar
   if(!r) return add(box,'p','Venter på første kildekontroll. Tidligere meldinger ligger lenger ned.')
   const sources=Object.entries(r.kilder)
-  const feeds=new Set(sources.filter(([name,s])=>s.ok && name!=='Brønnøysundregistrene').flatMap(([,s])=>s.keys))
   const names=p.radarnavn||{}
   const ids=new Map(Object.values(names).map(a=>[a.isin,a]))
   const label=a=>a?.navn?a.navn+' ('+a.ticker+')':a?.isin||'Ukjent'
-  add(box,'strong',feeds.size+' med selskapsmeldinger · '+r.aktive.length+' av '+r.antall+' med minst én kilde')
-  add(box,'small','Observerte papirer inkl. registervarsler · '+number(100*r.aktive.length/r.antall)+' %')
-  add(box,'small',r.fungerer+' av '+sources.length+' kilder svarte · '+time(r.tid))
-  if(r.forsinkelse!=null) add(box,'small','Gjennomsnittlig tid til første registrering · '+number(r.forsinkelse)+' min')
+  const all=Object.entries(r.selskap||{}).map(([isin,data])=>({isin,...data,name:label(ids.get(isin)||{isin})}))
+  all.sort((a,b)=>Number(Boolean(b.antall))-Number(Boolean(a.antall))||a.name.localeCompare(b.name,'nb'))
+  if(all.length) {
+    const active=all.filter(x=>x.antall).length
+    add(box,'strong',active+' av '+all.length+' papirer med selskapsmeldinger siste 7 døgn · '+number(100*active/all.length)+' %')
+    add(box,'small','Registerovervåking vises separat · '+r.register+' papirer')
+    if(r.forsinkelse!=null) add(box,'small','Gjennomsnittlig tid fra publisering til første kontroll med treff · '+number(r.forsinkelse)+' min')
+    const panel=add(box,'details')
+    add(panel,'summary','Nyhetsdekning og forsinkelse per selskap')
+    const search=add(panel,'input')
+    search.type='search'
+    search.placeholder='Selskap, ticker, ISIN eller marked'
+    search.setAttribute('aria-label','Filtrer nyhetsdekning')
+    const results=add(panel,'div',null,'radar-results')
+    const markets={XOSL:'Oslo Børs',XOAS:'Euronext Expand',MERK:'Euronext Growth Oslo'}
+    function show() {
+      const q=search.value.trim().toLocaleLowerCase('nb')
+      results.replaceChildren()
+      for(const x of all) {
+        const market=markets[x.marked]||x.marked
+        if(![x.name,x.isin,market,x.marked].join(' ').toLocaleLowerCase('nb').includes(q)) continue
+        const entry=add(results,'div',null,'radar-company')
+        add(entry,'strong',x.name)
+        add(entry,'small',market+' · '+x.isin)
+        if(x.antall) {
+          add(entry,'div',x.antall+(x.antall===1?' melding':' meldinger')+' · siste forsinkelse '+number(x.forsinkelse)+' min')
+          add(entry,'small','Publisert '+time(x.siste)+' · registrert '+time(x.hentet))
+          if(x.url?.startsWith('https://')) add(entry,'a',x.kilde+' ↗').href=x.url
+        } else add(entry,'div',(x.kilder.length?'Ingen ferske treff':'Ingen selskapsmeldinger mottatt')+' · forsinkelse ikke målbar')
+        if(x.kilder.length) add(entry,'small','Svar fra '+x.kilder.join(', '))
+        if(x.feil.length) add(entry,'small','Kildeproblem · '+x.feil.join(', '),'loss')
+        if(x.register) add(entry,'small','Egen registerkontroll aktiv')
+      }
+      if(!results.childElementCount) add(results,'p','Ingen treff i utvalget.')
+    }
+    search.oninput=show
+    panel.ontoggle=()=>{if(panel.open) show()}
+  } else add(box,'small','Venter på første kontroll av selskapsmeldinger.')
+  add(box,'small',r.fungerer+' av '+sources.length+' kildekontroller OK, inkludert makro og register · '+time(r.tid))
   const details=add(box,'details')
-  add(details,'summary','Kilder og hull i dekningen')
+  add(details,'summary','Kildestatus')
   for(const [name,s] of sources) add(details,'p',name+' · '+(s.ok?'OK':'Feil '+(s.feil||''))+(s.keys.length?' · '+s.keys.length+' papirer':''),s.ok?'':'loss')
-  add(details,'p','Uten aktiv kilde')
-  add(details,'small',r.mangler.map(k=>label(ids.get(k))||k).join(' · '))
   const c=r.kontroll
   if(c) {
     const comparison=add(box,'details')
@@ -455,7 +487,7 @@ function newsRadar(p) {
     }
     const item=add(list,'article')
     item.dataset.direction=x.retning
-    add(item,'strong',x.retning+' · '+x.betydning+'/100 · '+(x.mal==='Marked'?'Marked':label(names[x.mal])))
+    add(item,'strong',(x.prioritet?'Prioritert · ':'')+x.retning+' · '+x.betydning+'/100 · '+(x.mal==='Marked'?'Marked':label(names[x.mal])))
     const link=add(item,'a',x.tittel+' ↗')
     if(x.url.startsWith('https://')) link.href=x.url
     add(item,'small',x.kilde+' · '+(x.observert?'Status observert ':'Publisert ')+time(x.tid))

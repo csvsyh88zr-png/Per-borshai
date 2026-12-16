@@ -278,3 +278,5 @@ body:not(.report) .card{padding:14px}
 #radar article[data-direction="Negativ"]{--signal:#ff9090}
 #radar article strong{color:var(--signal)}
 #radar details{margin:.75rem 0}
+#radar .radar-results{max-height:25rem;overflow:auto;overscroll-behavior:contain}
+#radar .radar-company{border-bottom:1px solid #394e6f;padding:.85rem 0}

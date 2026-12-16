@@ -231,6 +231,7 @@ def collect(p, now, get, errors):
     radar.refresh_facts(p,now,get,errors)
     p["kildefeil"] = []
     issuer_feeds(p, now, get, errors, cache,status)
+    # Skyggeporteføljen skal ikke få den nye abonnementsstrømmen.
     utstedernytt.receive(p,now,get,event,cache,status,errors)
     for key, cik in ISSUERS.items():
         status["SEC "+key]=dict(ok=False,keys=[key])

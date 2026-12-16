@@ -1,7 +1,7 @@
 """Sortér varsler fra utsteders egen RSS-abonnementslenke. Ingen artikkeltekst."""
 import hashlib
 import re
-from datetime import datetime, timedelta
+from datetime import timedelta
 from email.utils import parsedate_to_datetime
 from urllib.parse import urlsplit
 from xml.etree import ElementTree as ET

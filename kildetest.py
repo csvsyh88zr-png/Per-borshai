@@ -39,5 +39,6 @@ if __name__=="__main__":
         if x.get("abonnement"):
             assert x["mal"]==PLT and score([x],"EQNR")==0
             print("LIVE",x["mal"],x["tid"],x["vurdering"],x["poeng"],x.get("belop"),x["url"])
-            if datetime.fromisoformat(x["tid"])<now.replace(hour=13,minute=0):
-                print("SENSITIVITY",scenario(now,[]),scenario(now,[x]))
+            lag=(datetime.fromisoformat(x["hentet"])-datetime.fromisoformat(x["tid"])).total_seconds()/60
+            print("FIRST OBSERVATION",round(lag,1),"min")
+            print("SENSITIVITY",scenario(now,[]),scenario(now,[x]))
