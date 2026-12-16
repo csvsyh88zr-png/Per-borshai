@@ -15,7 +15,7 @@ RULES = [
     ("Tilbakekjøp", 1, r"tilbakekjøp av (?:egne )?aksjer|share repurchase"),
     ("Utbytteøkning", 2, r"øker utbyttet|dividend increase"),
     ("Utbyttekutt", -2, r"kutter utbyttet|dividend cut"),
-    ("Kontrakt", 2, r"kontraktstildeling|ordreinngang.{0,15}økte|ordre på|contract award|order intake increased"),
+    ("Kontrakt", 2, r"awarded a contract|tildelt kontrakt|vinner kontrakt|kontraktstildeling|ordreinngang.{0,15}økte|ordre på|contract award|order intake increased"),
     ("Tapt kontrakt", -2, r"mistet kontrakt|contract terminat|order cancel"),
     ("Kvartalsrapport", 0, r"quarterly results|kvartalsrapport|[qQ][1-4] (?:20|results)"),
     ("Innsidekjøp", 1, r"innsidekjøp|primary insider.{0,40}(?:bought|purchase)"),
@@ -38,9 +38,9 @@ def features(title, body):
     text = title+" "+body
     hits = [(name,w) for name,w,pattern in RULES if re.search(pattern,text,re.I)]
     uncertain = bool(re.search(r"\b(may|might|rumour|kan|mulig|ikke|not|no|denies|avviser)\b",title,re.I))
-    amount = re.search(r"\bNOK\s*([\d]+(?:[.,]\d{1,2})?)\s*(millioner|million|milliarder|billion|mill|mn|bn)\b",text,re.I)
+    amount = re.search(r"\bNOK\s*([\d]{1,9}(?:[.,]\d{1,2})?)\s*(millioner|million|milliarder|billion|mill|mn|bn)\b",text,re.I)
     value = None
-    if amount and "Kontrakt" in dict(hits) and not uncertain:
+    if amount and len(re.findall(r"\bNOK\s*\d",text,re.I))==1 and "Kontrakt" in dict(hits) and not uncertain:
         value = float(amount[1].replace(",","."))*(1e9 if amount[2].lower() in ("milliarder","billion","bn") else 1e6)
     return dict(tema=hits, uklar=uncertain, belop=value)
 
@@ -81,13 +81,16 @@ def rank(events, facts, prices):
         importance = min(100, (95 if danger else 15+25*abs(weight) if weight else 35 if labels else 10)
                          + min(15,int(rel.get("omsetning",0))))
         q = prices.get(key,{})
-        reaction = None
+        reaction = x.get("reaksjon")
         if q.get("forste_tid") and (datetime.fromisoformat(q["forste_tid"]) < datetime.fromisoformat(x["tid"])
                                    <= datetime.fromisoformat(q["tid"])) and q.get("forste",0)>0:
             reaction = round(100*(q["kurs"]/q["forste"]-1),2)
         priced = bool(weight and reaction is not None and reaction*(1 if weight>0 else -1)>=2)
         factor = .4 if key=="Marked" else 1
         points = weight*x["tillit"]*x["aktualitet"]*factor*min(1,importance/65)
+        if q.get("tid") and datetime.fromisoformat(q["tid"])<datetime.fromisoformat(x["tid"]):
+            points=0
+            labels.append("Venter på handel etter publisering")
         if priced and weight>0:
             points *= .25
         x.update(poeng=round(points,3), betydning=importance, relativ=rel,
@@ -112,6 +115,7 @@ def rank(events, facts, prices):
     return sorted(unique.values(),key=lambda x:datetime.fromisoformat(x["tid"]),reverse=True)
 
 MACRO = {
+    "SSB": ("https://www.ssb.no/rss","/"),
     "Federal Reserve": ("https://www.federalreserve.gov/feeds/press_all.xml","/newsevents/pressreleases/monetary"),
     "ECB": ("https://www.ecb.europa.eu/rss/press.html","/press/pr/"),
 }
@@ -146,11 +150,19 @@ class SourcePaused(TimeoutError):
 def monitor(p,now,get):
     """Ikke gjenta en forespørsel i karantene, heller ikke etter omstart."""
     from urllib.error import HTTPError
+    import time
     waits=p.setdefault("radar_vent",{})
+    last={}
+    started=time.monotonic()
     def request(url):
         domain=urlsplit(url).hostname
         if now.timestamp()<waits.get(domain,0):
             raise SourcePaused("Kilde i karantene")
+        if time.monotonic()-started>100:
+            raise SourcePaused("Tidsbudsjett brukt")
+        if domain in last:
+            time.sleep(max(0,1-(time.monotonic()-last[domain])))
+        last[domain]=time.monotonic()
         try:
             return get(url)
         except HTTPError as exc:
@@ -217,7 +229,6 @@ def observe(p,now,prices,close):
                 r["resultat"].setdefault(label,dict(tid=q["tid"],kurs=q["kurs"],
                     prosent=round(100*(q["kurs"]/r["kurs"]-1),3)))
 
-MACRO["SSB"]=("https://www.ssb.no/rss","/")
 REGISTER="https://data.brreg.no/enhetsregisteret/api/enheter?organisasjonsform=ASA&size=1000"
 
 

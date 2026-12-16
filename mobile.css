@@ -271,3 +271,10 @@ body:not(.report) .card{padding:14px}
 #osebx-list div{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #osebx-list button{width:auto;margin:2px 0}
 @media(max-width:400px){#osebx-entry{grid-template-columns:minmax(0,1fr)}}
+#radar{overflow-wrap:anywhere}
+#radar small,#radar article a{display:block;margin:.45rem 0}
+#radar article{border-left:3px solid var(--signal);padding:.8rem;margin:1rem 0;background:#101b2d;border-radius:0 12px 12px 0;--signal:#f4cc77}
+#radar article[data-direction="Positiv"]{--signal:#38e89b}
+#radar article[data-direction="Negativ"]{--signal:#ff9090}
+#radar article strong{color:var(--signal)}
+#radar details{margin:.75rem 0}

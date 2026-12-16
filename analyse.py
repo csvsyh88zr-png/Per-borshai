@@ -199,7 +199,7 @@ def issuer_feeds(p, now, get, errors, cache, status=None):
 def collect(p, now, get, errors):
     get=radar.monitor(p,now,get)
     status={"Norges Bank":dict(ok=False,keys=[])}
-    stamps={x["url"]:x.get("hentet") for x in p.get("hendelser",[])}
+    prior={x["url"]:x for x in p.get("hendelser",[])}
     cache = {x["url"]: x for x in p.get("hendelser", [])}
     try:
         entries = list(bank_events(get(BANK)))
@@ -259,7 +259,12 @@ def collect(p, now, get, errors):
             errors.append(f"SEC {key} · sjekk kildedato")
         status["SEC "+key]["ok"]=key not in p["kildefeil"]
     for item in cache.values():
-        item["hentet"]=stamps.get(item["url"]) or item.get("hentet") or now.isoformat()
+        old=prior.get(item["url"],{})
+        if old.get("tid")==item["tid"]:
+            item["hentet"]=old.get("hentet") or item.get("hentet") or now.isoformat()
+            item["reaksjon"]=old.get("reaksjon")
+        else:
+            item.setdefault("hentet",now.isoformat())
         if item["mal"] != "Marked" and DANGER.search(item["tittel"]):
             item["fare"] = True
     p["hendelser"] = weighted(cache.values(), now)

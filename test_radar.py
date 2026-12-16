@@ -137,3 +137,30 @@ class Radar(unittest.TestCase):
         row["valuta"]="NOK"
         self.assertIsNone(radar.financials([row],"124",self.now))
         self.assertEqual(radar.financials([row],"123",self.now)["omsetning"],100)
+
+    def test_comparison_credits_only_new_trades(self):
+        p=dict(portefoljeverdi=10000,beholdning=[],handler=[{},dict(ticker="X",kurs=100,antall=20)],
+               signaler=[],hendelser=[],radar={})
+        q=dict(maks=101,min=100,omsetning=500000,handler_i_fil=100)
+        radar.spread_cost(p,1,{"X":q})
+        self.assertEqual(p["radar_spread"],5)
+        control=dict(startverdi=10000,starttid=self.now.isoformat(),portefoljeverdi=9990,beholdning=[])
+        radar.decisions(p,self.now,{"X":q},control)
+        self.assertEqual(p["radar"]["kontroll"]["differanse"],5)
+        radar.decisions(p,self.now,{},control)
+        self.assertIsNone(p["radar"]["kontroll"]["differanse"])
+
+    def test_other_markets_never_traded(self):
+        from io import BytesIO
+        from zipfile import ZipFile
+        from simulator import quotes
+        raw=BytesIO()
+        with ZipFile(raw,"w") as f:
+            f.writestr("Trades_Equities.csv",
+                "meta\nMifidInstrumentID,Venue,MifidCurrency,MifidPriceNotation,"
+                "MmtModificationIndicator,MmtMarketMechanism,TradingDateTime,MifidPrice,MifidQuantity\n"
+                "BMG4209G2077,MERK,NOK,MONE,-,1,2026-12-16T09:30:00+01:00,100,50\n")
+        side={}
+        tradable=quotes(raw.getvalue(),self.now.date(),self.now,observations=side)
+        self.assertFalse(tradable)
+        self.assertIn("BMG4209G2077",side)
