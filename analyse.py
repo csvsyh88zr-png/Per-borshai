@@ -34,6 +34,13 @@ RULES = {
 }
 
 
+DANGER = re.compile(
+    r"konkurs|bankrupt|insolven|chapter 11|betalingsstans|payment (?:default|suspension)|"
+    r"suspension of payments|restrukturering|restructuring|rekonstruksjon|gjeldskonverter|"
+    r"debt[- ](?:to[- ])?equity|conversion of debt|(?:kraftig|betydelig|vesentlig) utvanning|"
+    r"(?:massive|significant|substantial|material|severe) dilution", re.I)
+
+
 def event(target, title, link, stamp, body):
     bank = target == "Marked"
     hits = [(label, weight) for label, weight, pattern in RULES["Marked" if bank else "SEC"]
@@ -44,7 +51,7 @@ def event(target, title, link, stamp, body):
     strength = 0 if mixed or uncertain or (not bank and re.search(r"\b(?:ikke|not|may|kan)\b", title, re.I)) else max((w for _, w in hits), key=abs, default=0)
     return dict(mal=target, tittel=title, url=link, tid=stamp.isoformat(),
                 kilde="Norges Bank" if bank else "SEC · utsteder", tillit=1 if bank else .8,
-                styrke=strength, treff=[label for label, _ in hits])
+                fare=not bank and bool(DANGER.search(title+" "+body)), styrke=strength, treff=[label for label, _ in hits])
 
 
 def weighted(items, now):
@@ -118,6 +125,47 @@ def collect_newsweb(p, now, get, errors, cache):
         errors.append("NewsWeb deaktivert · bruksrett uavklart")
 
 
+def issuer_feeds(p, now, get, errors, cache):
+    """Kun eksplisitt godkjente, gratis RSS-strømmer fra utstedere."""
+    from urllib.parse import urlsplit
+    try:
+        feeds = json.loads(os.getenv("APPROVED_IR_RSS") or "{}")
+        if not isinstance(feeds,dict):
+            raise ValueError
+    except ValueError:
+        errors.append("IR · ugyldig konfigurasjon")
+        p["kildefeil"].extend(p.get("navn",{}))
+        return
+    for code, url in feeds.items():
+        keys = [k for k,v in p.get("navn",{}).items() if v.get("isin") == code]
+        if len(keys) != 1:
+            errors.append("IR · ukjent ISIN "+code)
+            continue
+        key = keys[0]
+        try:
+            origin = urlsplit(url)
+            if origin.scheme != "https" or not origin.hostname or origin.username:
+                raise ValueError
+            items = ET.fromstring(get(url)).findall("./channel/item")
+            if not items:
+                raise ValueError
+            for row in items[:50]:
+                link = row.findtext("link")
+                target = urlsplit(link)
+                if target.scheme != "https" or target.netloc != origin.netloc:
+                    continue
+                at = parsedate_to_datetime(row.findtext("pubDate"))
+                if not timedelta() <= now-at < timedelta(days=7):
+                    continue
+                title = row.findtext("title") or ""
+                item = event(key,title,link,at,row.findtext("description") or "")
+                item.update(kilde="Utsteder · "+origin.hostname, hentet=now.isoformat())
+                cache[link] = item
+        except Exception:
+            p["kildefeil"].append(key)
+            errors.append("IR · sjekk kilde "+code)
+
+
 def collect(p, now, get, errors):
     cache = {x["url"]: x for x in p.get("hendelser", [])}
     try:
@@ -128,6 +176,8 @@ def collect(p, now, get, errors):
     except Exception:
         errors.append("Norges Bank · sjekk kildedato")
     collect_newsweb(p, now, get, errors, cache)
+    p["kildefeil"] = []
+    issuer_feeds(p, now, get, errors, cache)
     for key, cik in ISSUERS.items():
         try:
             data = json.loads(get(f"https://data.sec.gov/submissions/CIK{cik}.json"))
@@ -141,16 +191,21 @@ def collect(p, now, get, errors):
                     continue
                 root = f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{num.replace('-', '')}/{num}"
                 link = root+"-index.htm"
-                if link in cache:
+                if link in cache and "fare" in cache[link]:
                     continue
                 time.sleep(.25)
                 try:
                     body = filing_text(get(root+".txt"))
                     cache[link] = event(key, f"{key} · 6-K · {at.date()}", link, at, body)
                 except Exception:
+                    p["kildefeil"].append(key)
                     errors.append(f"{key} · dokument ikke lest {num}")
         except Exception:
+            p["kildefeil"].append(key)
             errors.append(f"SEC {key} · sjekk kildedato")
+    for item in cache.values():
+        if item["mal"] != "Marked" and DANGER.search(item["tittel"]):
+            item["fare"] = True
     p["hendelser"] = weighted(cache.values(), now)
     for name, bank in [("nyheter", True), ("meldinger", False)]:
         p[name] = [[x["tittel"], x["url"]] for x in p["hendelser"] if (x["mal"] == "Marked") == bank]

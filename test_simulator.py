@@ -40,7 +40,12 @@ class TestSimulator(unittest.TestCase):
     # Recorded Euronext XOSL executions, 11 December 2026. Isolated tests only.
     def test_buy_and_duplicate(self):
         at = clock("2026-12-11T09:59:56.524579Z")
-        q = {"NAS": dict(tid=at.isoformat(), kurs=14.08)}
+        q = {"NAS": dict(siste_volum=1000,tid=at.isoformat(), kurs=14.08)}
+        # Syntetisk bekreftelse og volum for isolert kjøpstest.
+        q["NAS"].update(volum=20000, omsetning=278000, handler_i_fil=50,
+                         forste=13.72,min=13.72,maks=14.08,
+                         forste_tid=(at-timedelta(minutes=25)).isoformat())
+        self.p["kurser"]["NAS"]=dict(kurs=13.9,tid=(at-timedelta(minutes=10)).isoformat())
         for _ in range(2):
             process(self.p, at+timedelta(minutes=16), q, True)
         self.assertEqual(len(self.p["handler"]), 1)
@@ -50,22 +55,22 @@ class TestSimulator(unittest.TestCase):
 
     def test_stale(self):
         at = clock("2026-12-11T09:59:56.524579Z")
-        process(self.p, at+timedelta(hours=1), {"NAS": dict(tid=at.isoformat(), kurs=14.08)}, True)
+        process(self.p, at+timedelta(hours=1), {"NAS": dict(siste_volum=1000,tid=at.isoformat(), kurs=14.08)}, True)
         self.assertFalse(self.p["handler"])
 
     def test_loss(self):
         self.p.update(kontanter=16154, beholdning=[dict(ticker="EQNR", inngang=384.6,
                                                        antall=10, topp=384.6)])
         at = clock("2026-12-11T15:00:22.449527Z")
-        process(self.p, at+timedelta(minutes=16), {"EQNR": dict(tid=at.isoformat(), kurs=366.2)}, True)
+        process(self.p, at+timedelta(minutes=16), {"EQNR": dict(siste_volum=1000,tid=at.isoformat(), kurs=366.2)}, True)
         self.assertFalse(self.p["handler"])
         self.assertEqual(self.p["beholdning"][0]["ordre"]["grunn"], "Stop-loss")
         self.assertEqual(self.p["kontanter"], 16154)
         self.assertEqual(self.p["dagens_resultat"], -184)
 
     def test_trailing_ratio(self):
-        self.assertAlmostEqual(stop_level(1,1.04), 1.04*.96)
-        self.assertAlmostEqual(stop_level(1,1.039), .97)
+        self.assertAlmostEqual(stop_level(1,1.04), 1.04*.975)
+        self.assertAlmostEqual(stop_level(1,1.039), 1.039*.96)
 
     def test_commission(self):
         from simulator import commission

@@ -14,7 +14,12 @@ class Analyse(unittest.TestCase):
         self.p = dict(startkapital=20000, kontanter=20000, portefoljeverdi=20000,
                       dagstart=20000, beholdning=[], handler=[], historikk=[],
                       kurser={}, referanse={"NAS": 13.84})
-        self.q = {"NAS": dict(tid=self.at.isoformat(), kurs=14.08)}
+        self.q = {"NAS": dict(siste_volum=1000,tid=self.at.isoformat(), kurs=14.08)}
+        # Syntetisk bekreftelse og volum for isolert kjøpstest.
+        self.q["NAS"].update(volum=20000, omsetning=278000, handler_i_fil=50,
+                         forste=13.72,min=13.72,maks=14.08,
+                         forste_tid=(self.at-timedelta(minutes=25)).isoformat())
+        self.p["kurser"]["NAS"]=dict(kurs=13.9,tid=(self.at-timedelta(minutes=10)).isoformat())
 
     def test_real_headline(self):
         title = "Regionalt nettverk: Utsikter til litt svakere vekst"
@@ -57,7 +62,7 @@ class Analyse(unittest.TestCase):
         self.assertEqual(self.p["beholdning"][0]["ordre"]["grunn"],"Sterkt negativ nyhetsvekt")
         self.p["hendelser"] = []
         later = self.at+timedelta(minutes=20)
-        process(self.p,later+timedelta(minutes=16),{"NAS":dict(tid=later.isoformat(),kurs=14.08)},True)
+        process(self.p,later+timedelta(minutes=16),{"NAS":dict(siste_volum=1000,tid=later.isoformat(),kurs=14.08)},True)
         self.assertEqual(self.p["handler"][-1]["type"],"Salg")
         self.assertEqual(self.p["handler"][-1]["poeng"],-1.6)
         self.assertEqual(self.p["statistikk"]["treff"],0)

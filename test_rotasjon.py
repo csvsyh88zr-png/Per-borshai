@@ -7,19 +7,27 @@ from simulator import OSLO, process, results, money
 
 class Rotation(unittest.TestCase):
     def setUp(self):
+        from unittest.mock import patch
+        ids = patch("simulator.identity", return_value=True)  # Syntetiske A–G
+        ids.start()
+        self.addCleanup(ids.stop)
         self.now = datetime(2026,12,15,11,tzinfo=OSLO)
-        self.p = dict(kontanter=0, startkapital=20000, dagstart=20000,
+        self.p = dict(kontanter=5200, startkapital=25200, dagstart=25200,
                       beholdning=[dict(ticker=k, antall=40, inngang=100, kurs=100)
                                   for k in "ABCDE"], handler=[], kurser={}, historikk=[],
                       referanse=dict.fromkeys("ABCDEF",100))
 
     def tick(self, old=99, new=104, age=16, volume=10000, lag=0):
+        for a in self.p["beholdning"]:
+            if a["ticker"] in "BCDE":
+                a["tid"]=(self.now-timedelta(minutes=16)).isoformat()
+        self.p["kurser"].setdefault("F",dict(kurs=103,tid=(self.now-timedelta(minutes=30)).isoformat()))
         def quote(price, first, delay):
-            return dict(tid=(self.now-timedelta(minutes=age+delay)).isoformat(), kurs=price,
+            return dict(siste_volum=1000,tid=(self.now-timedelta(minutes=age+delay)).isoformat(), kurs=price,
                         volum=volume, omsetning=volume*price, handler_i_fil=50,
                         forste=first, maks=max(first,price), min=min(first,price),
                         forste_tid=(self.now-timedelta(minutes=age+30)).isoformat())
-        q = dict(A=quote(old,101,0), F=quote(new,102,lag))
+        q = dict(A=quote(old,101,0), F=quote(new,101,lag))
         process(self.p,self.now,q,True)
         self.now += timedelta(minutes=20)
         return q
@@ -30,8 +38,8 @@ class Rotation(unittest.TestCase):
         self.p=json.loads(json.dumps(self.p))
         self.tick()
         self.assertEqual([h["type"] for h in self.p["handler"]],["Salg","Kjøp"])
-        self.assertEqual(self.p["kontanter"],54)
-        self.assertEqual(self.p["portefoljeverdi"],19902)
+        self.assertEqual(self.p["kontanter"],5254)
+        self.assertEqual(self.p["portefoljeverdi"],25102)
         self.assertIn("A → F",self.p["handler"][1]["grunn"])
         self.assertEqual(self.p["beholdning"][-1]["stopp"],100.88)
         self.assertIsNone(results(self.p,self.now,True,{},money)["netto"])

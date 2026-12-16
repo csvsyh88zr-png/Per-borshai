@@ -27,6 +27,7 @@ jobs:
         env:
           SCHEDULE: ${{ github.event.schedule }}
           NEWSWEB_AUTHORIZED: ${{ vars.NEWSWEB_AUTHORIZED }}
+          APPROVED_IR_RSS: ${{ vars.APPROVED_IR_RSS }}
           OSEBX_AUTHORIZED: ${{ vars.OSEBX_AUTHORIZED }}
           OSEBX_URL: ${{ vars.OSEBX_URL }}
       - name: Lagre simulering og daterte rapporter før eksport
