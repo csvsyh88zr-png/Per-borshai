@@ -8,6 +8,7 @@ from copy import deepcopy
 from datetime import datetime, timedelta
 from pathlib import Path
 from analyse import weighted
+from radar import rank
 from forsok import execution
 from historisk_kontroll import snapshot
 from risiko import estimated_spread
@@ -35,7 +36,7 @@ def windows(tape,now,final):
     for key,prints in tape.items():
         left=bisect_left(prints,first,key=lambda x:x[0])
         right=bisect_right(prints,cutoff,key=lambda x:x[0])
-        seen=[(t,v,n) for t,v,n,pub in prints[left:right] if pub<=now]
+        seen=[(t,v,n) for t,v,n,pub in prints[left:right] if t<=pub<=cutoff]
         if seen:
             yield key,seen
 
@@ -135,7 +136,7 @@ def run(folder=None):
             final=minute==1050
             rows=dict(windows(tape,now,final))
             market={k:summary(r) for k,r in rows.items()}
-            events=weighted(start["hendelser"],now)
+            events=rank(weighted(start["hendelser"],now),{},market)
             for state in states.values():
                 state.step(now,market,rows,final,events)
         if day==DAYS[-1]:
