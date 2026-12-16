@@ -9,7 +9,7 @@ from simulator import fetch, OSLO, SHARES, update
 
 def check():
     now=datetime.now(OSLO)
-    p={"radarnavn":{SHARES.get(code,code):dict(isin=code) for code,*_ in UNIVERSE}}
+    p={"radarnavn":{SHARES.get(code,code):dict(isin=code,ticker=t) for code,_,t,_ in UNIVERSE}}
     errors=[]
     collect(p,now,fetch,errors)
     events=rank(p["hendelser"],{}, {})
@@ -18,6 +18,7 @@ def check():
               sum(x["kilde"]==source for x in events))
     print("RESULT",len(p["radar"]["aktive"]),len(p["radar"]["mangler"]),errors)
     json.dumps(events,allow_nan=False)
+    return events
 
 
 if __name__=="__main__":
@@ -28,5 +29,15 @@ if __name__=="__main__":
         print("RESULT",r["fungerer"],len(r["aktive"]),r["kontroll"],state["feil"])
         print("RESULT",len(state["hendelser"]),len(state.get("verifiserte_tall",{})),len(state["signaler"]))
         json.dumps(state,allow_nan=False)
+        events=state["hendelser"]
     else:
-        check()
+        events=check()
+    from test_virkning import scenario
+    from utstedernytt import PLT
+    from analyse import score
+    for x in events:
+        if x.get("abonnement"):
+            assert x["mal"]==PLT and score([x],"EQNR")==0
+            print("LIVE",x["mal"],x["tid"],x["vurdering"],x["poeng"],x.get("belop"),x["url"])
+            if datetime.fromisoformat(x["tid"])<now.replace(hour=13,minute=0):
+                print("SENSITIVITY",scenario(now,[]),scenario(now,[x]))

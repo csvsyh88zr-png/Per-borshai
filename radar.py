@@ -11,21 +11,22 @@ from xml.etree import ElementTree as ET
 
 UNIVERSE = json.loads(Path(__file__).with_name("univers.json").read_text())
 RULES = [
-    ("Resultatvarsel", -3, r"profit warning|resultatvarsel|nedjusterer (?:utsiktene|guidingen)"),
-    ("Tilbakekjøp", 1, r"tilbakekjøp av (?:egne )?aksjer|share repurchase"),
+    ("Resultatvarsel", -3, r"earnings warning|cuts? (?:its )?guidance|profit warning|resultatvarsel|nedjusterer (?:utsiktene|guidingen)"),
+    ("Tilbakekjøp", 1, r"buy back own shares|tilbakekjøp av (?:egne )?aksjer|share repurchase"),
     ("Utbytteøkning", 2, r"øker utbyttet|dividend increase"),
     ("Utbyttekutt", -2, r"kutter utbyttet|dividend cut"),
-    ("Kontrakt", 2, r"awarded a contract|tildelt kontrakt|vinner kontrakt|kontraktstildeling|ordreinngang.{0,15}økte|ordre på|contract award|order intake increased"),
+    ("Kontrakt", 2, r"signs? (?:an? )?(?:nre )?framework agreement|awarded a contract|tildelt kontrakt|vinner kontrakt|kontraktstildeling|ordreinngang.{0,15}økte|ordre på|contract award|order intake increased"),
     ("Tapt kontrakt", -2, r"mistet kontrakt|contract terminat|order cancel"),
     ("Kvartalsrapport", 0, r"quarterly results|kvartalsrapport|[qQ][1-4] (?:20|results)"),
     ("Innsidekjøp", 1, r"innsidekjøp|primary insider.{0,40}(?:bought|purchase)"),
     ("Innsidesalg", -1, r"innsidesalg|primary insider.{0,40}(?:sold|sale)"),
+    ("Primærinnsider · retning ukjent", 0, r"mandatory notifications? of trade|meldepliktig handel"),
     ("Oppkjøp eller fusjon", 0, r"oppkjøp|fusjon|acquisition|merger|takeover"),
     ("Forskning", 0, r"forskningsresultat|clinical trial|studieresultat"),
     ("Godkjenning", 2, r"myndighetsgodkjenning mottatt|(?:fda|ema) (?:approves|grants approval)"),
     ("Negativt studieresultat", -3, r"failed to meet.{0,30}endpoint|avslag på godkjenning"),
     ("Finansiering", 0, r"finansiering|financing|refinancing"),
-    ("Emisjon", -1, r"emisjon|private placement|rights issue"),
+    ("Emisjon", -1, r"emisjon|private placement|rights issue|subsequent offering|share capital increase"),
     ("Utbytte", 0, r"utbytte|dividend"),
     ("Råvarer", 0, r"brent|crude oil|oljepris|commodity|naturgass"),
     ("Renter eller inflasjon", 0, r"inflation|inflasjon|rente|interest rate|monetary policy|konsumpris"),
@@ -80,6 +81,11 @@ def rank(events, facts, prices):
         rel = relative(x,facts.get(key,{}))
         importance = min(100, (95 if danger else 15+25*abs(weight) if weight else 35 if labels else 10)
                          + min(15,int(rel.get("omsetning",0))))
+        important=any(a in {"Kontrakt","Tapt kontrakt","Resultatvarsel","Oppkjøp eller fusjon",
+                            "Innsidekjøp","Innsidesalg","Primærinnsider · retning ukjent"} for a in labels)
+        if important:
+            importance=max(importance,60)
+        x["prioritet"]=bool(key!="Marked" and (important or danger) and x["aktualitet"]>=5/7)
         q = prices.get(key,{})
         reaction = x.get("reaksjon")
         if q.get("forste_tid") and (datetime.fromisoformat(q["forste_tid"]) < datetime.fromisoformat(x["tid"])
@@ -107,12 +113,12 @@ def rank(events, facts, prices):
         title = re.sub(r"[^\w]+"," ",x["tittel"].casefold()).strip()
         if "6-K" in x["tittel"]:
             title=x["url"]
-        token=(key,title,datetime.fromisoformat(x["tid"]).astimezone(timezone.utc).date().isoformat())
+        token=(key,x.get("varsel",title),datetime.fromisoformat(x["tid"]).astimezone(timezone.utc).date().isoformat())
         x["id"]=hashlib.sha256(json.dumps(token).encode()).hexdigest()[:24]
         old=unique.get(token)
         if old is None or (danger,x["tillit"],importance)>(old.get("fare",False),old["tillit"],old["betydning"]):
             unique[token]=x
-    return sorted(unique.values(),key=lambda x:datetime.fromisoformat(x["tid"]),reverse=True)
+    return sorted(unique.values(),key=lambda x:(x["prioritet"],datetime.fromisoformat(x["tid"])),reverse=True)
 
 MACRO = {
     "SSB": ("https://www.ssb.no/rss","/"),
@@ -180,14 +186,50 @@ def monitor(p,now,get):
 
 
 def coverage(p,now,status,events):
-    active={key for row in status.values() if row["ok"] for key in row["keys"]}
-    delay=[(datetime.fromisoformat(x["hentet"])-datetime.fromisoformat(x["tid"])).total_seconds()/60
-           for x in events if x.get("hentet") and not x.get("observert")]
-    universe={code for code,_,_,_ in UNIVERSE}
-    covered={p["radarnavn"].get(k,{}).get("isin",k) for k in active} & universe
+    """Vellykket kildekontroll og mottatt melding er to ulike måltall."""
+    companies={code:dict(marked=mic,antall=0,kilder=[],feil=[],register=False)
+               for code,mic,_,_ in UNIVERSE}
+    names=p.get("radarnavn",{})
+    def company(key):
+        return companies.get(names.get(key,{}).get("isin",key))
+
+    for label,source in status.items():
+        for key in source["keys"]:
+            row=company(key)
+            if row is None:
+                continue
+            if label=="Brønnøysundregistrene":
+                row["register"]=source["ok"]
+            elif source["ok"]:
+                row["kilder"].append(label)
+            else:
+                row["feil"].append(label+" · "+source.get("feil","kilde utilgjengelig"))
+    delays=[]
+    seen=set()
+    for event in events:
+        row=company(event["mal"])
+        if (row is None or event.get("observert") or event.get("kilde")=="Brønnøysundregistrene"
+                or not event.get("hentet") or not event.get("tid")):
+            continue
+        stamp=datetime.fromisoformat(event["tid"])
+        received=datetime.fromisoformat(event["hentet"])
+        if not stamp<=received<=now or now-stamp>=timedelta(days=7):
+            continue
+        identity=event.get("id") or (event["mal"],event["url"])
+        if identity in seen:
+            continue
+        seen.add(identity)
+        delay=(received-stamp).total_seconds()/60
+        delays.append(delay)
+        row["antall"]+=1
+        if "siste" not in row or stamp>datetime.fromisoformat(row["siste"]):
+            row.update(siste=event["tid"],hentet=event["hentet"],forsinkelse=round(delay,1),
+                       kilde=event["kilde"],url=event["url"])
+    active=sorted(code for code,x in companies.items() if x["antall"])
     p["radar"]=dict(kilder=status,tid=now.isoformat(),fungerer=sum(x["ok"] for x in status.values()),
-                    antall=len(universe),aktive=sorted(covered),mangler=sorted(universe-covered),
-                    forsinkelse=round(sum(delay)/len(delay),1) if delay else None)
+                    antall=len(companies),aktive=active,mangler=sorted(companies.keys()-set(active)),
+                    selskap=companies,register=sum(x["register"] for x in companies.values()),
+                    forsinkelse=round(sum(delays)/len(delays),1) if delays else None)
 
 
 def due(start,n,close):

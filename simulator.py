@@ -504,6 +504,7 @@ def update(p, now, get=fetch, schedule="", index_file=None, archive_dir=None):
         prices = load("Dagens kurser", BASE+period+"/OSL",
                       both) or {}
     p["hendelser"]=radar.rank(p["hendelser"],p.get("verifiserte_tall",{}),prices)
+    radar.coverage(p,now,p["radar"]["kilder"],p["hendelser"])
     news_lists(p)
     before=len(p["handler"]),len(control["handler"])
     process(control,now,control_prices,minute<end)

@@ -1,5 +1,6 @@
 """Etterprøvbare regler. Ingen språkmodell eller ordretilgang."""
 import radar
+import utstedernytt
 import html
 import os
 from kilder import NEWSWEB, announcements
@@ -230,6 +231,7 @@ def collect(p, now, get, errors):
     radar.refresh_facts(p,now,get,errors)
     p["kildefeil"] = []
     issuer_feeds(p, now, get, errors, cache,status)
+    utstedernytt.receive(p,now,get,event,cache,status,errors)
     for key, cik in ISSUERS.items():
         status["SEC "+key]=dict(ok=False,keys=[key])
         try:
@@ -271,7 +273,7 @@ def collect(p, now, get, errors):
     if "radarnavn" not in p:
         p["radarnavn"]=p.get("navn",{})
     radar.coverage(p,now,status,p["hendelser"])
-    return [x for x in p["hendelser"] if x["kilde"] not in (*radar.MACRO,"Brønnøysundregistrene")]
+    return [x for x in p["hendelser"] if not x.get("abonnement") and x["kilde"] not in (*radar.MACRO,"Brønnøysundregistrene")]
 
 
 def news_lists(p):
