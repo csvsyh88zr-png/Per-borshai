@@ -280,3 +280,6 @@ body:not(.report) .card{padding:14px}
 #radar details{margin:.75rem 0}
 #radar .radar-results{max-height:25rem;overflow:auto;overscroll-behavior:contain}
 #radar .radar-company{border-bottom:1px solid #394e6f;padding:.85rem 0}
+#strategy article{border-top:1px solid #394e6f;padding:.85rem 0;font-variant-numeric:tabular-nums;line-height:1.6}
+#strategy details,#corporate details{margin-top:.8rem}
+#strategy small,#corporate small{display:block;line-height:1.5}

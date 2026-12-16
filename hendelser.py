@@ -72,6 +72,11 @@ def apply(p, now, rows, aliases, restored=False):
     day = now.date().isoformat()
     journal = p.setdefault("hendelsesbok", {})
     blocked = p.setdefault("sperret", {})
+    current = {e["id"]:e for e in rows}
+    for identifier, entry in journal.items():
+        terms_now = current.get(identifier)
+        if not terms_now or any(entry.get(k)!=v for k,v in terms_now.items()):
+            blocked[entry["ticker"]] = "Endret hendelse krever avstemming"
     for e in sorted(rows, key=lambda x:x["ex"]):
         key = aliases.get(e["isin"], e["isin"])
         old = journal.get(e["id"])

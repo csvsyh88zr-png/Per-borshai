@@ -98,6 +98,10 @@ def quotes(data, day, cutoff, holdings=(), observations=None, tape=None):
                     if not at.tzinfo:
                         continue
                     at = at.astimezone(OSLO)
+                    if "PublicationDateTime" in row or tape is not None:
+                        published=datetime.fromisoformat(row.get("PublicationDateTime",""))
+                        if not published.tzinfo or published<at or (tape is None and published>cutoff):
+                            continue
                     price = float(row["MifidPrice"])
                     qty = float(row["MifidQuantity"])
                 except (TypeError, ValueError):
@@ -111,9 +115,7 @@ def quotes(data, day, cutoff, holdings=(), observations=None, tape=None):
                             observations[key]=dict(kurs=price,tid=at.isoformat(),isin=isin)
                         continue
                     if tape is not None:
-                        published=datetime.fromisoformat(row["PublicationDateTime"])
-                        if published.tzinfo:
-                            tape.setdefault(key,[]).append((at,price,qty,published.astimezone(OSLO)))
+                        tape.setdefault(key,[]).append((at,price,qty,published.astimezone(OSLO)))
                     m = stats.setdefault(key, dict(volum=0, omsetning=0, handler_i_fil=0,
                                                    maks=price, min=price))
                     m["volum"] += qty
@@ -167,7 +169,11 @@ def protect(pos, price):
     if pos.get("ordre"):
         pos["topp"] = high
         return
-    stop, limit, trailing = levels(entry, high)
+    # Utdelinger skal ikke flytte en posisjon til et annet sikringstrinn.
+    paid = pos["inngang"] - entry
+    stop, limit, trailing = levels(pos["inngang"], high + paid)
+    if paid:
+        stop, limit = round(stop-paid,10), round(limit-paid,10)
     pos.update(topp=high, stopp=max(pos.get("stopp", 0), stop),
                salgslimit=max(pos.get("salgslimit", 0), limit), glidende=trailing)
 
@@ -398,20 +404,30 @@ def process(p, now, prices, trade):
         order=a.get("ordre")
         if not order:
             a.pop("ordrestatus",None)
+            a.pop("siste_hinder",None)
             continue
         q=prices.get(key)
         if key in p.get("sperret",{}):
             status="Avventer selskapsbegivenhet"
         elif not trade:
             status="Utenfor handelsvinduet"
+            last=datetime.fromisoformat(order.get("justert",order["opprettet"])).astimezone(OSLO)
+            if last.date()==now.date() and last.hour*60+last.minute+15>=close(now.date()):
+                status+=" · 15 min forsinkelse ga ingen ny kontroll før stengetid"
+            elif a.get("siste_hinder"):
+                status+=" · "+a["siste_hinder"]
         elif not q or now-datetime.fromisoformat(q["tid"])>timedelta(minutes=35):
             status="Mangler fersk handel"
+        elif order.get("justert")==now.isoformat():
+            status="Under limit · ny limit krever en senere handel"
         elif datetime.fromisoformat(q["tid"])<=datetime.fromisoformat(order.get("justert",order["opprettet"])):
             status="Venter på handel etter siste ordreendring"
         elif q["siste_volum"]<a["antall"]:
             status=f'Siste volum {q["siste_volum"]} av {a["antall"]} nødvendige aksjer'
         else:
             status="Venter på ny bekreftelse"
+        if trade:
+            a["siste_hinder"]=status
         a["ordrestatus"]=status
     p["beholdning"] = list(positions.values())
     p["signaler"] = signals
@@ -432,6 +448,9 @@ def apply_index(p, index):
 
 
 def update(p, now, get=fetch, schedule="", index_file=None, archive_dir=None):
+    # Forsøksflagg lever bare på kopiene i tilbakeblikk.py.
+    if p.get("_forsok") or (p.get("kontrollstrategi") or {}).get("_forsok"):
+        raise ValueError("Teststrategi er ikke tillatt i ordinær oppdatering")
     day = now.date()
     minute = now.hour*60+now.minute
     end = close(day)
@@ -533,7 +552,7 @@ def update(p, now, get=fetch, schedule="", index_file=None, archive_dir=None):
                                if a["ticker"] in control["kurser"]}
             control["kurser"].update(prior)
     book=hendelser.load(now,radar.UNIVERSE)
-    if book or p.get("hendelsesbok"):
+    if book or p.get("hendelsesbok") or p.get("sperret"):
         for state in (p,control):
             hendelser.apply(state,now,book,SHARES,restored)
         errors.extend(k+" · "+v for k,v in p["sperret"].items())
@@ -571,7 +590,7 @@ def update(p, now, get=fetch, schedule="", index_file=None, archive_dir=None):
         control.pop(field,None)
     process(p, now, prices, minute < end)
     for state,start in zip((p,control),before):
-        radar.spread_cost(state,start,prices)
+        radar.spread_cost(state,start,prices if state is p else control_prices)
     radar.observe(p,now,observations | prices,close)
     radar.decisions(p,now,prices,control)
     for a in p["beholdning"]:

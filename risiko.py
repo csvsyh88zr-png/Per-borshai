@@ -69,7 +69,7 @@ def estimated_spread(q):
 
 
 def assess(p, key, q, move, points, previous, value, cash, fee, extra_fee=0, ceiling=4000):
-    if any(e["mal"] == key and e.get("fare") for e in p.get("hendelser", [])):
+    if any(not e.get("kun_radar") and e["mal"] == key and e.get("fare") for e in p.get("hendelser", [])):
         return 0, "Alvorlig selskapsrisiko", {}
     if key in p.get("registerstopp", []):
         return 0, "Registervarsel", {}

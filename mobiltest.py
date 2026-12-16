@@ -108,13 +108,27 @@ def check_radar(page):
               kilde=LABEL,url="https://example.org/1")
     coverage(sample,now,{"Brønnøysundregistrene":dict(ok=True,keys=["NO0010096985"]),
                          LABEL:dict(ok=True,keys=[PLT])},[item])
+    from offentlige import notice
+    from radar import rank
+    from analyse import weighted
+    prot = "NO0010209331"
+    data = notice(prot,"Testkontrakt","https://example.org/test",now.date(),now,"EU · TED","Kontrakt",1)
+    item2 = rank(weighted([dict(data,oppgitt="125 DKK")],now),{}, {})[0]
+    item2["beslutning"] = "Kun informasjon"
+    sample["hendelser"] = [item2]
+    coverage(sample,now,sample["radar"]["kilder"],[item,item2])
     page.evaluate("state=>newsRadar(state)",sample)
+    assert "125 DKK" in page.inner_text("#radar")
+    assert "Kildedato" in page.inner_text("#radar")
+    assert "Kun informasjon" in page.inner_text("#radar")
     page.locator("#radar summary").first.click()
     rows=page.locator(".radar-company")
     rows.first.wait_for()
     assert rows.count()==len(UNIVERSE)
     page.locator("#radar input").fill("PLT")
     assert rows.count()==1 and "22 min" in rows.inner_text()
+    page.locator("#radar input").fill("PROT")
+    assert rows.count()==1 and "ikke målbar" in rows.inner_text()
     page.locator("#radar input").fill("EQNR")
     assert "ikke målbar" in rows.inner_text() and "registerkontroll" in rows.inner_text()
     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
@@ -154,6 +168,17 @@ def test(out):
                         assert button.get_attribute("href")==("morgenrapport.html" if i==0 else "kveldsrapport.html")
                     if width==390:
                         page.screenshot(path=out/"hovedside.png")
+                    page.click("#strategy summary")
+                    assert page.locator("#variants article").count()==5
+                    assert "Fast 10 %" in page.inner_text("#variants")
+                    assert "Kurtasje" in page.inner_text("#variants")
+                    page.evaluate("""strategyTest({serie:[
+                      {dato:'2026-12-14',slutt:100},{dato:'2026-12-16',lokaltNiva:102,manuell:true}]})""")
+                    assert "+2,00 %" in page.inner_text("#trial")
+                    assert page.inner_text("#variants").count("Mot OSEBX")==5
+                    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                    page.evaluate("strategyTest({serie:[]})")
+                    assert "OSEBX mangler" in page.inner_text("#trial")
                     check_radar(page)
                     page.click("#archive summary")
                     links=page.locator("#archive-list a")

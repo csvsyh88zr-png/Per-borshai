@@ -122,6 +122,15 @@ class Replay:
                     reserve=dict(self.reserves))
 
 
+def digest(tape):
+    # ZIP-metadata kan endres selv når observasjonsrekkefølgen er den samme.
+    h=hashlib.sha256()
+    for key,records in sorted(tape.items()):
+        for trade,price,qty,published in records:
+            h.update(f"{key}|{trade.isoformat()}|{price}|{qty}|{published.isoformat()}\n".encode())
+    return h.hexdigest()
+
+
 def run(folder=None):
     start=snapshot(START)
     states={key:Replay(start,r) for key,r in VARIANTS.items()}
@@ -129,7 +138,7 @@ def run(folder=None):
     for day,period in zip(DAYS,("PREVIOUS_TRADING_DAY","CURRENT_TRADING_DAY")):
         raw=(folder/(day+".zip")).read_bytes() if folder else fetch(BASE+period+"/OSL")
         tape=session(raw,day)
-        files[day]=dict(sha256=hashlib.sha256(raw).hexdigest(),handler=sum(map(len,tape.values())))
+        files[day]=dict(sha256=hashlib.sha256(raw).hexdigest(),observasjoner=digest(tape),handler=sum(map(len,tape.values())))
         # Bare nyheter i arkivet ved start får inngå. Samme opplysninger for alle.
         for minute in [*range(559,990,15),989,1050]:
             now=datetime.fromisoformat(day).replace(tzinfo=OSLO)+timedelta(minutes=minute)
@@ -160,4 +169,15 @@ def diagnose(tape,p):
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--folder",type=Path)
-    print("BACKTEST",json.dumps(run(parser.parse_args().folder),ensure_ascii=False))
+    parser.add_argument("--verify",action="store_true",help="Sammenlign med publisert prøve")
+    args=parser.parse_args()
+    result=run(args.folder)
+    print("BACKTEST",json.dumps(result,ensure_ascii=False))
+    if args.verify:
+        path=Path(__file__).with_name("strategitest.js")
+        expected=json.loads(path.read_text().split("window.strategitest=")[1])
+        for day in DAYS:
+            if result["filer"][day]["observasjoner"]!=expected["filer"][day]["observasjoner"]:
+                raise SystemExit("Avvik i handelsgrunnlaget for "+day)
+        if json.loads(json.dumps(result["resultater"]))!=expected["resultater"]:
+            raise SystemExit("Strategiresultatene avviker")

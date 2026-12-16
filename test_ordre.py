@@ -85,6 +85,18 @@ class Orders(unittest.TestCase):
         self.tick(98)
         self.assertEqual(self.p["handler"][0]["kurs"],98)
 
+    def test_explain_pending(self):
+        self.tick(96)
+        self.tick(90)
+        self.assertIn("Under limit",self.pos["ordrestatus"])
+        self.tick(95,age=42)
+        self.assertIn("fersk",self.pos["ordrestatus"])
+        self.now=self.now.replace(hour=16,minute=17)
+        self.tick(80)
+        self.tick(89)
+        self.assertIn("før stengetid",self.pos["ordrestatus"])
+        self.assertFalse(self.p["handler"])
+
     def test_existing_stop_never_lowered(self):
         self.pos.update(topp=120,stopp=118.0)
         self.tick(119)

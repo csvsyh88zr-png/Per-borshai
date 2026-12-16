@@ -32,6 +32,22 @@ class Rotation(unittest.TestCase):
         self.now += timedelta(minutes=20)
         return q
 
+    def test_candidate_flat_and_costs(self):
+        self.p["_forsok"]=True
+        self.tick(old=99.6,new=104.7)
+        self.assertNotIn("ordre",self.p["rotasjon"])
+        self.p["beholdning"][0]["dagsendringer"]={"2026-12-11":.2,"2026-12-14":-.4}
+        self.tick(old=99.6,new=104.7)
+        self.assertIn("ordre",self.p["rotasjon"])
+        self.tick(old=99.6,new=104.7)
+        self.assertEqual([h["type"] for h in self.p["handler"]],["Salg","Kjøp"])
+
+    def test_candidate_marginal_switch(self):
+        self.p["_forsok"]=True
+        self.tick()
+        self.assertNotIn("ordre",self.p["rotasjon"])
+        self.assertFalse(self.p["handler"])
+
     def test_pair_and_comparison(self):
         self.tick()
         self.assertFalse(self.p["handler"])

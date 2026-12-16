@@ -51,7 +51,8 @@ def relative(item, facts):
     if not item.get("belop") or not facts.get("kilde","").startswith("https://"):
         return {}
     try:
-        if facts.get("periode") and (datetime.fromisoformat(item["tid"]).date()-datetime.fromisoformat(facts["periode"]).date()).days>550:
+        published = datetime.fromisoformat(item.get("datofelt") or item["tid"]).date()
+        if facts.get("periode") and not 0 <= (published-datetime.fromisoformat(facts["periode"]).date()).days <= 550:
             return {}
         if item.get("datofelt") and facts["verifisert"][:10]>=item["datofelt"]:
             return {}
@@ -178,8 +179,11 @@ def monitor(p,now,get):
             return get(url)
         except HTTPError as exc:
             if domain=="api.fda.gov" and exc.code==404 and exc.fp:
-                body=json.loads(exc.read(4096))
-                if body.get("error",{}).get("message")=="No matches found!":
+                try:
+                    message=json.loads(exc.read(4096))["error"]["message"]
+                except (KeyError, ValueError, TypeError):
+                    message=None
+                if message=="No matches found!" and not (exc.headers or {}).get("Retry-After"):
                     return b'{"meta":{"results":{"total":0}},"results":[]}'
             retry=exc.headers.get("Retry-After","") if exc.headers else ""
             until=now.timestamp()+(21600 if exc.code==403 else 900)
@@ -333,7 +337,9 @@ def spread_cost(state,start,prices):
 def decisions(p,now,prices,control):
     signals={x["ticker"]:x["signal"] for x in p["signaler"]}
     for x in p["hendelser"]:
-        if x["mal"]=="Marked":
+        if x.get("kun_radar"):
+            x["beslutning"]="Kun informasjon"
+        elif x["mal"]=="Marked":
             x["beslutning"]="Markedsvekt" if x["poeng"] else "Kun informasjon"
         elif x["poeng"] or x.get("fare"):
             x["beslutning"]=signals.get(x["mal"],"Ingen ny handelsvurdering")

@@ -95,6 +95,14 @@ class Events(unittest.TestCase):
             self.assertEqual(self.p["beholdning"][0]["kurs"],100)
             self.assertIsNotNone(guard(self.p,{"EQNR":self.p["beholdning"][0]},self.now)[1])
 
+    def test_dividend_does_not_cross_trailing_threshold(self):
+        a=self.p["beholdning"][0]
+        a.update(topp=101.95,kurs=101.95)
+        self.post()
+        self.tick(96.95)
+        self.assertFalse(a["glidende"])
+        self.assertEqual(a["stopp"],92)
+
     def test_source_and_duplicates(self):
         for fields in [dict(isin="NO0010096984"),dict(kilder=[]),
                        dict(kilder=["https://www.equinor.com.fake.test/link",self.event["kilder"][1]]),

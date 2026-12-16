@@ -3,7 +3,7 @@ import json
 import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
-from simulator import OSLO, process, protect
+from simulator import OSLO, process, protect, quotes, update
 from forsok import execution, reserve, tighten
 from tilbakeblikk import Replay, windows, observed, summary
 
@@ -78,6 +78,24 @@ class Candidate(unittest.TestCase):
         self.assertNotIn("_forsok",p)
         self.assertFalse(p["handler"])
         self.assertEqual(observed(trial.p,self.now,market,{"EQNR":rows},True),market)
+
+    def test_late_publication_in_ordinary_feed(self):
+        from io import BytesIO
+        from zipfile import ZipFile
+        data=BytesIO()
+        header=("meta\nMifidInstrumentID,Venue,MifidCurrency,MifidPriceNotation,"
+                "MmtModificationIndicator,MmtMarketMechanism,TradingDateTime,MifidPrice,MifidQuantity,PublicationDateTime\n")
+        rows=[f"NO0010096985,XOSL,NOK,MONE,-,1,{self.ago(30).isoformat()},{price},10,{stamp}\n"
+              for price,stamp in [(100,self.ago(25).isoformat()),(112,self.ago(10).isoformat()),
+                                  (150,self.ago(35).isoformat()),(175,"")]]
+        with ZipFile(data,"w") as archive:
+            archive.writestr("Trades_Equities.csv",header+"".join(rows))
+        q=quotes(data.getvalue(),self.now.date(),self.ago(15))["EQNR"]
+        self.assertEqual((q["kurs"],q["handler_i_fil"]),(100,1))
+
+    def test_never_activate_trial(self):
+        with self.assertRaises(ValueError):
+            update(dict(self.p,_forsok=True),self.now,get=self.fail)
 
     def test_published_metrics(self):
         data=json.loads(Path("strategitest.js").read_text().split("window.strategitest=")[1])
