@@ -340,6 +340,8 @@ function narrative(box,r,morning) {
   }
   paragraph(notes,'Regelbasert analyse. Tidene er norske. Euronext-kursene er minst 15 minutter forsinket. Manglende meldinger kan påvirke utvalget.')
   source(notes,'Euronext · handelsdata',r.kilde)
+  if(r.hendelser?.some(x=>x.kilde==='SSB')) source(notes,'SSB · CC BY 4.0 · egen analyse','https://creativecommons.org/licenses/by/4.0/')
+  if(r.hendelser?.some(x=>x.observert)) source(notes,'Brønnøysundregistrene · NLOD · egen analyse','https://data.norge.no/nlod/no/2.0')
   source(notes,'Nordnet · kurtasjeklasse Mini','https://www.nordnet.no/no/kundeservice/prisliste')
   const raw=element(box,'details')
   element(raw,'summary','Vis rådata og beregningsgrunnlag')

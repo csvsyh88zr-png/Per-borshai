@@ -15,6 +15,10 @@ Ved trykk sammenlignes HTML, JavaScript, stilark og manifest med publiserte file
 
 Kjør `python3 oppdateringstest.py` med Playwright og Chromium for å teste oppdatering, nettverksfeil og ny app- og service worker-versjon i en midlertidig lokal kopi.
 
+## Haiens nyhetsradar
+
+[Driftsvalg, kildevilkår, analyser og målemetode](NYHETSRADAR.md) · [Nyhetsdekning og reelle tester](KILDEKONTROLL.md) · [Kildekart per ISIN](kildekart.csv). Dette erstatter tidligere beskrivelser av nyhetsmotoren nedenfor.
+
 ## Datakilder og avgrensninger
 
 - [Euronext MiFID II](https://marketdata.euronext.com/data-reporting-service/trades-file), EQUITIES / OSL. Vilkår punkt 5–8 om kildeangivelse, ansvarsfraskrivelse og gratis distribusjon. Behold teksten på alle sider. Kommersiell bruk eller betalt distribusjon krever ny vurdering og eventuelt avtale. Siste observerte ordinære XOSL-handel i NOK, minst 15 minutter forsinket. Dette er ikke en offisiell sluttkurs. Identifikatorer kontrollert mot [DNB Carnegie](https://www.dnb.no/en/markets/shares/si-systematic-internaliser).
@@ -37,8 +41,8 @@ Python 3.11 eller nyere. Kjør `python3 -m unittest` og `python3 -m http.server`
 ## Kontroll 14. desember 2026
 
 - [Nordnet Mini](https://www.nordnet.no/no/kundeservice/prisliste) for Norden er 0,15 % med minimum 29 NOK per ordre. Nye kjøp holder seg innenfor 4 000 kr inkludert gebyr. Salg belastes separat. Treffsikkerhet bruker registrerte kostnader på begge sider. Eldre handler etterberegnes ikke.
-- [Allemannsdata](https://allemannsdata.com/vilkar?lang=en) gir gratis tilgang til åpne kilder, men viser til utgivers vilkår. NewsWeb oppgir ingen lisens og et udokumentert grensesnitt. [Euronext](https://www.euronext.com/en/terms-use) begrenser viderebruk. Vi har ikke bekreftet tillatelse til automatisk bruk i offentlig simulator. Integrasjonen er derfor av som standard. Kun ved dokumentert tillatelse kan repo-variabelen NEWSWEB_AUTHORIZED settes til 1. Ingen nøkkel eller abonnement.
-- Adapteren leser opptil fem XOSL-meldinger per kontroll fra data.announcements, respekterer 120 sekunders mellomlager og Retry-After. Den krever entydig issuer_sign, marked, tidssone og samsvar mellom ID og lenke. Den beholder kilde, hentetid, lenke og regelutslag fra tittel med vekt 0,9. Ingen meldingstekst publiseres. Meldinger kan falle mellom uttrekk. Samme nyhet hos flere utgivere kan telles flere ganger.
+- [Allemannsdata](https://allemannsdata.com/vilkar?lang=en) gir gratis tilgang til åpne kilder, men viser til utgivers vilkår. NewsWeb oppgir ingen lisens og et udokumentert grensesnitt. [Euronext](https://www.euronext.com/en/terms-use) begrenser viderebruk. Vi har ikke bekreftet tillatelse til automatisk bruk i offentlig simulator. Integrasjonen er sperret i drift og i testjobben. En miljøvariabel alene er ikke tilstrekkelig. Ingen nøkkel eller abonnement.
+- Den frakoblede adapteren kunne lese opptil fem XOSL-meldinger per kontroll fra data.announcements, respekterer 120 sekunders mellomlager og Retry-After. Den krever entydig issuer_sign, marked, tidssone og samsvar mellom ID og lenke. Den beholder kilde, hentetid, lenke og regelutslag fra tittel med vekt 0,9. Ingen meldingstekst publiseres. Meldinger kan falle mellom uttrekk. Samme nyhet hos flere utgivere kan telles flere ganger.
 - DNB-tabellen kobles på ISIN og XOSL uten å endre beholdningsnøkler. Kandidater trenger navn, 1–5 % oppgang, minst ett samlet poeng og positiv selskapsmelding uten negativt selskapstreff. Inntil fem rangeres på oppgang i prosent pluss poeng. Søket er lokalt og regelbasert.
 - Morgenrapporten 14.12 ble opprettet kl. 11.04. Actions viste start kl. 11.04, 11.15, 13.13 og 15.06 norsk tid, med 10–15 sekunders kjøretid. Dette peker mot forsinket eller uteblitt oppstart. Eksakt køårsak er ukjent. Første kjøring på dagtid tar igjen manglende morgenrapport med faktisk tidspunkt og vanlig kurskontroll. Reserveforsøk erstatter ikke en allerede lagret rapport. Ingen garanti for leveringstid.
 

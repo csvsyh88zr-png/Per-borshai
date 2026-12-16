@@ -1,0 +1,806 @@
+{
+ "961095026": {
+  "navn": "ABG SUNDAL COLLIER HOLDING ASA",
+  "key": "NO0003021909",
+  "isin": "NO0003021909",
+  "nettsted": ""
+ },
+ "938702675": {
+  "navn": "AF GRUPPEN ASA",
+  "key": "NO0003078107",
+  "isin": "NO0003078107",
+  "nettsted": "www.afgruppen.no"
+ },
+ "923974709": {
+  "navn": "AGILYX ASA",
+  "key": "NO0010872468",
+  "isin": "NO0010872468",
+  "nettsted": "www.agilyx.com"
+ },
+ "986529551": {
+  "navn": "AKASTOR ASA",
+  "key": "NO0010215684",
+  "isin": "NO0010215684",
+  "nettsted": ""
+ },
+ "886581432": {
+  "navn": "AKER ASA",
+  "key": "NO0010234552",
+  "isin": "NO0010234552",
+  "nettsted": ""
+ },
+ "989795848": {
+  "navn": "AKER BP ASA",
+  "key": "AKRBP",
+  "isin": "NO0010345853",
+  "nettsted": "www.akerbp.com"
+ },
+ "913748174": {
+  "navn": "AKER SOLUTIONS ASA",
+  "key": "NO0010716582",
+  "isin": "NO0010716582",
+  "nettsted": ""
+ },
+ "996564894": {
+  "navn": "ALNG ASA",
+  "key": "NO0010607971",
+  "isin": "NO0010607971",
+  "nettsted": "www.awilcolng.no"
+ },
+ "986942033": {
+  "navn": "APPEAR ASA",
+  "key": "NO0013683821",
+  "isin": "NO0013683821",
+  "nettsted": "www.appear.net"
+ },
+ "913757424": {
+  "navn": "AQUALIS ASA",
+  "key": "NO0010715394",
+  "isin": "NO0010715394",
+  "nettsted": ""
+ },
+ "959033560": {
+  "navn": "ARCTICZYMES TECHNOLOGIES ASA",
+  "key": "NO0010014632",
+  "isin": "NO0010014632",
+  "nettsted": "www.arcticzymes.com"
+ },
+ "910261525": {
+  "navn": "ARENDALS FOSSEKOMPANI ASA",
+  "key": "NO0003572802",
+  "isin": "NO0003572802",
+  "nettsted": "www.arendalsfoss.no"
+ },
+ "979867654": {
+  "navn": "ARRIBATEC GROUP ASA",
+  "key": "NO0013682948",
+  "isin": "NO0013682948",
+  "nettsted": "www.arribatec.no"
+ },
+ "920237126": {
+  "navn": "ATEA ASA",
+  "key": "NO0004822503",
+  "isin": "NO0004822503",
+  "nettsted": "www.atea.com"
+ },
+ "929975200": {
+  "navn": "AUSTEVOLL SEAFOOD ASA",
+  "key": "NO0010073489",
+  "isin": "NO0010073489",
+  "nettsted": ""
+ },
+ "921896328": {
+  "navn": "AXACTOR ASA",
+  "key": "NO0010840515",
+  "isin": "NO0010840515",
+  "nettsted": "www.axactor.com"
+ },
+ "992249986": {
+  "navn": "B2 IMPACT ASA",
+  "key": "NO0010633951",
+  "isin": "NO0010633951",
+  "nettsted": "www.b2-impact.com"
+ },
+ "925437948": {
+  "navn": "BEWI ASA",
+  "key": "NO0010890965",
+  "isin": "NO0010890965",
+  "nettsted": ""
+ },
+ "987989297": {
+  "navn": "BLUENORD ASA",
+  "key": "NO0010379266",
+  "isin": "NO0010379266",
+  "nettsted": "www.bluenord.com"
+ },
+ "992618175": {
+  "navn": "BOHUS ASA",
+  "key": "NO0013753343",
+  "isin": "NO0013753343",
+  "nettsted": ""
+ },
+ "830357432": {
+  "navn": "Bonheur ASA",
+  "key": "NO0003110603",
+  "isin": "NO0003110603",
+  "nettsted": ""
+ },
+ "998753562": {
+  "navn": "BORREGAARD ASA",
+  "key": "NO0010657505",
+  "isin": "NO0010657505",
+  "nettsted": "www.borregaard.com"
+ },
+ "974442167": {
+  "navn": "BOUVET ASA",
+  "key": "NO0010360266",
+  "isin": "NO0010360266",
+  "nettsted": "www.bouvet.no"
+ },
+ "976929284": {
+  "navn": "CAMBI ASA",
+  "key": "NO0010078850",
+  "isin": "NO0010078850",
+  "nettsted": "www.cambi.com"
+ },
+ "933187764": {
+  "navn": "CAVENDISH HYDROGEN ASA",
+  "key": "NO0013219535",
+  "isin": "NO0013219535",
+  "nettsted": ""
+ },
+ "996162095": {
+  "navn": "CIRCIO HOLDING ASA",
+  "key": "NO0013033795",
+  "isin": "NO0013033795",
+  "nettsted": "www.targovax.com"
+ },
+ "919967072": {
+  "navn": "CLOUDBERRY CLEAN ENERGY ASA",
+  "key": "NO0010876642",
+  "isin": "NO0010876642",
+  "nettsted": ""
+ },
+ "918280634": {
+  "navn": "DELLIA GROUP ASA",
+  "key": "NO0013755728",
+  "isin": "NO0013755728",
+  "nettsted": "www.dellia.com"
+ },
+ "984851006": {
+  "navn": "DNB BANK ASA",
+  "key": "DNB",
+  "isin": "NO0010161896",
+  "nettsted": "www.dnb.no"
+ },
+ "921526121": {
+  "navn": "DNO ASA",
+  "key": "NO0003921009",
+  "isin": "NO0003921009",
+  "nettsted": "www.dno.no"
+ },
+ "930053112": {
+  "navn": "DOF GROUP ASA",
+  "key": "NO0012851874",
+  "isin": "NO0012851874",
+  "nettsted": ""
+ },
+ "986942785": {
+  "navn": "EIDESVIK OFFSHORE ASA",
+  "key": "NO0010263023",
+  "isin": "NO0010263023",
+  "nettsted": "www.eidesvik.no"
+ },
+ "911382008": {
+  "navn": "ELKEM ASA",
+  "key": "NO0010816093",
+  "isin": "NO0010816093",
+  "nettsted": "www.elkem.no"
+ },
+ "989750186": {
+  "navn": "ELLIPTIC LABORATORIES ASA",
+  "key": "NO0010722283",
+  "isin": "NO0010722283",
+  "nettsted": "www.ellipticlabs.com"
+ },
+ "811413682": {
+  "navn": "ELOPAK ASA",
+  "key": "NO0011002586",
+  "isin": "NO0011002586",
+  "nettsted": "www.elopak.com"
+ },
+ "991279539": {
+  "navn": "ENDÚR ASA",
+  "key": "NO0012555459",
+  "isin": "NO0012555459",
+  "nettsted": "www.endur.no"
+ },
+ "889186232": {
+  "navn": "ENSURGE MICROPOWER ASA",
+  "key": "NO0013186460",
+  "isin": "NO0013186460",
+  "nettsted": ""
+ },
+ "999296432": {
+  "navn": "ENTRA ASA",
+  "key": "NO0010716418",
+  "isin": "NO0010716418",
+  "nettsted": "www.entra.no"
+ },
+ "923609016": {
+  "navn": "EQUINOR ASA",
+  "key": "EQNR",
+  "isin": "NO0010096985",
+  "nettsted": "www.equinor.com"
+ },
+ "980832708": {
+  "navn": "EQVA ASA",
+  "key": "NO0010708605",
+  "isin": "NO0010708605",
+  "nettsted": ""
+ },
+ "997639588": {
+  "navn": "EUROPRIS ASA",
+  "key": "NO0010735343",
+  "isin": "NO0010735343",
+  "nettsted": "www.europris.no"
+ },
+ "917811288": {
+  "navn": "FJORD DEFENCE GROUP ASA",
+  "key": "NO0013647693",
+  "isin": "NO0013647693",
+  "nettsted": ""
+ },
+ "927002264": {
+  "navn": "GENERAL OCEANS ASA",
+  "key": "NO0013713115",
+  "isin": "NO0013713115",
+  "nettsted": ""
+ },
+ "983860516": {
+  "navn": "GENTIAN DIAGNOSTICS ASA",
+  "key": "NO0010748866",
+  "isin": "NO0010748866",
+  "nettsted": "www.gentian.no"
+ },
+ "995568217": {
+  "navn": "GJENSIDIGE FORSIKRING ASA",
+  "key": "NO0010582521",
+  "isin": "NO0010582521",
+  "nettsted": "www.gjensidige.no"
+ },
+ "914769922": {
+  "navn": "GOODTECH ASA",
+  "key": "NO0004913609",
+  "isin": "NO0004913609",
+  "nettsted": "www.goodtech.no"
+ },
+ "946598038": {
+  "navn": "GRIEG SEAFOOD ASA",
+  "key": "NO0010365521",
+  "isin": "NO0010365521",
+  "nettsted": "www.griegseafood.no"
+ },
+ "926311581": {
+  "navn": "HAV GROUP ASA",
+  "key": "NO0010931918",
+  "isin": "NO0010931918",
+  "nettsted": ""
+ },
+ "882811972": {
+  "navn": "HAVILA SHIPPING ASA",
+  "key": "NO0010257728",
+  "isin": "NO0010257728",
+  "nettsted": ""
+ },
+ "938992185": {
+  "navn": "HEXAGON COMPOSITES ASA",
+  "key": "NO0003067902",
+  "isin": "NO0003067902",
+  "nettsted": ""
+ },
+ "919317558": {
+  "navn": "HEXAGON PURUS ASA",
+  "key": "NO0013751966",
+  "isin": "NO0013751966",
+  "nettsted": ""
+ },
+ "985955107": {
+  "navn": "HUNTER GROUP ASA",
+  "key": "NO0012953720",
+  "isin": "NO0012953720",
+  "nettsted": "www.huntergroup.no"
+ },
+ "912305198": {
+  "navn": "HYDROGENPRO ASA",
+  "key": "NO0010892359",
+  "isin": "NO0010892359",
+  "nettsted": ""
+ },
+ "976846923": {
+  "navn": "IDEX BIOMETRICS ASA",
+  "key": "NO0013536078",
+  "isin": "NO0013536078",
+  "nettsted": "www.idexbiometrics.com"
+ },
+ "816914582": {
+  "navn": "INSTABANK ASA",
+  "key": "NO0010762792",
+  "isin": "NO0010762792",
+  "nettsted": ""
+ },
+ "925558745": {
+  "navn": "INTEGRATED WIND SOLUTIONS ASA",
+  "key": "NO0013461350",
+  "isin": "NO0013461350",
+  "nettsted": "www.integratedwind.com"
+ },
+ "988384135": {
+  "navn": "KID ASA",
+  "key": "NO0010743545",
+  "isin": "NO0010743545",
+  "nettsted": ""
+ },
+ "976605713": {
+  "navn": "KITRON ASA",
+  "key": "KIT",
+  "isin": "NO0003079709",
+  "nettsted": "www.kitron.com"
+ },
+ "920662838": {
+  "navn": "KLAVENESS COMBINATION CARRIERS ASA",
+  "key": "NO0010833262",
+  "isin": "NO0010833262",
+  "nettsted": "www.klaveness.com"
+ },
+ "980213250": {
+  "navn": "KOMPLETT ASA",
+  "key": "NO0011016040",
+  "isin": "NO0011016040",
+  "nettsted": "www.komplettgroup.com"
+ },
+ "942593821": {
+  "navn": "KONGSBERG AUTOMOTIVE ASA",
+  "key": "NO0003033102",
+  "isin": "NO0003033102",
+  "nettsted": "kongsbergautomotive.com"
+ },
+ "943753709": {
+  "navn": "KONGSBERG GRUPPEN ASA",
+  "key": "NO0013536151",
+  "isin": "NO0013536151",
+  "nettsted": "www.kongsberg.com/"
+ },
+ "936346340": {
+  "navn": "KONGSBERG MARITIME ASA",
+  "key": "NO0013697029",
+  "isin": "NO0013697029",
+  "nettsted": ""
+ },
+ "975350940": {
+  "navn": "LERØY SEAFOOD GROUP ASA",
+  "key": "NO0003096208",
+  "isin": "NO0003096208",
+  "nettsted": "www.leroy.no"
+ },
+ "990251657": {
+  "navn": "LIFECARE ASA",
+  "key": "NO0013355859",
+  "isin": "NO0013355859",
+  "nettsted": "www.lifecare.no"
+ },
+ "920901336": {
+  "navn": "LINK MOBILITY GROUP HOLDING ASA",
+  "key": "NO0010894231",
+  "isin": "NO0010894231",
+  "nettsted": ""
+ },
+ "985889635": {
+  "navn": "LYTIX BIOPHARMA ASA",
+  "key": "NO0010405780",
+  "isin": "NO0010405780",
+  "nettsted": "www.lytixbiopharma.com"
+ },
+ "983218180": {
+  "navn": "MAGNORA ASA",
+  "key": "NO0010187032",
+  "isin": "NO0010187032",
+  "nettsted": ""
+ },
+ "837620112": {
+  "navn": "MAGNORA DATA CENTER ASA",
+  "key": "NO0013750893",
+  "isin": "NO0013750893",
+  "nettsted": ""
+ },
+ "936656013": {
+  "navn": "MEDISTIM ASA",
+  "key": "NO0010159684",
+  "isin": "NO0010159684",
+  "nettsted": ""
+ },
+ "927396483": {
+  "navn": "MORELD ASA",
+  "key": "NO0013325506",
+  "isin": "NO0013325506",
+  "nettsted": ""
+ },
+ "964118191": {
+  "navn": "MOWI ASA",
+  "key": "MOWI",
+  "isin": "NO0003054108",
+  "nettsted": "www.mowi.com"
+ },
+ "918494316": {
+  "navn": "MPC CONTAINER SHIPS ASA",
+  "key": "NO0010791353",
+  "isin": "NO0010791353",
+  "nettsted": ""
+ },
+ "910253158": {
+  "navn": "MULTICONSULT ASA",
+  "key": "NO0010734338",
+  "isin": "NO0010734338",
+  "nettsted": ""
+ },
+ "985012059": {
+  "navn": "NAVAMEDIC ASA",
+  "key": "NO0010205966",
+  "isin": "NO0010205966",
+  "nettsted": "www.navamedic.com"
+ },
+ "932142104": {
+  "navn": "NEKKAR ASA",
+  "key": "NO0003049405",
+  "isin": "NO0003049405",
+  "nettsted": "www.nekkar.com"
+ },
+ "979938799": {
+  "navn": "NEL ASA",
+  "key": "NO0010081235",
+  "isin": "NO0010081235",
+  "nettsted": "www.nelhydrogen.com"
+ },
+ "992718196": {
+  "navn": "NORBIT ASA",
+  "key": "NO0010856511",
+  "isin": "NO0010856511",
+  "nettsted": "www.norbit.com"
+ },
+ "963865724": {
+  "navn": "NORCONSULT ASA",
+  "key": "NO0013052209",
+  "isin": "NO0013052209",
+  "nettsted": "www.norconsult.com"
+ },
+ "989796739": {
+  "navn": "NORDIC MINING ASA",
+  "key": "NO0013162693",
+  "isin": "NO0013162693",
+  "nettsted": "www.nordicmining.com"
+ },
+ "966011726": {
+  "navn": "NORDIC SEMICONDUCTOR ASA",
+  "key": "NO0003055501",
+  "isin": "NO0003055501",
+  "nettsted": "www.nordicsemi.com/"
+ },
+ "926645986": {
+  "navn": "NORSE ATLANTIC ASA",
+  "key": "NO0012885252",
+  "isin": "NO0012885252",
+  "nettsted": ""
+ },
+ "914778271": {
+  "navn": "Norsk Hydro ASA",
+  "key": "NHY",
+  "isin": "NO0005052605",
+  "nettsted": "www.hydro.com"
+ },
+ "914483549": {
+  "navn": "NORSKE SKOG ASA",
+  "key": "NO0010861115",
+  "isin": "NO0010861115",
+  "nettsted": "www.norskeskog.com"
+ },
+ "891797702": {
+  "navn": "NORTH ENERGY ASA",
+  "key": "NO0010550056",
+  "isin": "NO0010550056",
+  "nettsted": "www.northenergy.no"
+ },
+ "965920358": {
+  "navn": "NORWEGIAN AIR SHUTTLE ASA",
+  "key": "NAS",
+  "isin": "NO0010196140",
+  "nettsted": "www.norwegian.com"
+ },
+ "910686909": {
+  "navn": "NRC GROUP ASA",
+  "key": "NO0003679102",
+  "isin": "NO0003679102",
+  "nettsted": "www.nrcgroup.no"
+ },
+ "990646066": {
+  "navn": "NYKODE THERAPEUTICS ASA",
+  "key": "NO0010714785",
+  "isin": "NO0010714785",
+  "nettsted": "www.nykode.com"
+ },
+ "915419062": {
+  "navn": "OKEA ASA",
+  "key": "NO0010816895",
+  "isin": "NO0010816895",
+  "nettsted": ""
+ },
+ "992219688": {
+  "navn": "ONCOINVENT ASA",
+  "key": "NO0013711713",
+  "isin": "NO0013711713",
+  "nettsted": "www.oncoinvent.com"
+ },
+ "910747711": {
+  "navn": "ORKLA ASA",
+  "key": "ORK",
+  "isin": "NO0003733800",
+  "nettsted": ""
+ },
+ "974529459": {
+  "navn": "OTELLO CORPORATION ASA",
+  "key": "NO0010040611",
+  "isin": "NO0010040611",
+  "nettsted": "www.otellocorp.com"
+ },
+ "915501680": {
+  "navn": "OTOVO ASA",
+  "key": "NO0013721613",
+  "isin": "NO0013721613",
+  "nettsted": "www.otovo.no"
+ },
+ "915663494": {
+  "navn": "OUTLET GROUP HOLDING ASA",
+  "key": "NO0013757500",
+  "isin": "NO0013757500",
+  "nettsted": ""
+ },
+ "994051067": {
+  "navn": "PANORO ENERGY ASA",
+  "key": "NO0010564701",
+  "isin": "NO0010564701",
+  "nettsted": ""
+ },
+ "990906475": {
+  "navn": "PARETO BANK ASA",
+  "key": "NO0010397581",
+  "isin": "NO0010397581",
+  "nettsted": "www.paretobank.no"
+ },
+ "927866951": {
+  "navn": "PETRONOR E&P ASA",
+  "key": "NO0012942525",
+  "isin": "NO0012942525",
+  "nettsted": "www.petronorep.com"
+ },
+ "919850175": {
+  "navn": "PEXIP HOLDING ASA",
+  "key": "NO0010840507",
+  "isin": "NO0010840507",
+  "nettsted": "www.pexip.com"
+ },
+ "967598593": {
+  "navn": "PHOTOCURE ASA",
+  "key": "NO0010000045",
+  "isin": "NO0010000045",
+  "nettsted": "ww.photocure.no"
+ },
+ "914839327": {
+  "navn": "PIONEER PROPERTY GROUP ASA",
+  "key": "NO0010735681",
+  "isin": "NO0010735681",
+  "nettsted": ""
+ },
+ "988862703": {
+  "navn": "POLIGHT ASA",
+  "key": "NO0012535832",
+  "isin": "NO0012535832",
+  "nettsted": "www.polight.com"
+ },
+ "985279721": {
+  "navn": "PROTECTOR FORSIKRING ASA",
+  "key": "NO0010209331",
+  "isin": "NO0010209331",
+  "nettsted": "www.protectorforsikring.no"
+ },
+ "922493626": {
+  "navn": "REACH SUBSEA ASA",
+  "key": "NO0003117202",
+  "isin": "NO0003117202",
+  "nettsted": "www.reachsubsea.com"
+ },
+ "995359774": {
+  "navn": "SAGA PURE ASA",
+  "key": "NO0010572589",
+  "isin": "NO0010572589",
+  "nettsted": ""
+ },
+ "960514718": {
+  "navn": "SALMAR ASA",
+  "key": "NO0010310956",
+  "isin": "NO0010310956",
+  "nettsted": ""
+ },
+ "925344877": {
+  "navn": "SALMON EVOLUTION ASA",
+  "key": "NO0010892094",
+  "isin": "NO0010892094",
+  "nettsted": ""
+ },
+ "996739848": {
+  "navn": "SATS ASA",
+  "key": "NO0010863285",
+  "isin": "NO0010863285",
+  "nettsted": "www.satsgroup.com"
+ },
+ "928613941": {
+  "navn": "SCANA ASA",
+  "key": "NO0003053308",
+  "isin": "NO0003053308",
+  "nettsted": "www.scana.no"
+ },
+ "990918546": {
+  "navn": "SCATEC ASA",
+  "key": "NO0010715139",
+  "isin": "NO0010715139",
+  "nettsted": ""
+ },
+ "992587776": {
+  "navn": "SELVAAG BOLIG ASA",
+  "key": "NO0010612450",
+  "isin": "NO0010612450",
+  "nettsted": "www.selvaagbolig.no"
+ },
+ "999256864": {
+  "navn": "SENTIA ASA",
+  "key": "NO0013573014",
+  "isin": "NO0013573014",
+  "nettsted": "www.sentiagruppen.com"
+ },
+ "858905192": {
+  "navn": "SMARTOPTICS GROUP ASA",
+  "key": "NO0011012502",
+  "isin": "NO0011012502",
+  "nettsted": "www.smartoptics.com"
+ },
+ "996819884": {
+  "navn": "SOILTECH ASA",
+  "key": "NO0010713571",
+  "isin": "NO0010713571",
+  "nettsted": "www.soiltech.no"
+ },
+ "932482185": {
+  "navn": "SOLSTAD MARITIME ASA",
+  "key": "NO0013135368",
+  "isin": "NO0013135368",
+  "nettsted": ""
+ },
+ "945883294": {
+  "navn": "SOLSTAD OFFSHORE ASA",
+  "key": "NO0003080608",
+  "isin": "NO0003080608",
+  "nettsted": ""
+ },
+ "930355054": {
+  "navn": "STAINLESS TANKERS ASA",
+  "key": "NO0012780958",
+  "isin": "NO0012780958",
+  "nettsted": ""
+ },
+ "916300484": {
+  "navn": "STOREBRAND ASA",
+  "key": "STB",
+  "isin": "NO0003053605",
+  "nettsted": ""
+ },
+ "982769221": {
+  "navn": "STRONGPOINT ASA",
+  "key": "NO0010098247",
+  "isin": "NO0010098247",
+  "nettsted": "www.strongpoint.com"
+ },
+ "925347884": {
+  "navn": "TEKNA HOLDING ASA",
+  "key": "NO0010951577",
+  "isin": "NO0010951577",
+  "nettsted": ""
+ },
+ "982463718": {
+  "navn": "TELENOR ASA",
+  "key": "NO0010063308",
+  "isin": "NO0010063308",
+  "nettsted": "www.telenor.no/"
+ },
+ "976695372": {
+  "navn": "TGS ASA",
+  "key": "NO0003078800",
+  "isin": "NO0003078800",
+  "nettsted": "www.tgsnopec.com"
+ },
+ "994297422": {
+  "navn": "THOR MEDICAL ASA",
+  "key": "NO0010597883",
+  "isin": "NO0010597883",
+  "nettsted": "www.thormedical.no"
+ },
+ "927124238": {
+  "navn": "TOMRA SYSTEMS ASA",
+  "key": "NO0012470089",
+  "isin": "NO0012470089",
+  "nettsted": "www.tomra.com"
+ },
+ "917103801": {
+  "navn": "Veidekke ASA",
+  "key": "NO0005806802",
+  "isin": "NO0005806802",
+  "nettsted": ""
+ },
+ "933739384": {
+  "navn": "VEND MARKETPLACES ASA",
+  "key": "NO0010736879",
+  "isin": "NO0010736879",
+  "nettsted": "www.vend.com"
+ },
+ "915157882": {
+  "navn": "VISTIN PHARMA ASA",
+  "key": "NO0010734122",
+  "isin": "NO0010734122",
+  "nettsted": "www.vistin.com"
+ },
+ "984195486": {
+  "navn": "VOIM ASA",
+  "key": "NO0010358484",
+  "isin": "NO0010358484",
+  "nettsted": "www.emgs.com"
+ },
+ "996819000": {
+  "navn": "VOW ASA",
+  "key": "NO0010708068",
+  "isin": "NO0010708068",
+  "nettsted": ""
+ },
+ "919160675": {
+  "navn": "VÅR ENERGI ASA",
+  "key": "VAR",
+  "isin": "NO0011202772",
+  "nettsted": "www.varenergi.no"
+ },
+ "995216604": {
+  "navn": "WALLENIUS WILHELMSEN ASA",
+  "key": "NO0010571680",
+  "isin": "NO0010571680",
+  "nettsted": "www.walleniuswilhelmsen.com"
+ },
+ "996394638": {
+  "navn": "WEBSTEP ASA",
+  "key": "NO0010609662",
+  "isin": "NO0010609662",
+  "nettsted": ""
+ },
+ "986228608": {
+  "navn": "YARA INTERNATIONAL ASA",
+  "key": "NO0010208051",
+  "isin": "NO0010208051",
+  "nettsted": "www.yara.com"
+ },
+ "999164137": {
+  "navn": "ZAPTEC ASA",
+  "key": "NO0010713936",
+  "isin": "NO0010713936",
+  "nettsted": "www.zaptec.com"
+ },
+ "996713008": {
+  "navn": "ZELLUNA ASA",
+  "key": "NO0013524942",
+  "isin": "NO0013524942",
+  "nettsted": ""
+ }
+}

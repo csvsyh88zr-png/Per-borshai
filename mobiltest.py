@@ -40,6 +40,7 @@ def check_import(browser, state, width):
     page.goto(os.getenv("TEST_URL","http://127.0.0.1:8061/")+"index.html")
     panel = page.locator("#comparison")
     yellow = panel.locator('svg path[stroke="#ffce56"]')
+    page.wait_for_selector("#history .trade",state="attached")
     history = page.locator("#history").inner_text()
     page.click("#osebx-editor > summary")
     assert not yellow.count()
@@ -97,6 +98,28 @@ def check_import(browser, state, width):
     print(width, "OSEBX-import OK")
 
 
+def check_radar(page):
+    from radar import UNIVERSE,coverage
+    from datetime import datetime, timedelta, timezone
+    from utstedernytt import PLT, LABEL
+    now=datetime(2026,12,16,12,tzinfo=timezone.utc)
+    sample=dict(radarnavn={code:dict(isin=code,ticker=t,navn=name) for code,_,t,name in UNIVERSE})
+    item=dict(mal=PLT,tid=(now-timedelta(minutes=22)).isoformat(),hentet=now.isoformat(),
+              kilde=LABEL,url="https://example.org/1")
+    coverage(sample,now,{"Brønnøysundregistrene":dict(ok=True,keys=["NO0010096985"]),
+                         LABEL:dict(ok=True,keys=[PLT])},[item])
+    page.evaluate("state=>newsRadar(state)",sample)
+    page.locator("#radar summary").first.click()
+    rows=page.locator(".radar-company")
+    rows.first.wait_for()
+    assert rows.count()==len(UNIVERSE)
+    page.locator("#radar input").fill("PLT")
+    assert rows.count()==1 and "22 min" in rows.inner_text()
+    page.locator("#radar input").fill("EQNR")
+    assert "ikke målbar" in rows.inner_text() and "registerkontroll" in rows.inner_text()
+    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+
+
 def test(out):
     state = json.loads(Path("portfolio.json").read_text())
     if not state.get("kveld"):
@@ -131,6 +154,7 @@ def test(out):
                         assert button.get_attribute("href")==("morgenrapport.html" if i==0 else "kveldsrapport.html")
                     if width==390:
                         page.screenshot(path=out/"hovedside.png")
+                    check_radar(page)
                     page.click("#archive summary")
                     links=page.locator("#archive-list a")
                     assert links.count()==len(state["arkiv"])

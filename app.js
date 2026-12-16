@@ -412,6 +412,96 @@ function showComparison(parent,index,day,rate,total,capital) {
     if(index.hentet) add(panel,'small','Hentet '+time(index.hentet))
   }
 }
+function newsRadar(p) {
+  const box=el('radar')
+  if(!box) return
+  box.replaceChildren()
+  const r=p.radar
+  if(!r) return add(box,'p','Venter på første kildekontroll. Tidligere meldinger ligger lenger ned.')
+  const sources=Object.entries(r.kilder)
+  const names=p.radarnavn||{}
+  const ids=new Map(Object.values(names).map(a=>[a.isin,a]))
+  const label=a=>a?.navn?a.navn+' ('+a.ticker+')':a?.isin||'Ukjent'
+  const all=Object.entries(r.selskap||{}).map(([isin,data])=>({isin,...data,name:label(ids.get(isin)||{isin})}))
+  all.sort((a,b)=>Number(Boolean(b.antall))-Number(Boolean(a.antall))||a.name.localeCompare(b.name,'nb'))
+  if(all.length) {
+    const active=all.filter(x=>x.antall).length
+    add(box,'strong',active+' av '+all.length+' papirer med selskapsmeldinger siste 7 døgn · '+number(100*active/all.length)+' %')
+    add(box,'small','Registerovervåking vises separat · '+r.register+' papirer')
+    if(r.forsinkelse!=null) add(box,'small','Gjennomsnittlig tid fra publisering til første kontroll med treff · '+number(r.forsinkelse)+' min')
+    const panel=add(box,'details')
+    add(panel,'summary','Nyhetsdekning og forsinkelse per selskap')
+    const search=add(panel,'input')
+    search.type='search'
+    search.placeholder='Selskap, ticker, ISIN eller marked'
+    search.setAttribute('aria-label','Filtrer nyhetsdekning')
+    const results=add(panel,'div',null,'radar-results')
+    const markets={XOSL:'Oslo Børs',XOAS:'Euronext Expand',MERK:'Euronext Growth Oslo'}
+    function show() {
+      const q=search.value.trim().toLocaleLowerCase('nb')
+      results.replaceChildren()
+      for(const x of all) {
+        const market=markets[x.marked]||x.marked
+        if(![x.name,x.isin,market,x.marked].join(' ').toLocaleLowerCase('nb').includes(q)) continue
+        const entry=add(results,'div',null,'radar-company')
+        add(entry,'strong',x.name)
+        add(entry,'small',market+' · '+x.isin)
+        if(x.antall) {
+          add(entry,'div',x.antall+(x.antall===1?' melding':' meldinger')+' · siste forsinkelse '+number(x.forsinkelse)+' min')
+          add(entry,'small','Publisert '+time(x.siste)+' · registrert '+time(x.hentet))
+          if(x.url?.startsWith('https://')) add(entry,'a',x.kilde+' ↗').href=x.url
+        } else add(entry,'div',(x.kilder.length?'Ingen ferske treff':'Ingen selskapsmeldinger mottatt')+' · forsinkelse ikke målbar')
+        if(x.kilder.length) add(entry,'small','Svar fra '+x.kilder.join(', '))
+        if(x.feil.length) add(entry,'small','Kildeproblem · '+x.feil.join(', '),'loss')
+        if(x.register) add(entry,'small','Egen registerkontroll aktiv')
+      }
+      if(!results.childElementCount) add(results,'p','Ingen treff i utvalget.')
+    }
+    search.oninput=show
+    panel.ontoggle=()=>{if(panel.open) show()}
+  } else add(box,'small','Venter på første kontroll av selskapsmeldinger.')
+  add(box,'small',r.fungerer+' av '+sources.length+' kildekontroller OK, inkludert makro og register · '+time(r.tid))
+  const details=add(box,'details')
+  add(details,'summary','Kildestatus')
+  for(const [name,s] of sources) add(details,'p',name+' · '+(s.ok?'OK':'Feil '+(s.feil||''))+(s.keys.length?' · '+s.keys.length+' papirer':''),s.ok?'':'loss')
+  const c=r.kontroll
+  if(c) {
+    const comparison=add(box,'details')
+    add(comparison,'summary','Resultat mot tidligere strategi')
+    add(comparison,'p','Parallell simulering fra '+time(c.start)+'. Etter kurtasje og beregnet halv spread per handel.')
+    add(comparison,'p',c.differanse==null?'Venter på sammenlignbare kurser.':'Radar '+kr(c.radar)+' · Tidligere '+kr(c.tidligere)+' · Forskjell '+kr(c.differanse))
+    for(const h of ['1t','1d','5d','20d']) {
+      const samples=Object.values(p.radarlogg||{}).filter(x=>x.resultat[h])
+      const hits=samples.filter(x=>x.resultat[h].prosent*x.poeng>0).length
+      add(comparison,'small',h+' · '+(samples.length?hits+' av '+samples.length+' i forventet retning':'Ingen målinger ennå'))
+    }
+  }
+  add(box,'p','Regelbaserte anslag. En positiv vurdering alene utløser ikke kjøp.')
+  const events=p.hendelser||[]
+  if(!events.length) add(box,'p','Ingen ferske meldinger i tilgjengelige kilder.')
+  let list=box
+  events.forEach((x,i)=>{
+    if(i===4) {
+      list=add(box,'details')
+      add(list,'summary','Vis '+(events.length-4)+' flere meldinger')
+    }
+    const item=add(list,'article')
+    item.dataset.direction=x.retning
+    add(item,'strong',(x.prioritet?'Prioritert · ':'')+x.retning+' · '+x.betydning+'/100 · '+(x.mal==='Marked'?'Marked':label(names[x.mal])))
+    const link=add(item,'a',x.tittel+' ↗')
+    if(x.url.startsWith('https://')) link.href=x.url
+    add(item,'small',x.kilde+' · '+(x.observert?'Status observert ':'Publisert ')+time(x.tid))
+    add(item,'small','Registrert '+time(x.hentet))
+    add(item,'p',x.vurdering+' · '+x.beslutning)
+    const more=add(item,'details')
+    add(more,'summary','Grunnlag · vekt '+signed(x.poeng))
+    add(more,'p','Kildetillit '+number(100*x.tillit)+' % · Aktualitet '+number(100*x.aktualitet)+' % · Usikkerhet '+x.usikkerhet+' · Risiko '+x.risiko)
+    add(more,'p','Innpriset? '+x.innpriset+(x.reaksjon==null?' · Mangler kurser rundt meldingen':' · Kursendring i målevinduet '+signed(x.reaksjon)+' %'))
+    for(const [k,v] of Object.entries(x.relativ||{})) add(more,'small','Beløp mot '+k+' · '+number(v)+' %')
+    if(x.tallkilde?.startsWith('https://')) add(more,'a','Tallgrunnlag '+(x.regnskapsdato||'')+' ↗').href=x.tallkilde
+  })
+}
+
 function render(p) {
   if (el('rapport')) return report(el('rapport'),p)
   reportLinks(p)
@@ -439,6 +529,7 @@ function render(p) {
     return [(!identity(p,key)&&product(key)?'Ubekreftet · '+key:company(p,key))+' · '+kr(q.kurs)+change+' · '+(s?.rangering?number(s.rangering.sum)+' / 100 · ':'')+readable(p,s?.signal||'Ingen ny vurdering')+' · '+time(q.tid),product(p.navn?.[key]?.isin||key)]
   }),'Venter på handelsdata')
   trades(el('history'),p.handler,p)
+  newsRadar(p)
   rows(el('news'),p.nyheter,'Ingen nyheter hentet')
   rows(el('sec'),p.meldinger,'Ingen meldinger hentet')
 }

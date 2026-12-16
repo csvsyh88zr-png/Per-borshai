@@ -5,6 +5,9 @@ from indeks import comparison
 from rapport import archived, dashboard, breadth, shortlist, review_day
 from valuta import rates
 from kilder import DNB, identities
+from copy import deepcopy
+import radar
+from analyse import news_lists
 import csv
 import io
 import json
@@ -56,7 +59,8 @@ def fetch(url):
         return response.read(32_000_000)
 
 
-def quotes(data, day, cutoff, holdings=()):
+def quotes(data, day, cutoff, holdings=(), observations=None):
+    extra={isin:mic for isin,mic,*_ in radar.UNIVERSE if mic in ("MERK","XOAS")}
     since = {a["ticker"]: datetime.fromisoformat(a["tid"]) for a in holdings}
     accepted = {}
     stats = {}
@@ -76,9 +80,12 @@ def quotes(data, day, cutoff, holdings=()):
                 if not accepted[isin]:
                     continue
                 key = SHARES.get(isin, isin)
-                if not key or (row["Venue"], row["MifidCurrency"], row["MifidPriceNotation"],
+                venue=row["Venue"]
+                if venue!="XOSL" and (observations is None or extra.get(isin)!=venue):
+                    continue
+                if not key or (row["MifidCurrency"], row["MifidPriceNotation"],
                                row["MmtModificationIndicator"], row["MmtMarketMechanism"]) != (
-                                   "XOSL", "NOK", "MONE", "-", "1"):
+                                   "NOK", "MONE", "-", "1"):
                     continue
                 try:
                     at = datetime.fromisoformat(row["TradingDateTime"])
@@ -92,6 +99,10 @@ def quotes(data, day, cutoff, holdings=()):
                 if (at.date() == day and at <= cutoff and 540 <= at.hour*60+at.minute < close(day)
                         and math.isfinite(price) and price > 0 and qty > 0):
                     if not math.isfinite(qty*price):
+                        continue
+                    if venue!="XOSL":
+                        if key not in observations or observations[key]["tid"]<at.isoformat():
+                            observations[key]=dict(kurs=price,tid=at.isoformat(),isin=isin)
                         continue
                     m = stats.setdefault(key, dict(volum=0, omsetning=0, handler_i_fil=0,
                                                    maks=price, min=price))
@@ -429,9 +440,20 @@ def update(p, now, get=fetch, schedule="", index_file=None, archive_dir=None):
                          if x["ticker"] in p["kurser"]})
     cutoff = now - timedelta(minutes=15)
     prior = {}
+    control=p.get("kontrollstrategi")
+    def previous_quotes(raw):
+        result=quotes(raw,previous(day),cutoff,p["beholdning"])
+        if control and control.get("dato")!=str(day):
+            history=(result if control["beholdning"]==p["beholdning"] else
+                     quotes(raw,previous(day),cutoff,control["beholdning"]))
+            for a in control["beholdning"]:
+                high=history.get(a["ticker"],{}).get("periode_topp")
+                if high:
+                    protect(a,high)
+        return result
     if not p["referanse"] or p.get("grunnlag"):
         prior = load("Forrige børsdag", BASE+"PREVIOUS_TRADING_DAY/OSL",
-                     lambda b: quotes(b, previous(day), cutoff, p["beholdning"])) or {}
+                     previous_quotes) or {}
         for pos in p["beholdning"]:
             prior_high = prior.get(pos["ticker"], {}).pop("periode_topp", None)
             if prior_high:
@@ -449,13 +471,50 @@ def update(p, now, get=fetch, schedule="", index_file=None, archive_dir=None):
         p["navn"] = names or {}
         if names:
             p["navnedato"] = str(day)
-    collect(p, now, get, errors)
+    p["radarnavn"]={SHARES.get(code,code):dict(isin=code,ticker=ticker,navn=name,marked=mic)
+                    for code,mic,ticker,name in radar.UNIVERSE}
+    p["radarnavn"].update(p.get("navn",{}))
+    control_events=collect(p, now, get, errors)
+    control=p.get("kontrollstrategi")
+    if not control:
+        fields=("kontanter","startkapital","beholdning","handler","historikk","kurser","rotasjon",
+                "kjopsstopp","portefoljeverdi")
+        control=p["kontrollstrategi"]={k:deepcopy(p[k]) for k in fields if k in p}
+        control.update(starttid=now.isoformat(),startverdi=p.get("portefoljeverdi",p["kontanter"]))
+    if control.get("dato")!=str(day):
+        first=control["starttid"]==now.isoformat()
+        control["dato"]=str(day)
+        control["dagstart"]=p["dagstart"] if first else control.get("portefoljeverdi")
+        if not first:
+            control["kurser"]={a["ticker"]:control["kurser"][a["ticker"]] for a in control["beholdning"]
+                               if a["ticker"] in control["kurser"]}
+            control["kurser"].update(prior)
+    control.update(hendelser=control_events,referanse=p["referanse"],navn=p["navn"],kildefeil=p["kildefeil"])
     prices = {}
+    control_prices={}
+    observations={}
+    def both(raw):
+        nonlocal control_prices
+        actual=quotes(raw,day,cutoff,p["beholdning"],observations)
+        control_prices=(actual if control["beholdning"]==p["beholdning"] else
+                        quotes(raw,day,cutoff,control["beholdning"]))
+        return actual
     if minute >= 555:
         period = "CURRENT_TRADING_DAY" if evening else "LAST_HOUR"
         prices = load("Dagens kurser", BASE+period+"/OSL",
-                      lambda b: quotes(b, day, cutoff, p["beholdning"])) or {}
+                      both) or {}
+    p["hendelser"]=radar.rank(p["hendelser"],p.get("verifiserte_tall",{}),prices)
+    radar.coverage(p,now,p["radar"]["kilder"],p["hendelser"])
+    news_lists(p)
+    before=len(p["handler"]),len(control["handler"])
+    process(control,now,control_prices,minute<end)
+    for field in ("signaler","navn","referanse","hendelser","avvist","vurderinger"):
+        control.pop(field,None)
     process(p, now, prices, minute < end)
+    for state,start in zip((p,control),before):
+        radar.spread_cost(state,start,prices)
+    radar.observe(p,now,observations | prices,close)
+    radar.decisions(p,now,prices,control)
     for a in p["beholdning"]:
         if minute >= 555 and (a["ticker"] not in prices or
                 (not evening and now-datetime.fromisoformat(a["tid"]) > timedelta(minutes=35))):
