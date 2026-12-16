@@ -165,32 +165,6 @@ def inspect_source(pair):
 
 
 if __name__=="__main__":
-    page={"PHO":"www.photocure.com","TGS":"www.tgs.com","GSF":"griegseafood.com",
-          "AFK":"arendalsfossekompani.no","NORSE":"flynorse.com",
-          "CAPT":"www.capitaltankers.com","STST":"www.stainlesstankers.com",
-          "KLDVK":"www.kaldvik.is","MDATA":"www.magnoradatacenter.com",
-          "JACK":"www.jacktel.no","SOMA":"www.solstadmaritime.com",
-          "OUTLT":"www.outletgroup.no","AQUA":"www.aqualis.no"}
-    ids={ticker:c for c,m,ticker,n in json.load(open("univers.json"))}
-    list(ThreadPoolExecutor(5).map(survey,[(ids[t],s) for t,s in page.items()]))
-    banks=dict(HELG="helgeland",MING="smn",NONG="nord-norge",RING="ringerike-hadeland",
-               SB1NO="sor-norge",SNOR="nordmore",SOAG="ostfold-akershus",SPOL="ostlandet")
-    root="https://www.sparebank1.no/"
-    try:
-        robot=RobotFileParser()
-        robot.parse(read(root+"robots.txt")[1].splitlines())
-        for t,region in banks.items():
-            url=root+"nb/"+region+"/privat.html"
-            if robot.can_fetch(AGENT,url):
-                time.sleep(max(2,robot.crawl_delay(AGENT) or 0))
-                try:
-                    base,raw=read(url)
-                except HTTPError as exc:
-                    if exc.code==404:
-                        continue
-                    raise
-                parser=Links(base)
-                parser.feed(raw)
-                print("SITE",ids[t],json.dumps(dict(site=url[8:],base=base,status="OK",**parser.found)))
-    except Exception as exc:
-        print("BANK",type(exc).__name__)
+    for key,url in (("TGS","https://www.tgs.com/terms-and-conditions"),("CAPT","https://www.capitaltankers.com/legal-disclaimer")):
+        inspect_source((key,url))
+    check_feed(("STST","https://stainlesstankers.com/feed/"))
