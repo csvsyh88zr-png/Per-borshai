@@ -134,8 +134,46 @@ def check_feed(pair):
         print("FEED",code,json.dumps(dict(url=url,error=str(getattr(e,"code",type(e).__name__)))),flush=True)
 
 
+def inspect_source(pair):
+    key,url=pair
+    try:
+        try:
+            _,robots=read(urljoin(url,"/robots.txt"))
+        except HTTPError as e:
+            if e.code!=404:
+                raise
+            robots=""
+        rules=RobotFileParser()
+        rules.parse(robots.splitlines())
+        if not rules.can_fetch(AGENT,url):
+            raise PermissionError
+        time.sleep(max(2,rules.crawl_delay(AGENT) or 0))
+        final,raw=read(url)
+        if key.startswith("model"):
+            data=json.loads(raw)
+            print("DETAIL",key,data["id"],data.get("cardData",{}).get("license"),data.get("pipeline_tag"),data.get("safetensors",{}).get("total"))
+            return
+        from html import unescape
+        body=" ".join(unescape(re.sub("<[^>]+>"," ",re.sub(r"<(script|style).*?</\1>","",raw,flags=re.S|re.I))).split())
+        links=re.findall(r'href=["\x27]([^"\x27]+)["\x27]',raw)
+        candidates=list(dict.fromkeys(x for x in links if re.search(r"rss|\.xml|legal|copyright|terms|disclaimer|license|vilk|/feed/|atom|syndicat|policy",x,re.I) and not re.search(r"css|\.js|/press-release/",x)))[:12]
+        print("DETAIL",key,final,candidates,body[body.find("Terms of Use – Online"):][:1200] if key=="Gentian" else re.findall(r".{0,30}(?:RSS feed|freely|permitted|free to use|permission|redistribution|CC BY|reproduce|Creative Commons).{0,60}",body,re.I)[:3])
+    except Exception as exc:
+        print("DETAIL",key,type(exc).__name__,str(exc)[:60])
+
+
 if __name__=="__main__":
-    sources=json.load(open("strommer.json"))
-    list(ThreadPoolExecutor(7).map(check_feed,sources.items()))
-    sites={"BMG4209G2077":"www.gulfkeystone.com","NO0010759988":"romsdalsbanken.no","NO0013256180":"www.borgestad.com","NO0006001601":"aurskog-sparebank.no","NO0006001908":"melhusbanken.no","NO0013696799":"www.havilavoyages.com","NO0013209858":"flekkefjordsparebank.no","NO0010887110":"68nord.no","NO0013601245":"www.eam.no"}
-    list(ThreadPoolExecutor(5).map(survey,sites.items()))
+    pages=dict(Gentian="https://www.gentian.com/terms-of-use/",
+        polight="https://www.polight.com/investors/contact/rss-2/",
+        NOL="https://www.northernocean.no/subscribe-to-press-releases/",
+        Soiltech="https://soiltech.no/investor/",
+        MFN="https://mfn.se/",Globe="https://www.globenewswire.com/",
+        Cision="https://news.cision.com/",NTB="https://kommunikasjon.ntb.no/",
+        kid="https://investor.kid.no/press-and-financial-messages/",
+        Frontline="https://www.frontlineplc.cy/",
+        Envipco="https://www.envipco.com/news-updates",
+        AUTO="https://www.autostoresystem.com/news",
+        model1="https://huggingface.co/api/models/ProsusAI/finbert",
+        model2="https://huggingface.co/api/models/Qwen/Qwen2.5-0.5B-Instruct",
+        model3="https://huggingface.co/api/models/NbAiLab/nb-bert-base")
+    list(ThreadPoolExecutor(5).map(inspect_source,pages.items()))
