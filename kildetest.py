@@ -21,3 +21,24 @@ def check():
 
 if __name__=="__main__":
     check()
+
+
+def accounts_test():
+    import re
+    for url in ("https://data.brreg.no/regnskapsregisteret/regnskap/923609016",
+                "https://data.brreg.no/regnskapsregisteret/regnskap/aarsregnskap/documentation",
+                "https://data.brreg.no/regnskapsregisteret/regnskap/swagger-ui/index.html",
+                "https://data.brreg.no/regnskapsregisteret/regnskap/v3/api-docs"):
+        try:
+            raw=fetch(url)
+            if url.endswith("016"):
+                x=json.loads(raw)[0]
+                print("RESULT",url,list(x),list(x["resultatregnskapResultat"]),list(x.get("eiendeler",{})),x["regnskapsperiode"])
+            else:
+                print("RESULT",url,len(raw),re.findall(r".{0,30}(?:NLOD|lisens|per sekund|per minutt|license).{0,90}",raw.decode("utf-8","replace"),re.I)[:3])
+        except Exception as e:
+            print("RESULT",url,str(e))
+
+
+if __name__=="__main__":
+    accounts_test()
