@@ -64,6 +64,8 @@ def guard(p, positions, now):
 def assess(p, key, q, move, points, previous, value, cash, fee, extra_fee=0, ceiling=4000):
     if any(e["mal"] == key and e.get("fare") for e in p.get("hendelser", [])):
         return 0, "Alvorlig selskapsrisiko", {}
+    if key in p.get("registerstopp", []):
+        return 0, "Registervarsel", {}
     if key in p.get("kildefeil", []):
         return 0, "Mangler utstederdata", {}
     g = grade(q, move, points)

@@ -5,6 +5,9 @@ from indeks import comparison
 from rapport import archived, dashboard, breadth, shortlist, review_day
 from valuta import rates
 from kilder import DNB, identities
+from copy import deepcopy
+import radar
+from analyse import news_lists
 import csv
 import io
 import json
@@ -449,13 +452,45 @@ def update(p, now, get=fetch, schedule="", index_file=None, archive_dir=None):
         p["navn"] = names or {}
         if names:
             p["navnedato"] = str(day)
-    collect(p, now, get, errors)
+    p["radarnavn"]={SHARES.get(code,code):dict(isin=code,ticker=ticker,navn=name,marked=mic)
+                    for code,mic,ticker,name in radar.UNIVERSE}
+    p["radarnavn"].update(p.get("navn",{}))
+    control_events=collect(p, now, get, errors)
+    control=p.get("kontrollstrategi")
+    if not control:
+        fields=("kontanter","startkapital","beholdning","handler","historikk","kurser","rotasjon",
+                "kjopsstopp","portefoljeverdi")
+        control=p["kontrollstrategi"]={k:deepcopy(p[k]) for k in fields if k in p}
+        control.update(starttid=now.isoformat(),startverdi=p.get("portefoljeverdi",p["kontanter"]))
+    if control.get("dato")!=str(day):
+        control.update(dato=str(day),dagstart=control.get("portefoljeverdi",p["dagstart"]) if control.get("historikk") else p["dagstart"])
+        if control["starttid"]==now.isoformat():
+            control["dagstart"]=p["dagstart"]
+        for a in control["beholdning"]:
+            high=prior.get(a["ticker"],{}).get("maks")
+            if high and a.get("tid","")[:10]<str(previous(day)):
+                protect(a,high)
+    control.update(hendelser=control_events,referanse=p["referanse"],navn=p["navn"],kildefeil=p["kildefeil"])
     prices = {}
+    control_prices={}
+    def both(raw):
+        nonlocal control_prices
+        actual=quotes(raw,day,cutoff,p["beholdning"])
+        control_prices=(actual if control["beholdning"]==p["beholdning"] else
+                        quotes(raw,day,cutoff,control["beholdning"]))
+        return actual
     if minute >= 555:
         period = "CURRENT_TRADING_DAY" if evening else "LAST_HOUR"
         prices = load("Dagens kurser", BASE+period+"/OSL",
-                      lambda b: quotes(b, day, cutoff, p["beholdning"])) or {}
+                      both) or {}
+    p["hendelser"]=radar.rank(p["hendelser"],p.get("verifiserte_tall",{}),prices)
+    news_lists(p)
+    process(control,now,control_prices,minute<end)
+    for field in ("signaler","navn","referanse","hendelser","avvist","vurderinger"):
+        control.pop(field,None)
     process(p, now, prices, minute < end)
+    radar.observe(p,now,prices,close)
+    radar.decisions(p,now,prices,control)
     for a in p["beholdning"]:
         if minute >= 555 and (a["ticker"] not in prices or
                 (not evening and now-datetime.fromisoformat(a["tid"]) > timedelta(minutes=35))):
