@@ -59,4 +59,48 @@ def probe(pair):
 
 
 if __name__=="__main__":
-    list(ThreadPoolExecutor(3).map(probe,URLS.items()))
+    pass
+
+
+def mapping():
+    import csv,io,zipfile
+    from simulator import fetch,BASE
+    from collections import defaultdict
+    names={}
+    for row in re.findall(r"<tr\b[^>]*>(.*?)</tr>",fetch(DNB).decode(),re.S|re.I):
+        c=[" ".join(html.unescape(re.sub("<[^>]+>","",x)).split())
+           for x in re.findall(r"<td\b[^>]*>(.*?)</td>",row,re.S|re.I)]
+        if len(c)==6 and c[-1] in ("XOSL","MERK","XOAS"):
+            names[c[3]]=(c[-1],c[0],c[2])
+    venues=defaultdict(set)
+    with zipfile.ZipFile(io.BytesIO(fetch(BASE+"PREVIOUS_TRADING_DAY/OSL"))) as z:
+        with io.TextIOWrapper(z.open("Trades_Equities.csv"),encoding="utf-8-sig") as f:
+            next(f)
+            for row in csv.DictReader(f):
+                venues[row["Venue"]].add(row["MifidInstrumentID"])
+    print("RESULT venues",{k:len(v) for k,v in venues.items()},len(names))
+    for isin,data in sorted(names.items()):
+        print("MAP",json.dumps([isin,*data],ensure_ascii=False))
+    for mic,ids in venues.items():
+        if mic in ("MERK","XOAS","XOSL"):
+            print("MISSING",mic," ".join(sorted(ids-names.keys())))
+
+
+def terms():
+    from simulator import fetch
+    for url in ("https://www.ssb.no","https://www.ssb.no/omssb/bruk-av-ssbs-materiale",
+                URLS["ecblic"],"https://www.equinor.com/about-us/terms-and-conditions",
+                "https://www.euronext.com/terms-use","https://www.cision.com/legal/terms-of-use/",
+                "https://mfn.se/terms"):
+        try:
+            raw=fetch(url).decode("utf-8","replace")
+            body=" ".join(html.unescape(re.sub("<[^>]*>"," ",raw)).split())
+            print("RESULT",url,re.findall(r'href="([^"]*(?:vilk|lisens|bruk-av)[^"]*)"',raw)[:5],
+                  re.findall(r".{0,50}(?:may freely|exception below|except for|redistribut|gjenbruk|lisens|automated|scrap|non-commercial|re-use|creative commons).{0,220}",body,re.I)[:5])
+        except Exception as e:
+            print("RESULT",url,str(e))
+
+
+if __name__=="__main__":
+    terms()
+    mapping()
