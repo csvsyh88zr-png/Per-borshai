@@ -1,9 +1,15 @@
 name: Isolert strategitest
 on:
   workflow_dispatch:
-  push:
-    branches: [strategi-og-hendelser]
-    paths: ['undersok.py', 'modelltest.py', 'tilbakeblikk.py']
+    inputs:
+      modeller:
+        description: Test to lokale ONNX-modeller med syntetiske eksempler
+        type: boolean
+        default: false
+      kilder:
+        description: Kontroller aktive kilder i minnet
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -15,4 +21,19 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - run: python3 undersok.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m unittest
+          python historisk_kontroll.py
+          node --check app.js
+          node --check strategitest.js
+          node --check rapport.js
+          node --check osebx-input.js
+      - if: inputs.kilder
+        run: python kildetest.py
+      - if: inputs.modeller
+        run: |
+          python -m pip install --only-binary=:all: onnxruntime==1.23.2 tokenizers==0.22.1 numpy==2.3.5
+          python modelltest.py

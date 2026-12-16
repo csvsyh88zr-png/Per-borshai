@@ -1,4 +1,4 @@
-// Reproduserbar med tilbakeblikk.py og filene med disse kontrollsummene.
+// Gjenspilt i GitHub Actions 49909810546. Se STRATEGITEST.md.
 window.strategitest={
   "start": 20080.2,
   "fra": "2026-12-14",
@@ -8,11 +8,13 @@ window.strategitest={
   ],
   "filer": {
     "2026-12-15": {
-      "sha256": "be28619211d34876e561409617b9284a259dc8cfeb69cfc52babbd1c1baa9aee",
+      "sha256": "d999b329d59ffdd44b41575eb4f48cbff37616010f74ab91ed05c986baedf24b",
+      "observasjoner": "8b01e234569263d3d3ab272eace1920d3a7d5c2cbcfb180fce2a1b07ba542e5d",
       "handler": 115687
     },
     "2026-12-16": {
-      "sha256": "42e65bddd7be7642094539990473757940f26f0514336e29a8ed759606c4d503",
+      "sha256": "d1a64d0dbedeefdb93b992cc15279886c8940850c43de1775670f644565ff628",
+      "observasjoner": "9e54dfcc6f9eb6d45c530f2e5d43e5007da856315f0b63650e6b52ea2b25cf72",
       "handler": 109487
     }
   },

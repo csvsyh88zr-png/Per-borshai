@@ -8,8 +8,12 @@ import math
 from risiko import isin_ok
 
 BOOK = Path(__file__).with_name("selskapshendelser.json")
-ISSUERS = {row["isin"]: row["nettsted"].lower().removeprefix("www.")
+ISSUERS = {row["isin"]: row["nettsted"].strip().lower().removeprefix("www.").rstrip("/")
            for row in json.loads(BOOK.with_name("utstedere.json").read_text()).values()}
+# Utstederens investorside og eget publiseringsdomene kan avvike fra registeret.
+# Disse vertene er hentet fra IR-lenkene i kildekart.csv for de aktuelle posisjonene.
+IR = {"NO0010000045":{"photocure.com"}, "NO0013751966":{"hexagonpurus.com"},
+      "NO0010708605":{"eqva.no","ir.eqva.no"}, "NO0003679102":{"nrcgroup.com"}}
 EXCHANGE = {"live.euronext.com", "www.euronext.com", "www.sec.gov"}
 
 
@@ -20,14 +24,14 @@ def verified(rows, now, universe):
         ex = date.fromisoformat(e["ex"])
         checked = datetime.fromisoformat(e["kontrollert"])
         links = [urlsplit(url) for url in e["kilder"]]
-        issuer = ISSUERS.get(code)
+        hosts = IR.get(code,set()) | {ISSUERS.get(code)}
         if (not isin_ok(code) or code not in universe or not checked.tzinfo
                 or checked > now or checked.astimezone(now.tzinfo).date() >= ex
                 or not e["id"] or e["id"] in ids or (code, ex) in dates
                 or ex.isoformat() != e["ex"] or len(links) != 2
                 or any(x.scheme != "https" or x.username or not x.hostname or
                        x.port or not x.path.strip("/") for x in links)
-                or not issuer or links[0].hostname.removeprefix("www.") != issuer
+                or links[0].hostname.removeprefix("www.") not in hosts
                 or links[1].hostname not in EXCHANGE):
             raise ValueError("Uavklart eller duplisert selskapsbegivenhet")
         ids.add(e["id"])

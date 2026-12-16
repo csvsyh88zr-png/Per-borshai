@@ -3,6 +3,10 @@
 Gratis, offentlig simulator for observerte XOSL-aksjer. Ingen meglerintegrasjon.
 Startkapital 20 000 NOK. Valgte regler er eksempler og er ikke validert for lønnsomhet.
 
+## Strategitest og selskapsbegivenheter
+
+[Resultater, ordregjennomgang, kildevilkår og testmåte](STRATEGITEST.md) · [målt dekning per ISIN](dekning-2026-12-16.csv). Den aktive simuleringen beholder minst 20 % kontanter ved nye kjøp. Variablene for lavere reserve, annen gevinstsikring og alternativ utførelse brukes bare i historikktesten. Nye åpne myndighetskilder vises i radaren. Ingen av de to testede språkmodellene er aktivert.
+
 ## Drift
 
 GitHub Actions kjører på main med Europe/Oslo. Planlagt kl. 08.45 og 08.52, deretter hvert kvarter 09.04–16.34 og kl. 17.30 og 17.52 på hverdager. Python filtrerer fridager og onsdag før påske (slutt 13.10). Kalenderen følger ordinære regler og må kontrolleres årlig mot [Euronext](https://live.euronext.com/en/resources/trading-hours-holidays). Ekstraordinære stengninger er ikke modellert. GitHub kan forsinke eller hoppe over jobber. Kontroller Actions ved manglende data, særlig etter lang inaktivitet. Jobben trenger skrivetilgang til portfolio.json og rapporter/ på main. På github.io leses filen fra offentlig main siden bot-commits ikke automatisk bygger Pages på nytt.

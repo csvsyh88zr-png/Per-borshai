@@ -45,7 +45,7 @@ def evaluate(spec,folder):
     license_name=card["cardData"]["license"]
     print("MODEL license",base,license_name)
     if license_name!=license_id:
-        return
+        raise ValueError("Lisensen samsvarer ikke med modellen")
     for filename in ("tokenizer.json","onnx/model_quantized.onnx"):
         url=f"https://huggingface.co/{model}/resolve/{rev}/{filename}"
         with urllib.request.urlopen(url,timeout=90) as src, (folder/Path(filename).name).open("wb") as dest:
@@ -73,9 +73,13 @@ def evaluate(spec,folder):
 
 
 if __name__=="__main__":
+    missing=[]
     for spec in MODELS:
         with tempfile.TemporaryDirectory() as folder:
             try:
                 evaluate(spec,Path(folder))
             except Exception as exc:
+                missing.append(spec[0])
                 print("MODEL",spec[0],type(exc).__name__,str(exc).split("?")[0][:150])
+    if missing:
+        raise SystemExit("Ufullstendig test av "+", ".join(missing))

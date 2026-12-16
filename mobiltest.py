@@ -179,6 +179,16 @@ def test(out):
                     assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                     page.evaluate("strategyTest({serie:[]})")
                     assert "OSEBX mangler" in page.inner_text("#trial")
+                    page.evaluate("""p=>{
+                       p.fordringer=84
+                       p.hendelsesbok={test:{ticker:'EQNR',ex:'2026-12-16',antall:10,krav:84,
+                           betaling:'2026-12-18',type:'utbytte',kilder:['https://example.org/']}}
+                       render(p)
+                    }""",state)
+                    page.click("#corporate summary")
+                    assert "utbetales 2026-12-18" in page.inner_text("#corporate")
+                    assert "ikke disponibelt" in page.inner_text("#corporate")
+                    assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
                     check_radar(page)
                     page.click("#archive summary")
                     links=page.locator("#archive-list a")
@@ -268,12 +278,15 @@ def test(out):
             # Isolert visningstest av nye rapportfelt, uten å endre arkiv eller eksport.
             for kind in ("morgen", "kveld"):
                 page.evaluate("""([report,morning]) => {
+                  report.fordringer=84
+                  report.utdelinger=[{ticker:'EQNR',krav:84,betaling:'2026-12-18',type:'utbytte',kilder:['https://example.org/']}]
                   report.rotasjon={antall:2,malt:1,bedre:1,netto:12.5,
                     dagens:{grunn:'Test av bytte',forskjell:12.5}}
                   const box=document.querySelector('#rapport')
                   box.replaceChildren()
                   narrative(box,report,morning)
                 }""", [state[kind], kind=="morgen"])
+                assert "utbetales 2026-12-18" in page.inner_text("#rapport")
                 assert "1 av 1 målte bytter" in page.inner_text("#rapport")
                 assert "12,50" in page.inner_text("#rapport")
                 assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
