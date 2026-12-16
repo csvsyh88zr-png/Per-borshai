@@ -43,7 +43,7 @@ class Links(HTMLParser):
         if not url.startswith("https://") or len(url)>210 or ".pdf" in url.lower():
             return
         for key,pattern in PATTERNS.items():
-            if re.search(pattern,data+" "+self.link,re.I):
+            if re.search(pattern,data+" "+urlsplit(self.link).path,re.I) and not re.search(r"\.css|oembed|/plugins/|\.js\?",url):
                 links=self.found.setdefault(key,[])
                 if url not in links and len(links)<4:
                     links.append(url)
@@ -81,6 +81,8 @@ def survey(pair):
             url=next((u for u in out.get(category,[]) if urlsplit(u).netloc==urlsplit(base).netloc
                       and u!=base and rules.can_fetch(AGENT,u) and not re.search(r"/20\d\d/|\.pdf|\?",u)),None)
             if not url:
+                continue
+            if "sparebank1.no" in site:
                 continue
             time.sleep(pause)
             try:
@@ -163,14 +165,32 @@ def inspect_source(pair):
 
 
 if __name__=="__main__":
-    pages=dict(Gentian="https://www.gentian.com/terms-of-use/",
-        envipco="https://www.envipco.com/legal-notice",
-        NOL="https://www.northernocean.no/privacy-policy-2/",
-        Cision="https://news.cision.com/_editorial/contentPolicy",
-        polight="https://www.polight.com/investors/corporate-governance/ir-policy/",
-        cisionrss="https://publish.ne.cision.com/",
-        mfn="https://mfn.se/privacy-policy",
-        ntb="https://www.ntb.no/kommunikasjon",
-        kid="https://investor.kid.no/corporate-governance/ir-policy/")
-    list(ThreadPoolExecutor(5).map(inspect_source,pages.items()))
-    check_feed(("PLT","https://www.polight.com/rss/pressrelease.aspx"))
+    page={"PHO":"www.photocure.com","TGS":"www.tgs.com","GSF":"griegseafood.com",
+          "AFK":"arendalsfossekompani.no","NORSE":"flynorse.com",
+          "CAPT":"www.capitaltankers.com","STST":"www.stainlesstankers.com",
+          "KLDVK":"www.kaldvik.is","MDATA":"www.magnoradatacenter.com",
+          "JACK":"www.jacktel.no","SOMA":"www.solstadmaritime.com",
+          "OUTLT":"www.outletgroup.no","AQUA":"www.aqualis.no"}
+    ids={ticker:c for c,m,ticker,n in json.load(open("univers.json"))}
+    list(ThreadPoolExecutor(5).map(survey,[(ids[t],s) for t,s in page.items()]))
+    banks=dict(HELG="helgeland",MING="smn",NONG="nord-norge",RING="ringerike-hadeland",
+               SB1NO="sor-norge",SNOR="nordmore",SOAG="ostfold-akershus",SPOL="ostlandet")
+    root="https://www.sparebank1.no/"
+    try:
+        robot=RobotFileParser()
+        robot.parse(read(root+"robots.txt")[1].splitlines())
+        for t,region in banks.items():
+            url=root+"nb/"+region+"/privat.html"
+            if robot.can_fetch(AGENT,url):
+                time.sleep(max(2,robot.crawl_delay(AGENT) or 0))
+                try:
+                    base,raw=read(url)
+                except HTTPError as exc:
+                    if exc.code==404:
+                        continue
+                    raise
+                parser=Links(base)
+                parser.feed(raw)
+                print("SITE",ids[t],json.dumps(dict(site=url[8:],base=base,status="OK",**parser.found)))
+    except Exception as exc:
+        print("BANK",type(exc).__name__)
