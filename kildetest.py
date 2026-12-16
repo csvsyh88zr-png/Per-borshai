@@ -102,5 +102,21 @@ def terms():
 
 
 if __name__=="__main__":
-    terms()
-    mapping()
+    from simulator import fetch
+    for url in ("https://www.ssb.no/diverse/lisens",URLS["ecblic"],"https://www.cision.com/legal/","https://mfn.se/terms",
+                "https://www.globenewswire.com/TermsAndConditions","https://www.brreg.no/bruke-data-fra-bronnoysundregistrene/",
+                "https://data.brreg.no/enhetsregisteret/api/enheter?navn=Equinor%20ASA&size=1",
+                "https://www.sec.gov/files/company_tickers_exchange.json"):
+        try:
+            raw=fetch(url).decode("utf-8","replace")
+            body=" ".join(html.unescape(re.sub("<[^>]*>"," ",raw)).split())
+            pos=body.find("Subject to the exception")
+            if pos>=0:
+                print("RESULT",url,body[pos:pos+1300])
+            else:
+                print("RESULT",url,len(body),re.findall(r".{0,60}(?:NLOD|lisen[sc]|permission|terms of use|creative commons|copyright|automatisk).{0,180}",body,re.I)[:4])
+        except Exception as e:
+            print("RESULT",url,str(e))
+    for name in ("ssb","ecb","fed"):
+        item=ET.fromstring(fetch(URLS[name])).find(".//item")
+        print("RESULT",name,[x.tag for x in item],item.findtext("link"),item.findtext("pubDate"))
