@@ -104,6 +104,17 @@ def survey(pair):
 
 
 if __name__=="__main__":
-    sites={v["isin"]:v["nettsted"] for v in json.load(open("utstedere.json")).values() if v["nettsted"]}
-    sites.update(Cision="news.cision.com",MFN="mfn.se",GlobeNewswire="www.globenewswire.com",NTB="kommunikasjon.ntb.no")
+    codes={t:c for c,m,t,n in json.load(open("univers.json")) if t}
+    sites={codes[t]:host for t,host in (line.split() for line in open("kandidater.txt"))}
+    sites.update(CisionFeed="feed.cision.com",MFNfeed="feed.mfn.se",GlobeInfo="www.globenewswire.com/NewsRoom",
+                 NTBinfo="www.ntb.no",CisionInfo="www.cision.no",MFNinfo="mfn.se/coverage")
     list(ThreadPoolExecutor(12).map(survey,sites.items()))
+    from urllib.parse import urlencode
+    ids=[c for c,m,t,n in json.load(open("univers.json")) if not t]
+    q='SELECT ?isin ?company ?name ?site WHERE { VALUES ?isin { '+" ".join(json.dumps(i) for i in ids)+' } ?company wdt:P946 ?isin . OPTIONAL { ?company wdt:P856 ?site } OPTIONAL { ?company rdfs:label ?name FILTER(LANG(?name)="en") } }'
+    try:
+        data=json.loads(read("https://query.wikidata.org/sparql?"+urlencode(dict(query=q,format="json")))[1])
+        for row in data["results"]["bindings"]:
+            print("WIKI",json.dumps({k:v["value"] for k,v in row.items()}))
+    except Exception as e:
+        print("WIKI",str(e))
