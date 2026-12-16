@@ -107,7 +107,7 @@ def rotate(p, positions, fresh, prices, now, trade, previous, money, commission,
     positions[new] = dict(ticker=new, antall=n, inngang=into["kurs"], **p["kurser"][new])
     protect(positions[new], into["kurs"])
     for key, kind, qty, amount, extra in (
-        (old, "Salg", a["antall"], gross, dict(inngang=a["inngang"], ordre=order)),
+        (old, "Salg", a["antall"], gross, dict(inngang=a["inngang"], ordre=order, **({"utdelt":a["utdelt"]} if "utdelt" in a else {}))),
         (new, "Kjøp", n, cost, {}),
     ):
         p["handler"].append(dict(ticker=key, type=kind, antall=qty, grunn=reason,

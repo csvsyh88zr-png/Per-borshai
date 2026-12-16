@@ -53,6 +53,8 @@ def relative(item, facts):
     try:
         if facts.get("periode") and (datetime.fromisoformat(item["tid"]).date()-datetime.fromisoformat(facts["periode"]).date()).days>550:
             return {}
+        if item.get("datofelt") and facts["verifisert"][:10]>=item["datofelt"]:
+            return {}
         age = datetime.fromisoformat(item["tid"])-datetime.fromisoformat(facts["verifisert"])
         if not timedelta() <= age <= timedelta(days=370):
             return {}
@@ -82,9 +84,10 @@ def rank(events, facts, prices):
         importance = min(100, (95 if danger else 15+25*abs(weight) if weight else 35 if labels else 10)
                          + min(15,int(rel.get("omsetning",0))))
         important=any(a in {"Kontrakt","Tapt kontrakt","Resultatvarsel","Oppkjøp eller fusjon",
-                            "Finansiering","Emisjon","Innsidekjøp","Innsidesalg","Primærinnsider · retning ukjent"} for a in labels)
+                            "Innsidekjøp","Innsidesalg","Primærinnsider · retning ukjent"} for a in labels)
         if important:
             importance=max(importance,60)
+        important = important or bool({"Finansiering","Emisjon"}.intersection(labels))
         x["prioritet"]=bool(key!="Marked" and (important or danger) and x["aktualitet"]>=5/7)
         q = prices.get(key,{})
         reaction = x.get("reaksjon")
@@ -115,7 +118,7 @@ def rank(events, facts, prices):
         title = re.sub(r"[^\w]+"," ",x["tittel"].casefold()).strip()
         if "6-K" in x["tittel"]:
             title=x["url"]
-        token=(key,x.get("varsel",title),datetime.fromisoformat(x["tid"]).astimezone(timezone.utc).date().isoformat())
+        token=(key,x.get("varsel",title),x.get("datofelt") or datetime.fromisoformat(x["tid"]).astimezone(timezone.utc).date().isoformat())
         x["id"]=hashlib.sha256(json.dumps(token).encode()).hexdigest()[:24]
         old=unique.get(token)
         if old is None or (danger,x["tillit"],importance)>(old.get("fare",False),old["tillit"],old["betydning"]):
@@ -257,7 +260,7 @@ def observe(p,now,prices,close):
         records.setdefault(token,dict(ticker=x["mal"],url=x["url"],signal=now.isoformat(),
                                       poeng=x.get("analysevekt",x["poeng"]),resultat={}))
     for r in records.values():
-        if len(r["resultat"])==4:
+        if r.get("avbrutt") or len(r["resultat"])==4:
             continue
         q=prices.get(r["ticker"])
         if not q or not math.isfinite(q["kurs"]) or q["kurs"]<=0:

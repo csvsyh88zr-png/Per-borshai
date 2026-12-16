@@ -45,10 +45,12 @@ def quality(q):
 
 
 def guard(p, positions, now):
-    value = round(p["kontanter"] + sum(round(a.get("kurs",a["inngang"])*a["antall"],2)
+    value = round(p["kontanter"] + p.get("fordringer",0) + sum(round(a.get("kurs",a["inngang"])*a["antall"],2)
                                       for a in positions.values()),2)
     day = now.date().isoformat()
     base = p.get("dagstart")
+    if positions.keys() & p.get("sperret",{}).keys():
+        return value,"Uavklart selskapsbegivenhet"
     if not base or not math.isfinite(base) or base <= 0:
         return value, "Ukjent dagstart"
     if min([value]+[v for t,v in p["historikk"] if t.startswith(day)]) <= round(.98*base, 6):

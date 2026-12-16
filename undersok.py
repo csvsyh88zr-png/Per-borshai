@@ -1,50 +1,33 @@
-import html,re,time,json
-from urllib.parse import urlsplit
-from urllib.robotparser import RobotFileParser
-from simulator import fetch
-
-sources={
-"YAR":"https://www.yara.com/privacy-and-legal/",
-"regj":"https://www.regjeringen.no/no/rss/Rss/2581966/",
-
-
-}
-def check(pair):
-    k,url=pair
-    try:
-        robots=RobotFileParser('https://'+urlsplit(url).netloc+'/robots.txt')
-        try:
-            robots.parse(fetch(robots.url).decode().splitlines())
-            if not robots.can_fetch("Per-BorsHai",url):raise ValueError("robots")
-            time.sleep(max(1,robots.crawl_delay("Per-BorsHai") or 0))
-        except Exception as e:
-            if getattr(e,'code',0)!=404: raise
-        body=fetch(url).decode(errors="replace")
-        desc=' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'<(script|style).*?</\1>',' ',body,flags=re.I|re.S))).split())
-        if k=="regj":
-            from xml.etree import ElementTree as ET
-            entries=ET.fromstring(body).findall("./channel/item")
-            print("PROBE regj",len(entries),[x.tag for x in entries[0]],entries[0].findtext("link"),entries[0].findtext("pubDate"))
-            return
-        if k in ("YAR","regj"):
-            links=re.findall(r'<a [^>]*?href="([^"]+)"[^>]*?>(.{0,140}?)</a>',body,re.S|re.I)
-            print("PROBE",k,[(u,c.strip()[:45]) for u,c in links if "listeside" in c or "terms" in c.lower() or "learn more" in c.lower() or "rss" in u.lower()][:18])
-            for u,c in links:
-                if (k=="YAR" and (u in re.findall(r"terms of use that regulate your access and use of this website.{0,900}?href=\"([^\"]+)",body,re.S)) or k=="regj" and "listeside" in c) and u.startswith("/") and not u.startswith("//"):
-                    link='https://'+urlsplit(url).netloc+html.unescape(u)
-                    if not robots.can_fetch("Per-BorsHai",link): continue
-                    time.sleep(2)
-                    result=fetch(link).decode(errors="replace")
-                    desc=' '.join(html.unescape(re.sub('<[^>]+>',' ',re.sub(r'<(script|style).*?</\1>',' ',result,flags=re.I|re.S))).split())
-                    print("PROBE",link,re.findall(r'.{0,45}(?:download|copy|personal|redistribut|automated|commercial|intellectual|reproduct|gjenbruk|abonner).{0,140}',desc,re.I)[:8],re.findall(r'href="([^"]*(?:rss|feed)[^"]*)"',result,re.I)[-9:])
-                    break
-    except Exception as e:print("PROBE",k,str(e)[:100])
-from concurrent.futures import ThreadPoolExecutor
-list(ThreadPoolExecutor(4).map(check,sources.items()))
-
-
-d=json.loads(fetch("https://www.find-tender.service.gov.uk/api/1.0/ocdsReleasePackages?updatedFrom=2026-12-16T14:00:00&updatedTo=2026-12-16T15:00:00&stages=award"))
-print("PROBE",d.keys(),len(d["releases"]),str(d.get("links"))[:160],d.get("license"))
-for r in d["releases"][:3]:
-    print("PROBE",r.keys(),r["id"],r["date"],r["tag"],[(a.get("status"),list(a.keys())) for a in r.get("awards",[])][:2])
-    print("PROBE",[(list(a.keys()),list(a.get("identifier",{}).keys())) for a in r.get("parties",[])][:4])
+from datetime import datetime
+from simulator import OSLO, update,fetch
+from historisk_kontroll import snapshot
+from pathlib import Path
+import json
+from test_virkning import scenario
+from analyse import score
+from utstedernytt import PLT
+now=datetime.now(OSLO)
+p=snapshot("7528953")
+# Unngå ny forespørsel til SEC etter dagens 403
+p["radar_vent"]={"data.sec.gov":now.timestamp()+6*3600}
+balance=(p["kontanter"],p["startkapital"],len(p["handler"]))
+assert now.date().isoformat()==p["dato"] and now.hour>=18
+assert update(p,now,fetch)
+assert balance==(p["kontanter"],p["startkapital"],len(p["handler"]))
+json.dumps(p,allow_nan=False)
+for source,row in p["radar"]["kilder"].items():
+    print("PROBE",source,row["ok"],row.get("feil",""),len(row["keys"]),sum(x["kilde"]==source for x in p["hendelser"]))
+print("PROBE",p["radar"]["aktive"],p["radar"]["kontroll"],p["feil"])
+print("PROBE",len(p["hendelser"]),len(p["signaler"]),len(p["kurser"]),balance)
+for x in p["hendelser"]:
+    if x.get("kun_radar"):
+        assert x["poeng"]==0 and x["beslutning"]=="Kun informasjon"
+        print("PROBE",x["mal"],x.get("datofelt"),x["tittel"],x.get("oppgitt"),x["analysevekt"])
+    if x.get("abonnement"):
+        assert x["mal"]==PLT and score([x],"EQNR")==0
+        print("PROBE",x["mal"],x["tid"],x["vurdering"],x["poeng"],x.get("belop"),scenario(now,[]),scenario(now,[x]))
+from tilbakeblikk import run
+result=run()
+expected=json.loads(Path("strategitest.js").read_text().split("window.strategitest=")[1])
+assert json.loads(json.dumps(result["resultater"]))==expected["resultater"]
+print("PROBE","BACKTEST VERIFIED",result["filer"])

@@ -69,7 +69,7 @@ def weighted(items, now):
         points = x["styrke"]*x["tillit"]*decay
         if x["mal"] == "Marked":
             points *= .4
-        unique[x["url"]] = dict(x, aktualitet=decay, poeng=round(points, 3))
+        unique[x["url"]] = dict(x, aktualitet=decay, poeng=0 if x.get("kun_radar") else round(points, 3))
     return sorted(unique.values(), key=lambda x: x["tid"], reverse=True)
 
 
@@ -294,8 +294,8 @@ def evaluate(trades):
             opened[key] = h
         elif h.get("type") == "Salg" and key in opened:
             buy = opened.pop(key)
-            if buy["antall"] == h["antall"]:
-                gross = round(h["kurs"]*h["antall"], 2) - round(buy["kurs"]*buy["antall"], 2)
+            if buy["antall"] == h["antall"] or "utdelt" in h:
+                gross = h.get("utdelt",0) + round(h["kurs"]*h["antall"], 2) - round(buy["kurs"]*buy["antall"], 2)
                 results.append(round(gross - buy.get("kurtasje", 0) - h.get("kurtasje", 0), 2))
     n = len(results)
     wins = sum(v > 0 for v in results)

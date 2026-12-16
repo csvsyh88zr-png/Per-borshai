@@ -8,6 +8,7 @@ from kilder import DNB, identities
 from copy import deepcopy
 import radar
 import forsok
+import hendelser
 import offentlige
 from analyse import news_lists
 import csv
@@ -161,11 +162,12 @@ def stop_level(entry, high):
 
 
 def protect(pos, price):
-    high = max(pos["inngang"], pos.get("topp", 0), price)
+    entry = pos.get("sikringsgrunnlag",pos["inngang"])
+    high = max(entry, pos.get("topp", 0), price)
     if pos.get("ordre"):
         pos["topp"] = high
         return
-    stop, limit, trailing = levels(pos["inngang"], high)
+    stop, limit, trailing = levels(entry, high)
     pos.update(topp=high, stopp=max(pos.get("stopp", 0), stop),
                salgslimit=max(pos.get("salgslimit", 0), limit), glidende=trailing)
 
@@ -244,7 +246,7 @@ def establish_base(p, day, prior, errors):
         p["dagstart"] = p.get("dagshistorikk", {}).get(prior_day, {}).get("verdi")
         p.pop("grunnlag", None)
         if p["dagstart"] is None and not any(h.get("tid","").startswith(str(day)) for h in p["handler"]):
-            p["grunnlag"] = dict(kontanter=p["kontanter"],
+            p["grunnlag"] = dict(kontanter=p["kontanter"]+p.get("fordringer",0),
                                  antall={a["ticker"]:a["antall"] for a in p["beholdning"]})
     snapshot = p.get("grunnlag")
     if snapshot and snapshot["antall"].keys() <= prior.keys():
@@ -261,6 +263,9 @@ def establish_base(p, day, prior, errors):
         # Oppdater kun gammel verdsetting, aldri dagens handler eller antall.
         for a in p["beholdning"]:
             q = prior.get(a["ticker"])
+            if a["ticker"] in p.get("sperret",{}) or any(
+                    e["ticker"]==a["ticker"] and e["ex"]==str(day) for e in p.get("hendelsesbok",{}).values()):
+                continue
             if q and a.get("tid", "") < q["tid"]:
                 a.update(kurs=q["kurs"], tid=q["tid"])
         p.pop("grunnlag")
@@ -282,7 +287,7 @@ def process(p, now, prices, trade):
     positions = {a["ticker"]: a for a in p["beholdning"]}
     for pos in positions.values():
         protect(pos, pos.get("kurs", pos["inngang"]))
-    prices = {k:q for k,q in prices.items() if valid_quote(q, now) and identity(k,q,p)
+    prices = {k:q for k,q in prices.items() if k not in p.get("sperret",{}) and valid_quote(q, now) and identity(k,q,p)
               and (not any(f in q for f in ("min","maks","volum","omsetning","handler_i_fil")) or quality(q))
               and q["kurs"] <= q.get("periode_topp",q["kurs"]) <= q.get("maks",float("inf"))}
     if p.get("_forsok"):
@@ -374,6 +379,8 @@ def process(p, now, prices, trade):
             if action == "Salg":
                 latest_sale = max(latest_sale or datetime.fromisoformat(stamp), datetime.fromisoformat(stamp))
                 sold = positions.pop(key)
+                if "utdelt" in sold:
+                    basis["utdelt"]=sold["utdelt"]
                 basis.update(inngang=sold["inngang"], ordre=sold["ordre"])
             cost = money(price*count)
             p["kontanter"] = money(p["kontanter"] - commission(cost) + (cost if action == "Salg" else -cost))
@@ -387,10 +394,29 @@ def process(p, now, prices, trade):
     rotate(p, positions, {s["ticker"]: s for s in signals}, prices, now, trade, previous,
            money, commission, protect, previous_prices)
     guard(p, positions, now)
+    for key,a in positions.items():
+        order=a.get("ordre")
+        if not order:
+            a.pop("ordrestatus",None)
+            continue
+        q=prices.get(key)
+        if key in p.get("sperret",{}):
+            status="Avventer selskapsbegivenhet"
+        elif not trade:
+            status="Utenfor handelsvinduet"
+        elif not q or now-datetime.fromisoformat(q["tid"])>timedelta(minutes=35):
+            status="Mangler fersk handel"
+        elif datetime.fromisoformat(q["tid"])<=datetime.fromisoformat(order.get("justert",order["opprettet"])):
+            status="Venter på handel etter siste ordreendring"
+        elif q["siste_volum"]<a["antall"]:
+            status=f'Siste volum {q["siste_volum"]} av {a["antall"]} nødvendige aksjer'
+        else:
+            status="Venter på ny bekreftelse"
+        a["ordrestatus"]=status
     p["beholdning"] = list(positions.values())
     p["signaler"] = signals
     p["statistikk"] = evaluate(p["handler"])
-    value = money(p["kontanter"] + sum(money(x["kurs"]*x["antall"]) for x in positions.values()))
+    value = money(p["kontanter"] + p.get("fordringer",0) + sum(money(x["kurs"]*x["antall"]) for x in positions.values()))
     change, rate = daily_result(value, p["dagstart"])
     p.update(portefoljeverdi=value, dagens_resultat=change, dagsavkastning=rate,
              avkastning=round((value/p["startkapital"]-1)*100, 3))
@@ -453,6 +479,9 @@ def update(p, now, get=fetch, schedule="", index_file=None, archive_dir=None):
                          if x["ticker"] in p["kurser"]})
     cutoff = now - timedelta(minutes=15)
     prior = {}
+    restored = False
+    adjusted = {e["ticker"] for e in p.get("hendelsesbok",{}).values() if e["ex"] == str(day)}
+    adjusted.update(p.get("sperret",{}))
     control=p.get("kontrollstrategi")
     def previous_quotes(raw):
         result=quotes(raw,previous(day),cutoff,p["beholdning"])
@@ -461,7 +490,7 @@ def update(p, now, get=fetch, schedule="", index_file=None, archive_dir=None):
                      quotes(raw,previous(day),cutoff,control["beholdning"]))
             for a in control["beholdning"]:
                 high=history.get(a["ticker"],{}).get("periode_topp")
-                if high:
+                if high and a["ticker"] not in adjusted:
                     protect(a,high)
         return result
     if not p["referanse"] or p.get("grunnlag"):
@@ -469,13 +498,14 @@ def update(p, now, get=fetch, schedule="", index_file=None, archive_dir=None):
                      previous_quotes) or {}
         for pos in p["beholdning"]:
             prior_high = prior.get(pos["ticker"], {}).pop("periode_topp", None)
-            if prior_high:
+            if prior_high and pos["ticker"] not in adjusted:
                 protect(pos, prior_high)
         if prior and not p["referanse"]:
+            restored = True
             p["referanse"] = {k: q["kurs"] for k, q in prior.items()}
             p["apning"] = {k: q["forste"] for k, q in prior.items()}
         for key, q in prior.items():
-            if p["kurser"].get(key, {}).get("tid", "") < q["tid"]:
+            if key not in adjusted and p["kurser"].get(key, {}).get("tid", "") < q["tid"]:
                 p["kurser"][key] = q
     establish_base(p, day, prior, errors)
     if p.get("navnedato") != str(day):
@@ -490,7 +520,7 @@ def update(p, now, get=fetch, schedule="", index_file=None, archive_dir=None):
     control_events=collect(p, now, get, errors)
     control=p.get("kontrollstrategi")
     if not control:
-        fields=("kontanter","startkapital","beholdning","handler","historikk","kurser","rotasjon",
+        fields=("hendelsesbok","sperret","fordringer","kontanter","startkapital","beholdning","handler","historikk","kurser","rotasjon",
                 "kjopsstopp","portefoljeverdi")
         control=p["kontrollstrategi"]={k:deepcopy(p[k]) for k in fields if k in p}
         control.update(starttid=now.isoformat(),startverdi=p.get("portefoljeverdi",p["kontanter"]))
@@ -502,6 +532,17 @@ def update(p, now, get=fetch, schedule="", index_file=None, archive_dir=None):
             control["kurser"]={a["ticker"]:control["kurser"][a["ticker"]] for a in control["beholdning"]
                                if a["ticker"] in control["kurser"]}
             control["kurser"].update(prior)
+    book=hendelser.load(now,radar.UNIVERSE)
+    if book or p.get("hendelsesbok"):
+        for state in (p,control):
+            hendelser.apply(state,now,book,SHARES,restored)
+        errors.extend(k+" · "+v for k,v in p["sperret"].items())
+        for key in p["sperret"]:
+            for data in (prior, p["referanse"], p.get("apning",{})):
+                data.pop(key,None)
+        for e in p["hendelsesbok"].values():
+            if e["ex"]==str(day):
+                prior.pop(e["ticker"],None)
     control.update(hendelser=control_events,referanse=p["referanse"],navn=p["navn"],kildefeil=p["kildefeil"])
     prices = {}
     control_prices={}
@@ -509,13 +550,18 @@ def update(p, now, get=fetch, schedule="", index_file=None, archive_dir=None):
     def both(raw):
         nonlocal control_prices
         actual=quotes(raw,day,cutoff,p["beholdning"],observations)
-        control_prices=(actual if control["beholdning"]==p["beholdning"] else
+        control_prices=(actual.copy() if control["beholdning"]==p["beholdning"] else
                         quotes(raw,day,cutoff,control["beholdning"]))
         return actual
     if minute >= 555:
         period = "CURRENT_TRADING_DAY" if evening else "LAST_HOUR"
         prices = load("Dagens kurser", BASE+period+"/OSL",
                       both) or {}
+    for key in p.get("sperret",{}):
+        prices.pop(key,None)
+        observations.pop(key,None)
+    for key in control.get("sperret",{}):
+        control_prices.pop(key,None)
     p["hendelser"]=radar.rank(p["hendelser"],p.get("verifiserte_tall",{}),prices)
     radar.coverage(p,now,p["radar"]["kilder"],p["hendelser"])
     news_lists(p)
@@ -547,6 +593,10 @@ def update(p, now, get=fetch, schedule="", index_file=None, archive_dir=None):
             referanse=p.get("apning", {}) if morning else p["referanse"],
             handler=[h for h in p["handler"] if h["tid"][:10] == str(day)])
         report = p["morgen" if morning else "kveld"]
+        if p.get("hendelsesbok") or p.get("sperret"):
+            report.update(fordringer=p["fordringer"],sperret=p["sperret"].copy(),
+                          utdelinger=[deepcopy(e) for e in p["hendelsesbok"].values()
+                                      if e["antall"] and str(day) in (e["ex"],e.get("betalt"))])
         report["rotasjon"] = results(p, now, evening, prices, money)
         dashboard(report, p, prior if morning else prices)
         report["bredde"] = breadth(report)

@@ -32,7 +32,7 @@ def reserve(p,prices,now):
 def tighten(a,q):
     if a.get("ordre") or not q.get("handler_i_fil"):
         return
-    entry,high=a["inngang"],a["topp"]
+    entry,high=a.get("sikringsgrunnlag",a["inngang"]),a["topp"]
     # Juster avstand innenfor et intervall. Ordinær beskyttelse er gulv.
     width=q["maks"]/q["min"]-1
     spread=estimated_spread(q)
