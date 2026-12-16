@@ -7,6 +7,7 @@ from valuta import rates
 from kilder import DNB, identities
 from copy import deepcopy
 import radar
+import forsok
 from analyse import news_lists
 import csv
 import io
@@ -59,7 +60,7 @@ def fetch(url):
         return response.read(32_000_000)
 
 
-def quotes(data, day, cutoff, holdings=(), observations=None):
+def quotes(data, day, cutoff, holdings=(), observations=None, tape=None):
     extra={isin:mic for isin,mic,*_ in radar.UNIVERSE if mic in ("MERK","XOAS")}
     since = {a["ticker"]: datetime.fromisoformat(a["tid"]) for a in holdings}
     accepted = {}
@@ -104,6 +105,10 @@ def quotes(data, day, cutoff, holdings=(), observations=None):
                         if key not in observations or observations[key]["tid"]<at.isoformat():
                             observations[key]=dict(kurs=price,tid=at.isoformat(),isin=isin)
                         continue
+                    if tape is not None:
+                        published=datetime.fromisoformat(row["PublicationDateTime"])
+                        if published.tzinfo:
+                            tape.setdefault(key,[]).append((at,price,qty,published.astimezone(OSLO)))
                     m = stats.setdefault(key, dict(volum=0, omsetning=0, handler_i_fil=0,
                                                    maks=price, min=price))
                     m["volum"] += qty
@@ -276,6 +281,8 @@ def process(p, now, prices, trade):
     prices = {k:q for k,q in prices.items() if valid_quote(q, now) and identity(k,q,p)
               and (not any(f in q for f in ("min","maks","volum","omsetning","handler_i_fil")) or quality(q))
               and q["kurs"] <= q.get("periode_topp",q["kurs"]) <= q.get("maks",float("inf"))}
+    if p.get("_forsok"):
+        p["_reserve"]=p.get("_fast") or forsok.reserve(p,prices,now)
     previous_prices = p["kurser"].copy()
     day = now.date().isoformat()
     signals = []
@@ -303,6 +310,8 @@ def process(p, now, prices, trade):
         if pos:
             pos.update(q)
             protect(pos, max(price, peak))
+            if p.get("_forsok"):
+                forsok.tighten(pos,prices[key])
         if not trade or not timedelta(minutes=15) <= now - datetime.fromisoformat(stamp) <= timedelta(minutes=35):
             continue
         ref = p["referanse"].get(key)

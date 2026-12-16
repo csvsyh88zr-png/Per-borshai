@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from analyse import score
 
 
-from risiko import assess, grade, guard
+from risiko import assess, grade, guard, estimated_spread
 
 
 def rotate(p, positions, fresh, prices, now, trade, previous, money, commission, protect, previous_prices):
@@ -29,7 +29,8 @@ def rotate(p, positions, fresh, prices, now, trade, previous, money, commission,
         return cancel("Utløpt uten bekreftet bytte")
     if not trade:
         return
-    if any(a.get("ordre") for a in positions.values()) or len(positions) < 5:
+    trial=p.get("_forsok",False)
+    if any(a.get("ordre") for a in positions.values()) or len(positions) < (4 if trial else 5):
         return cancel("Beskyttelsesordre eller ledig plass")
     if day in state.get("bytter", {}):
         return
@@ -78,6 +79,12 @@ def rotate(p, positions, fresh, prices, now, trade, previous, money, commission,
     gap = grades[new]["sum"]-grades[old]["sum"]
     flat = weak(old)[1]
     edge = moves[new]-moves[old]
+    if trial:
+        spread=100*(estimated_spread(prices[new])+estimated_spread(prices[old]))/2
+        if (not flat and (moves[old]>=0 or grades[old]["moment"]>=0)
+                or cost*(edge-spread)/100<fees+commission(cost)
+                or info["netto"]<commission(cost)/2):
+            return cancel("For liten nettofordel ved bytte")
     if gap < (15 if flat else 20) or cost*(edge-.5)/100 <= fees:
         return cancel("For liten forskjell etter kurtasje")
     reason = (f"Rotasjon {old} → {new} · {grades[old]['sum']} mot {grades[new]['sum']} poeng"

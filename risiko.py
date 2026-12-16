@@ -85,7 +85,8 @@ def assess(p, key, q, move, points, previous, value, cash, fee, extra_fee=0, cei
             or not q["forste"] <= previous["kurs"] <= price <= previous["kurs"]*1.025):
         return 0, "Ubekreftet trend eller kurstopp", {}
     # Konservativ reserve før begge gebyrer. Maksbeløpet gir minstekurtasje.
-    budget = min(ceiling, cash-.2*value, .2*value)
+    reserve=p["_reserve"] if p.get("_forsok") else .20
+    budget = min(ceiling, cash-reserve*value, .2*value)
     n = max(0, int((budget-fee(4000))/price))
     if not n:
         return 0, "Kontantreserve eller posisjonsgrense", {}
