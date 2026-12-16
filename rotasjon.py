@@ -3,27 +3,10 @@ from datetime import datetime, timedelta
 from analyse import score
 
 
-def grade(q, move, news):
-    required = ("volum", "handler_i_fil", "omsetning", "forste", "maks", "min", "forste_tid")
-    if move is None or not all(q.get(field) for field in required) or q["handler_i_fil"] < 3:
-        return
-    if datetime.fromisoformat(q["tid"]) - datetime.fromisoformat(q["forste_tid"]) < timedelta(minutes=5):
-        return
-    momentum = 100 * (q["kurs"] / q["forste"] - 1)
-    price_range = 100 * (q["maks"] / q["min"] - 1)
-
-    def bound(x, limit):
-        return min(limit, max(0, x))
-
-    parts = dict(kurs=bound(10+2*move, 20), momentum=bound(10+5*momentum, 20),
-                 nyheter_og_meldinger=bound(10+news*10/3, 20),
-                 volum=bound(q["volum"]/1000, 10),
-                 likviditet=10*min(1, q["omsetning"]/500000, q["handler_i_fil"]/30),
-                 risiko=bound(20-4*price_range, 20))
-    return dict(sum=round(sum(parts.values()), 2), moment=momentum, deler=parts)
+from risiko import assess, grade, guard
 
 
-def rotate(p, positions, fresh, prices, now, trade, previous, money, commission, protect):
+def rotate(p, positions, fresh, prices, now, trade, previous, money, commission, protect, previous_prices):
     day = str(now.date())
     state = p.setdefault("rotasjon", {})
     order = state.get("ordre")
@@ -79,10 +62,17 @@ def rotate(p, positions, fresh, prices, now, trade, previous, money, commission,
     if abs(t2-t1) > timedelta(minutes=5):
         return
     gross = money(a["antall"] * out["kurs"])
-    budget = min(4000, gross-commission(gross))
-    n = int((budget-commission(budget))/into["kurs"])
-    if n < 1:
-        return cancel("For lite salgsproveny")
+    value, blocked = guard(p, positions, now)
+    if blocked or out["siste_volum"] < a["antall"]:
+        return cancel(blocked or "For lite dokumentert salgsvolum")
+    n, reason, info = assess(p,new,prices[new],moves[new],score(events,new),
+                             previous_prices.get(new),value-commission(gross),
+                             p["kontanter"]+gross-commission(gross),commission,
+                             extra_fee=commission(gross), ceiling=min(4000,gross-commission(gross)))
+    if not n or n > into["siste_volum"]:
+        return cancel(reason if not n else "For lite dokumentert kjøpsvolum")
+    into["analyse"] = info
+    p["kurser"][new]["analyse"] = info
     cost = money(n*into["kurs"])
     fees = commission(cost)+commission(gross)
     gap = grades[new]["sum"]-grades[old]["sum"]

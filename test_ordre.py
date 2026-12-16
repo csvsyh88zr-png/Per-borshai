@@ -9,9 +9,9 @@ class Orders(unittest.TestCase):
     def setUp(self):
         self.now = datetime(2026,12,15,10,0,tzinfo=OSLO)
         self.p = dict(startkapital=20000, kontanter=19000, dagstart=20000,
-                      beholdning=[dict(ticker="TEST", antall=10, inngang=100,
+                      beholdning=[dict(ticker="EQNR", antall=10, inngang=100,
                                        kurs=100, topp=100, stopp=97)],
-                      handler=[], kurser={}, referanse={"TEST":100}, historikk=[])
+                      handler=[], kurser={}, referanse={"EQNR":100}, historikk=[])
 
     @property
     def pos(self):
@@ -19,7 +19,7 @@ class Orders(unittest.TestCase):
 
     def tick(self, price, age=16, trade=True, **extra):
         stamp = self.now-timedelta(minutes=age)
-        process(self.p,self.now,{"TEST":dict(kurs=price,tid=stamp.isoformat(),**extra)},trade)
+        process(self.p,self.now,{"EQNR":dict(siste_volum=100,kurs=price,tid=stamp.isoformat(),**extra)},trade)
         self.now += timedelta(minutes=20)
 
     def test_gap_and_recovery(self):
@@ -30,7 +30,9 @@ class Orders(unittest.TestCase):
         self.assertEqual(order["limit"],96)
         self.p=json.loads(json.dumps(self.p))
         self.tick(90)
-        self.tick(95.99)
+        self.assertEqual(self.pos["ordre"]["limit"],90)
+        self.assertEqual(self.pos["ordre"]["endringer"][0]["fra"],order["limit"])
+        order=self.pos["ordre"].copy()
         self.assertEqual(self.pos["ordre"],order)
         self.assertEqual(self.p["kontanter"],19000)
         self.assertFalse(self.p["handler"])
@@ -45,7 +47,7 @@ class Orders(unittest.TestCase):
     def test_missing_invalid_stale_and_closed(self):
         self.tick(94)
         for bad in [None,{},dict(kurs=100),dict(tid="ugyldig",kurs=100)]:
-            process(self.p,self.now,{"TEST":bad},True)
+            process(self.p,self.now,{"EQNR":bad},True)
         process(self.p,self.now,{},True)
         for price in [0,None,float("nan"),float("inf"),-1]:
             self.tick(price)
@@ -56,24 +58,24 @@ class Orders(unittest.TestCase):
         self.assertFalse(self.p["handler"])
 
     def test_trailing_and_no_cap(self):
-        self.tick(103.99)
+        self.tick(101.99)
         self.assertEqual(self.pos["stopp"],97)
         self.tick(104)
-        self.assertEqual((self.pos["stopp"],self.pos["salgslimit"]),(99.84,98.8))
+        self.assertEqual((self.pos["stopp"],self.pos["salgslimit"]),(101.4,100.36))
         self.tick(10000)
-        self.tick(9601)
-        self.assertEqual((self.pos["topp"],self.pos["stopp"],self.pos["salgslimit"]),(10000,9600,9500))
-        self.tick(9600)
+        self.tick(9801)
+        self.assertEqual((self.pos["topp"],self.pos["stopp"],self.pos["salgslimit"]),(10000,9800,9700))
+        self.tick(9800)
         self.assertEqual(self.pos["ordre"]["grunn"],"Gevinstsikring")
         self.tick(9499)
         self.assertFalse(self.p["handler"])
-        self.tick(9500)
-        self.assertEqual(self.p["handler"][0]["kurtasje"],142.5)
+        self.tick(9700)
+        self.assertEqual(self.p["handler"][0]["kurtasje"],145.5)
 
     def test_high_between_checks(self):
         self.tick(110,periode_topp=120)
         self.assertEqual(self.pos["topp"],120)
-        self.assertEqual(self.pos["ordre"]["limit"],114)
+        self.assertEqual(self.pos["ordre"]["limit"],116.4)
 
     def test_pre_order_quote_and_overnight(self):
         self.tick(97)
@@ -84,9 +86,9 @@ class Orders(unittest.TestCase):
         self.assertEqual(self.p["handler"][0]["kurs"],98)
 
     def test_existing_stop_never_lowered(self):
-        self.pos.update(topp=120,stopp=117.6)
+        self.pos.update(topp=120,stopp=118.0)
         self.tick(119)
-        self.assertEqual(self.pos["stopp"],117.6)
+        self.assertEqual(self.pos["stopp"],118.0)
 
     def test_file_peak_excludes_pre_position_and_future(self):
         from io import BytesIO

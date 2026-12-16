@@ -1,4 +1,5 @@
 """Per-BørsHai – kun simulering. Alle beløp i NOK."""
+from risiko import assess, guard, quality, isin_ok, lessons
 from rotasjon import rotate, results
 from indeks import comparison
 from rapport import archived, dashboard, breadth, shortlist, review_day
@@ -9,7 +10,6 @@ import io
 import json
 import math
 import os
-import re
 import urllib.request
 from analyse import archive, collect, evaluate, score, MARKET
 from datetime import datetime, date, timedelta
@@ -58,6 +58,7 @@ def fetch(url):
 
 def quotes(data, day, cutoff, holdings=()):
     since = {a["ticker"]: datetime.fromisoformat(a["tid"]) for a in holdings}
+    accepted = {}
     stats = {}
     highs = {}
     latest = {}
@@ -70,18 +71,26 @@ def quotes(data, day, cutoff, holdings=()):
             next(stream)
             for row in csv.DictReader(stream):
                 isin = row["MifidInstrumentID"]
-                if not re.fullmatch("[A-Z]{2}[A-Z0-9]{9}[0-9]", isin):
+                if isin not in accepted:
+                    accepted[isin] = isin_ok(isin)
+                if not accepted[isin]:
                     continue
                 key = SHARES.get(isin, isin)
                 if not key or (row["Venue"], row["MifidCurrency"], row["MifidPriceNotation"],
                                row["MmtModificationIndicator"], row["MmtMarketMechanism"]) != (
                                    "XOSL", "NOK", "MONE", "-", "1"):
                     continue
-                at = datetime.fromisoformat(row["TradingDateTime"]).astimezone(OSLO)
-                price = float(row["MifidPrice"])
-                if (at.date() == day and at <= cutoff and 540 <= at.hour*60+at.minute < close(day)
-                        and math.isfinite(price) and price > 0 and float(row["MifidQuantity"]) > 0):
+                try:
+                    at = datetime.fromisoformat(row["TradingDateTime"])
+                    if not at.tzinfo:
+                        continue
+                    at = at.astimezone(OSLO)
+                    price = float(row["MifidPrice"])
                     qty = float(row["MifidQuantity"])
+                except (TypeError, ValueError):
+                    continue
+                if (at.date() == day and at <= cutoff and 540 <= at.hour*60+at.minute < close(day)
+                        and math.isfinite(price) and price > 0 and qty > 0):
                     if not math.isfinite(qty*price):
                         continue
                     m = stats.setdefault(key, dict(volum=0, omsetning=0, handler_i_fil=0,
@@ -97,7 +106,7 @@ def quotes(data, day, cutoff, holdings=()):
                         first[key] = (at, price)
                     if key in latest and latest[key]["tid"] > at.isoformat():
                         continue
-                    latest[key] = dict(kurs=price, tid=at.isoformat())
+                    latest[key] = dict(isin=isin, siste_volum=qty, kurs=price, tid=at.isoformat())
     for key, q in latest.items():
         q.update(stats[key])
         if key in highs:
@@ -118,7 +127,11 @@ def commission(amount):
 def levels(entry, high):
     # Unngå at flyttallsstøy forskyver en eksakt grense med ett kurstrinn.
     entry, high = Decimal(str(entry)), Decimal(str(high))
+    if high >= entry * Decimal("1.07"):
+        return float(high * Decimal(".98")), float(high * Decimal(".97")), True
     if high >= entry * Decimal("1.04"):
+        return float(high * Decimal(".975")), float(high * Decimal(".965")), True
+    if high >= entry * Decimal("1.02"):
         return float(high * Decimal(".96")), float(high * Decimal(".95")), True
     return float(entry * Decimal(".97")), float(entry * Decimal(".96")), False
 
@@ -143,6 +156,7 @@ def valid_quote(q, now):
         at = datetime.fromisoformat(q["tid"])
         return (type(price) in (int, float) and math.isfinite(price) and price > 0
                 and at.tzinfo and at.astimezone(OSLO).date() == now.date()
+                and 540 <= at.astimezone(OSLO).hour*60+at.astimezone(OSLO).minute < close(now.date())
                 and now-at >= timedelta(minutes=15))
     except (ValueError, TypeError, KeyError):
         return False
@@ -151,9 +165,15 @@ def valid_quote(q, now):
 def sale(pos, now, q, points, change, news_threshold):
     order = pos.get("ordre")
     if order:
-        if (datetime.fromisoformat(q["tid"]) > datetime.fromisoformat(order["opprettet"])
-                and q["kurs"] >= order["limit"]):
+        active = datetime.fromisoformat(order.get("justert",order["opprettet"]))
+        if datetime.fromisoformat(q["tid"]) <= active:
+            return None, "Ventende salgsordre"
+        if q["kurs"] >= order["limit"] and q["siste_volum"] >= pos["antall"]:
             return "Salg", order["grunn"]
+        if q["kurs"] < order["limit"]:
+            order.setdefault("endringer", []).append(dict(tid=now.isoformat(), fra=order["limit"], observasjon=q["tid"]))
+            order.update(limit=q["kurs"], justert=now.isoformat())
+            return None, "Justert salgsordre"
         return None, "Ventende salgsordre"
     if q["kurs"] <= pos["stopp"]:
         reason = "Gevinstsikring" if pos["glidende"] else "Stop-loss"
@@ -228,12 +248,27 @@ def establish_base(p, day, prior, errors):
         errors.append("Mangler fullstendig porteføljeverdi ved forrige børsslutt")
 
 
+def identity(key, q, p):
+    code = q.get("isin") or next((i for i,k in SHARES.items() if k==key), key)
+    qty = q.get("siste_volum")
+    peak = q.get("periode_topp",q["kurs"])
+    return (type(peak) in (int,float) and math.isfinite(peak) and isin_ok(code) and SHARES.get(code,code)==key
+            and p.get("navn",{}).get(key,{}).get("isin",code)==code
+            and type(qty) in (int,float) and math.isfinite(qty) and qty>0)
+
+
 def process(p, now, prices, trade):
+    trade = trade and 540 <= now.hour*60+now.minute < close(now.date())
     positions = {a["ticker"]: a for a in p["beholdning"]}
     for pos in positions.values():
         protect(pos, pos.get("kurs", pos["inngang"]))
-    prices = {k:q for k,q in prices.items() if valid_quote(q, now)}
+    prices = {k:q for k,q in prices.items() if valid_quote(q, now) and identity(k,q,p)
+              and (not any(f in q for f in ("min","maks","volum","omsetning","handler_i_fil")) or quality(q))
+              and q["kurs"] <= q.get("periode_topp",q["kurs"]) <= q.get("maks",float("inf"))}
+    previous_prices = p["kurser"].copy()
+    day = now.date().isoformat()
     signals = []
+    latest_sale = None
     events = p.get("hendelser", [])
 
     def priority(key):
@@ -282,13 +317,21 @@ def process(p, now, prices, trade):
             if key in traded:
                 reason = "Allerede handlet i dag"
             else:
-                reason = "Kjøpssignal"
-                budget = min(4000, p["kontanter"])
-                count = max(0, int((budget - commission(budget)) / price))
-                if len(positions) >= 5:
+                value, blocked = guard(p, positions, now)
+                if blocked:
+                    reason = blocked
+                elif latest_sale and datetime.fromisoformat(stamp) < latest_sale:
+                    reason = "Kjøpskurs før siste salg"
+                elif len(positions) >= 5:
                     reason = "Fem posisjoner fylt"
-                elif not count:
-                    reason = "For lite disponibelt"
+                else:
+                    count, reason, info = assess(p,key,prices[key],change,points,
+                                                previous_prices.get(key),value,p["kontanter"],commission)
+                    q["analyse"] = info
+                    if count > q["siste_volum"]:
+                        reason = "For lite dokumentert volum"
+                if reason != "Kjøpssignal":
+                    p.setdefault("avvist",{}).setdefault(day,{}).setdefault(key,dict(kurs=price,tid=stamp,grunn=reason))
                 else:
                     action = "Kjøp"
                     positions[key] = dict(ticker=key, antall=count, inngang=price,
@@ -305,6 +348,7 @@ def process(p, now, prices, trade):
             count = positions[key]["antall"]
             basis = {}
             if action == "Salg":
+                latest_sale = max(latest_sale or datetime.fromisoformat(stamp), datetime.fromisoformat(stamp))
                 sold = positions.pop(key)
                 basis.update(inngang=sold["inngang"], ordre=sold["ordre"])
             cost = money(price*count)
@@ -317,7 +361,8 @@ def process(p, now, prices, trade):
         signals.append(dict(ticker=key, endring=round(change, 2) if change is not None else None,
                             signal=reason+detail, **q))
     rotate(p, positions, {s["ticker"]: s for s in signals}, prices, now, trade, previous,
-           money, commission, protect)
+           money, commission, protect, previous_prices)
+    guard(p, positions, now)
     p["beholdning"] = list(positions.values())
     p["signaler"] = signals
     p["statistikk"] = evaluate(p["handler"])
@@ -438,6 +483,7 @@ def update(p, now, get=fetch, schedule="", index_file=None, archive_dir=None):
             report["dato"] = day.isoformat()
             report["utvalg"] = shortlist(report, prior) if minute < 540 and prior else None
         else:
+            report["laering"] = lessons(p, prices, str(day))
             review_day(p, report, day, prices, archive_dir)
             remember_close(p)
         report["osebx"] = comparison(p, now, evening, get, close, previous, index_file, archive_dir)

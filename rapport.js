@@ -290,8 +290,14 @@ function narrative(box,r,morning) {
     const weight=Math.max(-3,Math.min(3,(r.hendelser||[]).filter(x=>x.mal==='Marked').reduce((n,x)=>n+x.poeng,0)))
     paragraph(plan,free?'Det er plass til '+free+' nye posisjoner. Simulatoren vurderer alle tilgjengelige papirer, også utenfor listen. Hvert kjøp begrenses til 4 000 kr for å spre risikoen.':'Alle fem plassene er opptatt. En posisjon må selges før et nytt kjøp er mulig.')
     paragraph(plan,weight<=-1.5?'Markedsvekten alene tilsier kjøpsstopp og salgsordre. Selskapsspesifikke nyheter kan endre dette.':'Med dagens markedsvekt og uten egne selskapsnyheter kreves minst '+number(Math.max(.25,1-weight))+' % oppgang fra forrige børsdag. Over 5 % avstår vi for å unngå å kjøpe etter et stort hopp. Nye meldinger kan flytte grensene.')
-    paragraph(plan,'Bare nye handler som er 15–35 minutter gamle kan utløse kjøp eller salg. Første salgsgrense ligger 3 % under inngang, med limit 4 % under inngang. Fra 4 % oppgang følger grensen 4 % under toppen og limiten 5 % under. Salg krever en ny handel etter ordreopprettelsen på eller over limiten. Negative nyheter kan utløse ordre tidligere.')
-  } else review(box,r)
+    paragraph(plan,'Bare nye handler som er 15–35 minutter gamle kan utløse kjøp eller salg. Første salgsgrense ligger 3 % under inngang, med limit 4 % under inngang. Ved 2, 4 og 7 % oppgang følger grensen henholdsvis 4, 2,5 og 2 % under toppen. En uutført limit kan justeres ned ved ny observasjon. Salg krever en ny handel etter ordreopprettelsen på eller over limiten. Kjøp krever bekreftet trend, positiv forventet netto, minst 20 % kontanter og maks 20 % i aksjen. Ved 2 % dagstap stoppes kjøp resten av dagen.')
+  } else {
+    review(box,r)
+    if(r.laering?.length) {
+      const lessons=section(box,'Hva lærte Per-BørsHai i dag?')
+      for(const line of r.laering) paragraph(lessons,line)
+    }
+  }
   const status=section(box,'Posisjoner og salgsgrenser')
   status.className='ledger'
   positionTable(status,r)

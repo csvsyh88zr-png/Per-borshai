@@ -26,7 +26,7 @@ Kjør `python3 oppdateringstest.py` med Playwright og Chromium for å teste oppd
 
 Regelbasert analyse uten betalt tjeneste eller språkmodell. Norges Banks overskrifter får kildevekt 1 og markedsvekt 0,4. Selskapsmeldinger får kildevekt 0,8 og gjelder bare utstederen. Styrken er den største entydige regelvekten (−3 til +3). Motstridende treff gir null. Aktualitet avtar lineært til null etter sju dager. Samme URL telles én gang. Usikre formuleringer, fravær av dekning og gamle hendelser i nye dokumenter kan gi feil. Kildevektene er valg i modellen, ikke målte sannsynligheter.
 
-Samlet poeng P begrenses til ±3. Kjøpsintervallet er maks(0,25, 1−P) til 5 prosent opp fra forrige børsdag. Ved negativ P utløser fall til min(−0,25, −2−P) prosent en salgsordre. Ved P ≤ −1,5 legges en salgsordre inn og nye kjøp sperres ved neste gyldige observasjon. Åpne posisjoner prioriteres før kandidater sortert etter kursendring pluss P. Maks 4 000 kr per kjøp og fem posisjoner, ingen gjenkjøp samme dag. Ved nøytral eller positiv nyhetsvekt brukes bare salgsgrensene nedenfor. Ingen utførelse uten ny kurs med alder 15–35 minutter i åpningstiden. Modellen ignorerer likviditet, valutaveksling, splitter og utbytte.
+Samlet poeng P begrenses til ±3. Kjøpsintervallet er maks(0,25, 1−P) til 5 prosent opp fra forrige børsdag. Ved negativ P utløser fall til min(−0,25, −2−P) prosent en salgsordre. Ved P ≤ −1,5 legges en salgsordre inn og nye kjøp sperres ved neste gyldige observasjon. Åpne posisjoner prioriteres før kandidater sortert etter kursendring pluss P. Maks 4 000 kr per kjøp og fem posisjoner, ingen gjenkjøp samme dag. Ved nøytral eller positiv nyhetsvekt brukes bare salgsgrensene nedenfor. Ingen utførelse uten ny kurs med alder 15–35 minutter i åpningstiden. Modellen bruker volum og omsetning som likviditetsmål. Den ignorerer valutaveksling, splitter og utbytte.
 
 Treffsikkerhet er andelen par av avsluttede kjøp og salg med positivt resultat. Grafen viser siste 2 000 målinger. Første lagrede rapport per dato og type arkiveres som JSON i rapporter/. Tidligere rapporter som fortsatt finnes i portfolio.json importeres ved kjøring. Manglende historikk rekonstrueres ikke.
 
@@ -72,10 +72,10 @@ Kjør python3 -m unittest og node --check på app.js og rapport.js. Start python
 
 ## Simulerte salgsordrer
 
-- Salgsgrensen er 97 % av kjøpskurs og salgslimiten 96 %. Ved minst 4 % oppgang blir de 96 % og 95 % av høyeste observerte kurs. Ingen øvre gevinstgrense. Eksisterende høyere stopp beholdes.
+- Salgsgrensen er 97 % av kjøpskurs og salgslimiten 96 %. Ved 2, 4 og 7 % oppgang følger stopp og limit toppen med henholdsvis 4 og 5 %, 2,5 og 3,5 % samt 2 og 3 % avstand. Ingen øvre gevinstgrense. Eksisterende høyere stopp beholdes.
 - Toppkursen inkluderer også handler mellom kontrollene som finnes i uttrekket etter siste registrerte kurs. Manglende intervaller rekonstrueres ikke. Utløsning og utførelse vurderes på den siste gyldige kursen per kontroll i åpningstiden. Midlertidige fall og oppganger kan derfor gå tapt.
-- Stoppsignal eller negativt nyhetssignal lagrer én ventende ordre på posisjonen. Limiten låses når ordren opprettes. Toppkursen følges fortsatt. Ordren står over natten og ved databrudd.
-- Første senere kontroll med en ny, 15–35 minutter gammel observasjon fra etter ordreopprettelsen på eller over limiten simulerer salg av hele posisjonen til observert pris. Ingen salg eller kurtasje ved manglende kurs, kurs under limit eller bare et utløsende signal. Modellen har ingen ordrebok, køplass eller delutførelser. Faktisk likviditet er ukjent.
+- Stoppsignal eller negativt nyhetssignal lagrer én ventende ordre på posisjonen. En ny, fersk handel under limit etter siste ordreendring senker limiten til observert kurs og starter en ny ventetid. Toppkursen følges fortsatt. Ordren står over natten og ved databrudd.
+- Første senere kontroll med en ny, 15–35 minutter gammel observasjon fra etter siste ordreendring på eller over limiten med tilstrekkelig volum i den enkelte handelen simulerer salg av hele posisjonen til observert pris. Ingen salg eller kurtasje ved manglende kurs, kurs under limit eller bare et utløsende signal. Modellen har ingen ordrebok, køplass eller delutførelser. Faktisk likviditet er ukjent.
 - Nordnet Mini trekkes én gang ved utført salg. Nyhetsgrunnlag, ordretid og limit lagres i handelshistorikken. Tidligere handler og rapportfiler skrives ikke om.
 
 ## Dashboard og PDF
@@ -159,6 +159,10 @@ Ved full portefølje sammenlignes nye observasjoner fra Euronext LAST_HOUR. Vi k
 
 Likviditet er en indikator, og vi kjenner ikke ordrebok eller faktisk gjennomførbar pris. Ved positivt momentum og ordinært kjøpssignal kreves minst 70 poeng og 20 poengs forsprang. Etter to sammenhengende børsdager med absolutt dagsendring på høyst 0,5 % hver senkes kravet til 15 poeng. Vi bruker kun dokumenterte kveldsobservasjoner på dager uten handel i posten.
 
-Forskjellen i observert dagsutvikling på reinvestert beløp må overstige begge kurtasjer pluss 0,5 prosentpoeng. Det er et kostnadsfilter og gir ingen prognose. Maksimalt ett bytte per børsdag. Neste kontroll må bekrefte paret med nye handler 15–35 minutter gamle etter ordretidspunktet. Kjøpsobservasjonen må være samtidig med eller høyst fem minutter etter salgsobservasjonen. Bare netto salgsproveny opp til 4 000 kr brukes. Bytteordren avbrytes ved bortfalt signal, ved avsluttet handel eller etter en time. Ordinære beskyttelsesordrer har prioritet og beholder sin limit.
+Forskjellen i observert dagsutvikling på reinvestert beløp må overstige begge kurtasjer pluss 0,5 prosentpoeng. Det er et kostnadsfilter og gir ingen prognose. Maksimalt ett bytte per børsdag. Neste kontroll må bekrefte paret med nye handler 15–35 minutter gamle etter ordretidspunktet. Kjøpsobservasjonen må være samtidig med eller høyst fem minutter etter salgsobservasjonen. Bare netto salgsproveny opp til 4 000 kr brukes. Bytteordren avbrytes ved bortfalt signal, ved avsluttet handel eller etter en time. Ordinære beskyttelsesordrer har prioritet og kan justeres.
 
 Rapportene summerer forskjellen i kroner mellom ny post med restkontanter og uendret gammel post ved siste observerte handler på byttedagen. Ved tidlig salg brukes netto salgsproveny. Manglende senere kurser gir ingen måling. Dette er en kortsiktig sammenligning uten modellering av alternativ stop-loss, markedspåvirkning eller langsiktig rentes rente.
+
+## Risikokontroll og etterprøving
+
+Se [tapsanalyse, regler, kilder og tester](RISIKO.md) for oppgraderingen 16. desember 2026.
