@@ -103,18 +103,37 @@ def survey(pair):
     print("SITE",code,json.dumps(out,ensure_ascii=False),flush=True)
 
 
-if __name__=="__main__":
-    codes={t:c for c,m,t,n in json.load(open("univers.json")) if t}
-    sites={codes[t]:host for t,host in (line.split() for line in open("kandidater.txt"))}
-    sites.update(CisionFeed="feed.cision.com",MFNfeed="feed.mfn.se",GlobeInfo="www.globenewswire.com/NewsRoom",
-                 NTBinfo="www.ntb.no",CisionInfo="www.cision.no",MFNinfo="mfn.se/coverage")
-    list(ThreadPoolExecutor(12).map(survey,sites.items()))
-    from urllib.parse import urlencode
-    ids=[c for c,m,t,n in json.load(open("univers.json")) if not t]
-    q='SELECT ?isin ?company ?name ?site WHERE { VALUES ?isin { '+" ".join(json.dumps(i) for i in ids)+' } ?company wdt:P946 ?isin . OPTIONAL { ?company wdt:P856 ?site } OPTIONAL { ?company rdfs:label ?name FILTER(LANG(?name)="en") } }'
+def check_feed(pair):
+    from xml.etree import ElementTree as ET
+    from html import unescape
+    code,url=pair
     try:
-        data=json.loads(read("https://query.wikidata.org/sparql?"+urlencode(dict(query=q,format="json")))[1])
-        for row in data["results"]["bindings"]:
-            print("WIKI",json.dumps({k:v["value"] for k,v in row.items()}))
+        try:
+            _,raw=read(urljoin(url,"/robots.txt"))
+        except HTTPError as e:
+            if e.code not in (404,410):
+                raise
+            raw=""
+        rules=RobotFileParser()
+        rules.parse(raw.splitlines())
+        if not rules.can_fetch(AGENT,url):
+            raise PermissionError
+        time.sleep(max(rules.crawl_delay(AGENT) or 0,2))
+        final,text=read(url)
+        if code.startswith("INFO"):
+            plain=" ".join(unescape(re.sub("<[^>]+>"," ",re.sub(r"<(script|style).*?</\1>","",text,flags=re.S|re.I))).split())
+            print("TERMS",code,final,json.dumps(re.findall(r".{0,70}(?:rss|fritt|fri bruk|deling|viderebruk|permission|reproduction|redistribution|commercial use|automated|royalty.free|creative commons|gjenbruk|opphavsrett|terms of use|bruksvilkår).{0,105}",plain,re.I)[:7],ensure_ascii=False))
+            return
+        root=ET.fromstring(text)
+        items=root.findall("./channel/item") or root.findall("{*}entry")
+        first=items[0] if items else ET.Element("x")
+        print("FEED",code,json.dumps(dict(url=final,count=len(items),issuer=root.findtext("./channel/title"),
+              rights=root.findtext("./channel/copyright"),fields=list({x.tag for x in first}),
+              date=first.findtext("pubDate"),link=first.findtext("link")),ensure_ascii=False),flush=True)
     except Exception as e:
-        print("WIKI",str(e))
+        print("FEED",code,json.dumps(dict(url=url,error=str(getattr(e,"code",type(e).__name__)))),flush=True)
+
+
+if __name__=="__main__":
+    sources=json.load(open("strommer.json"))
+    list(ThreadPoolExecutor(7).map(check_feed,sources.items()))
