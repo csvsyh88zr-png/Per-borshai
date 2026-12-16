@@ -137,3 +137,5 @@ def check_feed(pair):
 if __name__=="__main__":
     sources=json.load(open("strommer.json"))
     list(ThreadPoolExecutor(7).map(check_feed,sources.items()))
+    sites={"BMG4209G2077":"www.gulfkeystone.com","NO0010759988":"romsdalsbanken.no","NO0013256180":"www.borgestad.com","NO0006001601":"aurskog-sparebank.no","NO0006001908":"melhusbanken.no","NO0013696799":"www.havilavoyages.com","NO0013209858":"flekkefjordsparebank.no","NO0010887110":"68nord.no","NO0013601245":"www.eam.no"}
+    list(ThreadPoolExecutor(5).map(survey,sites.items()))
