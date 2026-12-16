@@ -72,6 +72,7 @@ function protection(box,a) {
     (a.glidende?'Glidende gevinstsikring aktiv':'Stop-loss aktiv'):'Venter på regeloppdatering')
   add(limits,'small','Toppkurs '+amount(a.topp))
   add(limits,'small','Salgsgrense '+amount(a.stopp)+' · Salgslimit '+amount(order?.limit??a.salgslimit))
+  if(order) add(limits,'small',a.ordrestatus || 'Krever minst '+number(a.antall)+' aksjer i én fersk handel etter ordren')
   if(order) add(limits,'small',order.grunn+' · opprettet '+quotedAt(order.opprettet)+
     '. Venter på ny gyldig kurs på eller over limiten.')
 }
@@ -91,6 +92,7 @@ function holding(box,a,p) {
     add(cell,'dt',label)
     add(cell,'dd',text)
   }
+  if(a.utdelt) add(card,'small','Opptjent utdeling '+cash(a.utdelt))
   if(current && entry) profit(card,value-a.antall*a.inngang,a.antall*a.inngang,'Urealisert')
   else add(card,'small','Gevinst og tap kan ikke beregnes.')
   add(card,'small',current?'Kurs per '+quotedAt(a.tid)+' · norsk tid':'Kursoppdatering mangler')
@@ -122,7 +124,7 @@ function trades(parent,entries,p) {
       const entry=h.inngang??(buy?.antall===h.antall?buy.kurs:null)
       if(validPrice(entry)&&validPrice(h.kurs)) {
         add(row,'span','Kjøpskurs '+priceText(entry))
-        profit(row,(h.kurs-entry)*h.antall,entry*h.antall,'Før kurtasje')
+        profit(row,(h.kurs-entry)*h.antall+(h.utdelt||0),entry*h.antall,h.utdelt?'Med utdeling, før kurtasje':'Før kurtasje')
       }
     }
     if(p.verdi!=null) {
@@ -136,7 +138,11 @@ function trades(parent,entries,p) {
   }
   for(const a of p.beholdning||[]) {
     const buy=opened.get(a.ticker)
-    if(!buy || buy.h.antall!==a.antall || buy.h.kurs!==a.inngang || !validPrice(a.kurs)) continue
+    if(!buy || !validPrice(a.kurs) || !validPrice(a.inngang)) continue
+    if(buy.h.antall!==a.antall || buy.h.kurs!==a.inngang) {
+      if(a.sikringsgrunnlag==null) continue
+      add(buy.row,'small','Etter endring i aksjeantall · '+number(a.antall)+' aksjer · justert inngang '+priceText(a.inngang))
+    }
     add(buy.row,'span','Siste kurs '+priceText(a.kurs)+' · Verdi '+cash(a.kurs*a.antall))
     profit(buy.row,(a.kurs-a.inngang)*a.antall,a.inngang*a.antall,'Urealisert før kurtasje')
     add(buy.row,'small','Kurs per '+quotedAt(a.tid))
@@ -162,6 +168,8 @@ function result(s) {
 }
 function impact(box,x) {
   line(box,x.tittel+' ↗',x.url)
+  if(x.kun_radar && !x.datofelt) return line(box,x.kilde+' · '+time(x.tid)+' · '+x.mal+' · '+x.vurdering+' · kun informasjon')
+  if(x.datofelt) return line(box,x.kilde+' · kildedato '+x.datofelt+' · hentet '+time(x.hentet)+' · '+x.mal+' · '+x.vurdering+' · kun informasjon')
   line(box,x.kilde+(x.hentet?' · hentet '+time(x.hentet):'')+' · '+time(x.tid)+' · '+x.mal+' · '+
     (x.treff.join(', ')||'Ingen entydig retning')+'. Betydning '+x.styrke+
     ' × kildevekt '+number(x.tillit)+' × aktualitet '+number(x.aktualitet)+
@@ -188,7 +196,7 @@ function search(p) {
     if(fact) line(box,fact[1]())
     else if(keys.length===1) {
       const k=keys[0], price=p.kurser[k]
-      if(q.startsWith('nyheter ')) rows(box,(p.hendelser||[]).filter(x=>x.mal===k).map(x=>[time(x.tid)+' · '+x.tittel,x.url]),'Ingen registrerte selskapsnyheter.')
+      if(q.startsWith('nyheter ')) rows(box,(p.hendelser||[]).filter(x=>x.mal===k).map(x=>[(x.datofelt||time(x.tid))+' · '+x.tittel,x.url]),'Ingen registrerte selskapsnyheter.')
       else if(q.startsWith('handler ')) trades(box,p.handler.filter(h=>h.ticker===k),p)
       else line(box,company(p,k)+' · '+kr(price.kurs)+' · '+time(price.tid),product(p.navn?.[k]?.isin||k))
     } else return line(box,'Jeg mangler et entydig, dokumentert svar. Prøv eksemplene over.')
@@ -250,6 +258,36 @@ function showMetric(node,value,unit) {
   node.className=tone(value)
   node.textContent=Number.isFinite(value)?signed(value)+' '+unit:'Mangler grunnlag'
 }
+function strategyTest(index) {
+  const box=el('trial'), list=el('variants'), test=window.strategitest
+  if(!box || !list) return
+  box.replaceChildren()
+  list.replaceChildren()
+  if(!test) return add(box,'p','Testdata er utilgjengelige.')
+  const results=test.resultater
+  const levels=[test.fra,test.dager.at(-1)].map(day=>index?.serie?.find(x=>x.dato===day))
+  const [a,b]=levels.map(x=>x?.slutt??x?.lokaltNiva)
+  const benchmark=validPrice(a)&&validPrice(b)?100*(b/a-1):null
+  add(box,'small','15.–16. desember 2026 · Start '+cash(test.start)+' ved børsslutt 14. desember')
+  for(const label of ['Gjeldende','Dynamisk']) {
+    const x=results[label]
+    const row=add(box,'div',null,'row')
+    add(row,'strong',label==='Dynamisk'?'Testkandidat':label)
+    add(row,'span',cash(x.netto)+' · '+signed(x.prosent)+' %',tone(x.netto))
+  }
+  add(box,'p','Gjeldende strategi beholdes. To børsdager er for lite til å fastslå en forbedring. Den dynamiske reserven ble værende på 20 %.')
+  add(box,'small',benchmark==null?'OSEBX mangler sluttverdier for sammenligningen. Bruk 14. og 16. desember i indeksfeltet ovenfor.':
+    'OSEBX GR · '+signed(benchmark)+' %'+(levels.some(x=>x.manuell)?' · manuelle verdier':''))
+  for(const [label,x] of Object.entries(results)) {
+    const group=add(list,'article')
+    add(group,'strong',label+' · '+signed(x.prosent)+' %')
+    add(group,'div','Netto '+cash(x.netto)+' · største fall '+number(x.fall)+' %')
+    add(group,'div',x.handler+' handler · '+x.vinnere+' av '+x.salg+' lønnsomme salg'+(x.treff==null?'':' ('+number(x.treff)+' %)'))
+    add(group,'div','Kurtasje '+cash(x.kurtasje)+' · anslått spreadkostnad '+cash(x.spread))
+    if(benchmark!=null) add(group,'div','Mot OSEBX · '+signed(x.prosent-benchmark)+' prosentpoeng')
+  }
+  add(list,'small','Samme forsinkede handler og kjente nyheter ved start. Netto inkluderer kurtasje og en halv anslått spread per handel. Åpne posisjoner måles fra startverdien. Største verdifall måles ved kontrollene.')
+}
 function overview(p) {
   el('portfolio-total').textContent=cash(p.portefoljeverdi)
   const rate=dailyRate(p.portefoljeverdi,p.dagens_resultat,p.dagstart,p.dagsavkastning)
@@ -258,6 +296,7 @@ function overview(p) {
   showMetric(el('return'),p.avkastning,'%')
   const panel=el('comparison-view') || el('comparison')
   const index=window.osebxEditor?.connect(p) ?? p.osebx
+  strategyTest(index)
   const version=JSON.stringify([index,p.dato,rate,p.avkastning,p.startkapital])
   if(panel.chartVersion===version) return
   const viewingIndex=panel.querySelector('iframe')
@@ -447,8 +486,8 @@ function newsRadar(p) {
         add(entry,'strong',x.name)
         add(entry,'small',market+' · '+x.isin)
         if(x.antall) {
-          add(entry,'div',x.antall+(x.antall===1?' melding':' meldinger')+' · siste forsinkelse '+number(x.forsinkelse)+' min')
-          add(entry,'small','Publisert '+time(x.siste)+' · registrert '+time(x.hentet))
+          add(entry,'div',x.antall+(x.antall===1?' melding':' meldinger')+(x.forsinkelse==null?' · forsinkelse ikke målbar':' · siste forsinkelse '+number(x.forsinkelse)+' min'))
+          add(entry,'small',(x.datofelt?'Kildedato '+x.datofelt:'Publisert '+time(x.siste))+' · registrert '+time(x.hentet))
           if(x.url?.startsWith('https://')) add(entry,'a',x.kilde+' ↗').href=x.url
         } else add(entry,'div',(x.kilder.length?'Ingen ferske treff':'Ingen selskapsmeldinger mottatt')+' · forsinkelse ikke målbar')
         if(x.kilder.length) add(entry,'small','Svar fra '+x.kilder.join(', '))
@@ -490,13 +529,17 @@ function newsRadar(p) {
     add(item,'strong',(x.prioritet?'Prioritert · ':'')+x.retning+' · '+x.betydning+'/100 · '+(x.mal==='Marked'?'Marked':label(names[x.mal])))
     const link=add(item,'a',x.tittel+' ↗')
     if(x.url.startsWith('https://')) link.href=x.url
-    add(item,'small',x.kilde+' · '+(x.observert?'Status observert ':'Publisert ')+time(x.tid))
+    add(item,'small',x.kilde+' · '+(x.datofelt?'Kildedato '+x.datofelt:(x.observert?'Status observert ':'Publisert ')+time(x.tid)))
     add(item,'small','Registrert '+time(x.hentet))
-    add(item,'p',x.vurdering+' · '+x.beslutning)
+    if(x.oppdatert) add(item,'small','Kilden ble oppdatert '+time(x.oppdatert)+' · opprinnelig publisering ukjent')
+    if(x.oppgitt || x.belop) add(item,'small','Oppgitt beløp · '+(x.oppgitt||kr(x.belop))+' · Inntekt og margin er usikre.')
+    add(item,'p','Vurdering · '+x.vurdering+' · '+x.beslutning)
     const more=add(item,'details')
-    add(more,'summary','Grunnlag · vekt '+signed(x.poeng))
+    add(more,'summary','Grunnlag · handelsvekt '+signed(x.poeng))
+    if(x.kun_radar) add(more,'small','Analysevekt '+signed(x.analysevekt)+' · Følges uten å påvirke ordrer.')
+    if((x.oppgitt||x.belop) && !Object.keys(x.relativ||{}).length) add(more,'small','Mangler sammenlignbare, verifiserte regnskapstall i samme valuta.')
     add(more,'p','Kildetillit '+number(100*x.tillit)+' % · Aktualitet '+number(100*x.aktualitet)+' % · Usikkerhet '+x.usikkerhet+' · Risiko '+x.risiko)
-    add(more,'p','Innpriset? '+x.innpriset+(x.reaksjon==null?' · Mangler kurser rundt meldingen':' · Kursendring i målevinduet '+signed(x.reaksjon)+' %'))
+    add(more,'p','Innpriset? '+x.innpriset+(x.datofelt?' · Nøyaktig publiseringstid er ukjent':x.reaksjon==null?' · Mangler kurser rundt meldingen':' · Kursendring i målevinduet '+signed(x.reaksjon)+' %'))
     for(const [k,v] of Object.entries(x.relativ||{})) add(more,'small','Beløp mot '+k+' · '+number(v)+' %')
     if(x.tallkilde?.startsWith('https://')) add(more,'a','Tallgrunnlag '+(x.regnskapsdato||'')+' ↗').href=x.tallkilde
   })
@@ -510,6 +553,22 @@ function render(p) {
   el('status').textContent = p.feil?.length ? 'Mangler data · '+readable(p,p.feil.join(', ')) :
     'Euronext · minst 15 min forsinkelse'
   el('cash').textContent = 'Kontanter · '+kr(p.kontanter)
+  const corporate=el('corporate')
+  if(corporate) {
+    corporate.replaceChildren()
+    if(p.fordringer) line(corporate,'Opptjent, ikke disponibelt · '+cash(p.fordringer))
+    for(const [key,reason] of Object.entries(p.sperret||{})) line(corporate,company(p,key)+' · Handel sperret · '+reason)
+    const entries=Object.values(p.hendelsesbok||{}).filter(e=>e.antall)
+    if(entries.length) {
+      const list=add(corporate,'details')
+      add(list,'summary','Selskapsbegivenheter')
+      for(const e of entries.reverse()) {
+        const detail=e.krav?cash(e.krav)+(e.betalt?' · bokført '+e.betalt:' · utbetales '+e.betaling):e.gamle+' → '+e.nye
+        line(list,e.ex+' · '+company(p,e.ticker)+' · '+e.type+' · '+detail,e.kilder[0])
+        if(e.kansellert || e.bytte) add(list,'small','Ordre med gammelt kursgrunnlag annullert.')
+      }
+    }
+  }
   el('stats').textContent = result(p.statistikk)
   el('coverage').textContent = Object.keys(p.kurser||{}).length+' observerte papirer · '+(p.signaler||[]).length+' nye vurderinger ved siste kontroll'
   search(p)
@@ -538,7 +597,7 @@ const message=el('refresh-message')
 let refreshing=false
 
 // Compare the loaded shell with files actually published on Pages, not the tip of main.
-const shell=[location.href.split('#')[0],'app.js','osebx-input.js','mobile.css','manifest.webmanifest']
+const shell=[location.href.split('#')[0],'app.js','strategitest.js','osebx-input.js','mobile.css','manifest.webmanifest']
 async function readShell(cache,signal) {
   return Promise.all(shell.map(async file=>{
     const response=await fetch(file,{cache,signal})

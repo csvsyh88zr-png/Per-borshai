@@ -127,7 +127,7 @@ window.osebxEditor=(()=>{
     const levels=points.map(x=>x.slutt ?? saved[x.dato])
     if(!points.some(x=>!x.slutt && saved[x.dato])) return index
     const change=(end,base)=>end && base?100*(end/base-1):null
-    const serie=points.map((x,i)=>({...x,manuell:x.manuell || (!x.slutt && !!saved[x.dato]),
+    const serie=points.map((x,i)=>({...x,lokaltNiva:levels[i],manuell:x.manuell || (!x.slutt && !!saved[x.dato]),
       indeksprosent:change(levels[i],levels[0])}))
     const status=!levels[0]?'Mangler sluttverdi for 11.12.2026.':
       !levels.at(-1)?'Mangler sluttverdi for '+date.max+'.':''

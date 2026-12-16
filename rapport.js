@@ -217,7 +217,7 @@ function positionTable(box,r) {
     })
   }
   const delayed=r.beholdning.filter(a=>a.ordre)
-  for(const a of delayed) paragraph(box,company(r,a.ticker)+' · '+a.ordre.grunn+' · salgsordre opprettet '+time(a.ordre.opprettet)+'.')
+  for(const a of delayed) paragraph(box,company(r,a.ticker)+' · '+a.ordre.grunn+' · salgsordre opprettet '+time(a.ordre.opprettet)+'. '+(a.ordrestatus||''))
 }
 function bars(part,rows) {
   const max=Math.max(0.01,...rows.map(x=>Math.abs(x.value??0)))
@@ -301,6 +301,12 @@ function narrative(box,r,morning) {
   const status=section(box,'Posisjoner og salgsgrenser')
   status.className='ledger'
   positionTable(status,r)
+  if(r.fordringer) paragraph(status,'Opptjent, ikke disponibelt · '+cash(r.fordringer))
+  for(const e of r.utdelinger||[]) {
+    const detail=e.krav?cash(e.krav)+(e.betalt?' · bokført '+e.betalt:' · utbetales '+e.betaling):e.gamle+' → '+e.nye
+    source(status,company(r,e.ticker)+' · '+e.type+' · '+detail,e.kilder[0])
+  }
+  for(const [k,reason] of Object.entries(r.sperret||{})) paragraph(status,company(r,k)+' · Handel sperret · '+reason)
   if(r.handler?.length || !morning) {
     const dealing=section(box,'Dagens simulerte handler')
     if(!r.handler?.length) paragraph(dealing,'Ingen registrerte handler i dag.')
@@ -340,6 +346,7 @@ function narrative(box,r,morning) {
   }
   paragraph(notes,'Regelbasert analyse. Tidene er norske. Euronext-kursene er minst 15 minutter forsinket. Manglende meldinger kan påvirke utvalget.')
   source(notes,'Euronext · handelsdata',r.kilde)
+  if(r.hendelser?.some(x=>['GOV.UK','Find a Tender'].includes(x.kilde))) source(notes,'Britiske myndighetsdata · Open Government Licence v3.0','https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/')
   if(r.hendelser?.some(x=>x.kilde==='SSB')) source(notes,'SSB · CC BY 4.0 · egen analyse','https://creativecommons.org/licenses/by/4.0/')
   if(r.hendelser?.some(x=>x.observert)) source(notes,'Brønnøysundregistrene · NLOD · egen analyse','https://data.norge.no/nlod/no/2.0')
   source(notes,'Nordnet · kurtasjeklasse Mini','https://www.nordnet.no/no/kundeservice/prisliste')

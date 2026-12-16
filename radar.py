@@ -51,7 +51,10 @@ def relative(item, facts):
     if not item.get("belop") or not facts.get("kilde","").startswith("https://"):
         return {}
     try:
-        if facts.get("periode") and (datetime.fromisoformat(item["tid"]).date()-datetime.fromisoformat(facts["periode"]).date()).days>550:
+        published = datetime.fromisoformat(item.get("datofelt") or item["tid"]).date()
+        if facts.get("periode") and not 0 <= (published-datetime.fromisoformat(facts["periode"]).date()).days <= 550:
+            return {}
+        if item.get("datofelt") and facts["verifisert"][:10]>=item["datofelt"]:
             return {}
         age = datetime.fromisoformat(item["tid"])-datetime.fromisoformat(facts["verifisert"])
         if not timedelta() <= age <= timedelta(days=370):
@@ -85,16 +88,17 @@ def rank(events, facts, prices):
                             "Innsidekjøp","Innsidesalg","Primærinnsider · retning ukjent"} for a in labels)
         if important:
             importance=max(importance,60)
+        important = important or bool({"Finansiering","Emisjon"}.intersection(labels))
         x["prioritet"]=bool(key!="Marked" and (important or danger) and x["aktualitet"]>=5/7)
         q = prices.get(key,{})
         reaction = x.get("reaksjon")
-        if q.get("forste_tid") and (datetime.fromisoformat(q["forste_tid"]) < datetime.fromisoformat(x["tid"])
+        if not x.get("datofelt") and q.get("forste_tid") and (datetime.fromisoformat(q["forste_tid"]) < datetime.fromisoformat(x["tid"])
                                    <= datetime.fromisoformat(q["tid"])) and q.get("forste",0)>0:
             reaction = round(100*(q["kurs"]/q["forste"]-1),2)
         priced = bool(weight and reaction is not None and reaction*(1 if weight>0 else -1)>=2)
         factor = .4 if key=="Marked" else 1
         points = weight*x["tillit"]*x["aktualitet"]*factor*min(1,importance/65)
-        if q.get("tid") and datetime.fromisoformat(q["tid"])<datetime.fromisoformat(x["tid"]):
+        if not x.get("datofelt") and q.get("tid") and datetime.fromisoformat(q["tid"])<datetime.fromisoformat(x["tid"]):
             points=0
             labels.append("Venter på handel etter publisering")
         if priced and weight>0:
@@ -105,6 +109,8 @@ def rank(events, facts, prices):
                  innpriset="Mulig" if priced else "Uavklart", reaksjon=reaction,
                  vurdering=", ".join(labels) or "Ingen entydig kursdriver",
                  retning="Positiv" if weight>0 else "Negativ" if weight<0 else "Nøytral")
+        if x.get("kun_radar"):
+            x["analysevekt"],x["poeng"]=x["poeng"],0
         if unclear:
             x["vurdering"]+=" · forbehold eller motstridende signaler"
         if rel:
@@ -113,7 +119,7 @@ def rank(events, facts, prices):
         title = re.sub(r"[^\w]+"," ",x["tittel"].casefold()).strip()
         if "6-K" in x["tittel"]:
             title=x["url"]
-        token=(key,x.get("varsel",title),datetime.fromisoformat(x["tid"]).astimezone(timezone.utc).date().isoformat())
+        token=(key,x.get("varsel",title),x.get("datofelt") or datetime.fromisoformat(x["tid"]).astimezone(timezone.utc).date().isoformat())
         x["id"]=hashlib.sha256(json.dumps(token).encode()).hexdigest()[:24]
         old=unique.get(token)
         if old is None or (danger,x["tillit"],importance)>(old.get("fare",False),old["tillit"],old["betydning"]):
@@ -172,6 +178,13 @@ def monitor(p,now,get):
         try:
             return get(url)
         except HTTPError as exc:
+            if domain=="api.fda.gov" and exc.code==404 and exc.fp:
+                try:
+                    message=json.loads(exc.read(4096))["error"]["message"]
+                except (KeyError, ValueError, TypeError):
+                    message=None
+                if message=="No matches found!" and not (exc.headers or {}).get("Retry-After"):
+                    return b'{"meta":{"results":{"total":0}},"results":[]}'
             retry=exc.headers.get("Retry-After","") if exc.headers else ""
             until=now.timestamp()+(21600 if exc.code==403 else 900)
             if retry:
@@ -220,10 +233,11 @@ def coverage(p,now,status,events):
             continue
         seen.add(identity)
         delay=(received-stamp).total_seconds()/60
-        delays.append(delay)
+        if not event.get("datofelt"):
+            delays.append(delay)
         row["antall"]+=1
         if "siste" not in row or stamp>datetime.fromisoformat(row["siste"]):
-            row.update(siste=event["tid"],hentet=event["hentet"],forsinkelse=round(delay,1),
+            row.update(siste=event["tid"],hentet=event["hentet"],datofelt=event.get("datofelt"),forsinkelse=None if event.get("datofelt") else round(delay,1),
                        kilde=event["kilde"],url=event["url"])
     active=sorted(code for code,x in companies.items() if x["antall"])
     p["radar"]=dict(kilder=status,tid=now.isoformat(),fungerer=sum(x["ok"] for x in status.values()),
@@ -244,13 +258,13 @@ def due(start,n,close):
 def observe(p,now,prices,close):
     records=p.setdefault("radarlogg",{})
     for x in p["hendelser"]:
-        if x["mal"]=="Marked" or not x.get("hentet") or not x["poeng"]:
+        if x["mal"]=="Marked" or not x.get("hentet") or not x.get("analysevekt",x["poeng"]):
             continue
         token=x["id"]
         records.setdefault(token,dict(ticker=x["mal"],url=x["url"],signal=now.isoformat(),
-                                      poeng=x["poeng"],resultat={}))
+                                      poeng=x.get("analysevekt",x["poeng"]),resultat={}))
     for r in records.values():
-        if len(r["resultat"])==4:
+        if r.get("avbrutt") or len(r["resultat"])==4:
             continue
         q=prices.get(r["ticker"])
         if not q or not math.isfinite(q["kurs"]) or q["kurs"]<=0:
@@ -323,7 +337,9 @@ def spread_cost(state,start,prices):
 def decisions(p,now,prices,control):
     signals={x["ticker"]:x["signal"] for x in p["signaler"]}
     for x in p["hendelser"]:
-        if x["mal"]=="Marked":
+        if x.get("kun_radar"):
+            x["beslutning"]="Kun informasjon"
+        elif x["mal"]=="Marked":
             x["beslutning"]="Markedsvekt" if x["poeng"] else "Kun informasjon"
         elif x["poeng"] or x.get("fare"):
             x["beslutning"]=signals.get(x["mal"],"Ingen ny handelsvurdering")

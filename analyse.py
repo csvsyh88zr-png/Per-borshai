@@ -1,6 +1,7 @@
 """Etterprøvbare regler. Ingen språkmodell eller ordretilgang."""
 import radar
 import utstedernytt
+import offentlige
 import html
 import os
 from kilder import NEWSWEB, announcements
@@ -60,13 +61,15 @@ def weighted(items, now):
     unique = {}
     for x in items:
         age = (now-datetime.fromisoformat(x["tid"])).total_seconds()/86400
+        if x.get("datofelt"):
+            age=max(age,(now.date()-datetime.fromisoformat(x["datofelt"]).date()).days)
         if age < 0 or age >= 7:
             continue
         decay = round(1-age/7, 4)
         points = x["styrke"]*x["tillit"]*decay
         if x["mal"] == "Marked":
             points *= .4
-        unique[x["url"]] = dict(x, aktualitet=decay, poeng=round(points, 3))
+        unique[x["url"]] = dict(x, aktualitet=decay, poeng=0 if x.get("kun_radar") else round(points, 3))
     return sorted(unique.values(), key=lambda x: x["tid"], reverse=True)
 
 
@@ -261,6 +264,7 @@ def collect(p, now, get, errors):
             p["kildefeil"].append(key)
             errors.append(f"SEC {key} · sjekk kildedato")
         status["SEC "+key]["ok"]=key not in p["kildefeil"]
+    offentlige.collect(p,now,get,cache,status,errors)
     for item in cache.values():
         old=prior.get(item["url"],{})
         if old.get("tid")==item["tid"]:
@@ -274,7 +278,7 @@ def collect(p, now, get, errors):
     if "radarnavn" not in p:
         p["radarnavn"]=p.get("navn",{})
     radar.coverage(p,now,status,p["hendelser"])
-    return [x for x in p["hendelser"] if not x.get("abonnement") and x["kilde"] not in (*radar.MACRO,"Brønnøysundregistrene")]
+    return [x for x in p["hendelser"] if not x.get("kun_radar") and not x.get("abonnement") and x["kilde"] not in (*radar.MACRO,"Brønnøysundregistrene")]
 
 
 def news_lists(p):
@@ -290,8 +294,8 @@ def evaluate(trades):
             opened[key] = h
         elif h.get("type") == "Salg" and key in opened:
             buy = opened.pop(key)
-            if buy["antall"] == h["antall"]:
-                gross = round(h["kurs"]*h["antall"], 2) - round(buy["kurs"]*buy["antall"], 2)
+            if buy["antall"] == h["antall"] or "utdelt" in h:
+                gross = h.get("utdelt",0) + round(h["kurs"]*h["antall"], 2) - round(buy["kurs"]*buy["antall"], 2)
                 results.append(round(gross - buy.get("kurtasje", 0) - h.get("kurtasje", 0), 2))
     n = len(results)
     wins = sum(v > 0 for v in results)
