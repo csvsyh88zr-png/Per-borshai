@@ -157,23 +157,20 @@ def inspect_source(pair):
         body=" ".join(unescape(re.sub("<[^>]+>"," ",re.sub(r"<(script|style).*?</\1>","",raw,flags=re.S|re.I))).split())
         links=re.findall(r'href=["\x27]([^"\x27]+)["\x27]',raw)
         candidates=list(dict.fromkeys(x for x in links if re.search(r"rss|\.xml|legal|copyright|terms|disclaimer|license|vilk|/feed/|atom|syndicat|policy",x,re.I) and not re.search(r"css|\.js|/press-release/",x)))[:12]
-        print("DETAIL",key,final,candidates,body[body.find("Terms of Use – Online"):][:1200] if key=="Gentian" else re.findall(r".{0,30}(?:RSS feed|freely|permitted|free to use|permission|redistribution|CC BY|reproduce|Creative Commons).{0,60}",body,re.I)[:3])
+        print("DETAIL",key,final,candidates,body[body.find("Terms of Use – Online")+1200:][:1600] if key=="Gentian" else re.findall(r".{0,30}(?:RSS feed|freely|permitted|free to use|permission|restrictions|prohibited|authorized|re-use|purposes|redistribution|copyright|CC BY|reproduce|Creative Commons).{0,60}",body,re.I)[:3])
     except Exception as exc:
         print("DETAIL",key,type(exc).__name__,str(exc)[:60])
 
 
 if __name__=="__main__":
     pages=dict(Gentian="https://www.gentian.com/terms-of-use/",
-        polight="https://www.polight.com/investors/contact/rss-2/",
-        NOL="https://www.northernocean.no/subscribe-to-press-releases/",
-        Soiltech="https://soiltech.no/investor/",
-        MFN="https://mfn.se/",Globe="https://www.globenewswire.com/",
-        Cision="https://news.cision.com/",NTB="https://kommunikasjon.ntb.no/",
-        kid="https://investor.kid.no/press-and-financial-messages/",
-        Frontline="https://www.frontlineplc.cy/",
-        Envipco="https://www.envipco.com/news-updates",
-        AUTO="https://www.autostoresystem.com/news",
-        model1="https://huggingface.co/api/models/ProsusAI/finbert",
-        model2="https://huggingface.co/api/models/Qwen/Qwen2.5-0.5B-Instruct",
-        model3="https://huggingface.co/api/models/NbAiLab/nb-bert-base")
+        envipco="https://www.envipco.com/legal-notice",
+        NOL="https://www.northernocean.no/privacy-policy-2/",
+        Cision="https://news.cision.com/_editorial/contentPolicy",
+        polight="https://www.polight.com/investors/corporate-governance/ir-policy/",
+        cisionrss="https://publish.ne.cision.com/",
+        mfn="https://mfn.se/privacy-policy",
+        ntb="https://www.ntb.no/kommunikasjon",
+        kid="https://investor.kid.no/corporate-governance/ir-policy/")
     list(ThreadPoolExecutor(5).map(inspect_source,pages.items()))
+    check_feed(("PLT","https://www.polight.com/rss/pressrelease.aspx"))
