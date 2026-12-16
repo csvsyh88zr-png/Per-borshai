@@ -70,8 +70,8 @@ def licenses():
                 data=json.loads(raw)
                 print("RESULT",url,data["page"])
                 for x in data["_embedded"]["enheter"]:
-                    if x.get("hjemmeside"):
-                        print("ASA",json.dumps([x["navn"],x["organisasjonsnummer"],x["hjemmeside"]]))
+                    if x.get("organisasjonsnummer"):
+                        print("ASA",json.dumps([x["navn"],x["organisasjonsnummer"],x.get("hjemmeside","")]))
                 continue
             body=" ".join(html.unescape(re.sub("<[^>]*>"," ",re.sub(r"<script.*?</script>","",raw,flags=re.S))).split())
             print("RESULT",url,re.findall(r".{0,40}(?:NLOD|lisen[sc]|gjenbruk|creative commons|CC BY|CC0|rate limit).{0,160}",body,re.I)[:6])
