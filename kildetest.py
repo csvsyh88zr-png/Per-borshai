@@ -58,65 +58,26 @@ def probe(pair):
         print("RESULT",name,type(exc).__name__,flush=True)
 
 
-if __name__=="__main__":
-    pass
-
-
-def mapping():
-    import csv,io,zipfile
-    from simulator import fetch,BASE
-    from collections import defaultdict
-    names={}
-    for row in re.findall(r"<tr\b[^>]*>(.*?)</tr>",fetch(DNB).decode(),re.S|re.I):
-        c=[" ".join(html.unescape(re.sub("<[^>]+>","",x)).split())
-           for x in re.findall(r"<td\b[^>]*>(.*?)</td>",row,re.S|re.I)]
-        if len(c)==6 and c[-1] in ("XOSL","MERK","XOAS"):
-            names[c[3]]=(c[-1],c[0],c[2])
-    venues=defaultdict(set)
-    with zipfile.ZipFile(io.BytesIO(fetch(BASE+"PREVIOUS_TRADING_DAY/OSL"))) as z:
-        with io.TextIOWrapper(z.open("Trades_Equities.csv"),encoding="utf-8-sig") as f:
-            next(f)
-            for row in csv.DictReader(f):
-                venues[row["Venue"]].add(row["MifidInstrumentID"])
-    print("RESULT venues",{k:len(v) for k,v in venues.items()},len(names))
-    for isin,data in sorted(names.items()):
-        print("MAP",json.dumps([isin,*data],ensure_ascii=False))
-    for mic,ids in venues.items():
-        if mic in ("MERK","XOAS","XOSL"):
-            print("MISSING",mic," ".join(sorted(ids-names.keys())))
-
-
-def terms():
+def licenses():
     from simulator import fetch
-    for url in ("https://www.ssb.no","https://www.ssb.no/omssb/bruk-av-ssbs-materiale",
-                URLS["ecblic"],"https://www.equinor.com/about-us/terms-and-conditions",
-                "https://www.euronext.com/terms-use","https://www.cision.com/legal/terms-of-use/",
-                "https://mfn.se/terms"):
+    for url in ("https://www.ssb.no/diverse/lisens","https://data.brreg.no/enhetsregisteret/api/docs/index.html",
+                "https://www.brreg.no/bruke-data-fra-bronnoysundregistrene/apne-data/",
+                "https://data.brreg.no/enhetsregisteret/api/enheter?organisasjonsform=ASA&size=1000",
+                "https://www.gleif.org/en/lei-data/lei-mapping/download-isin-to-lei-relationship-files"):
         try:
             raw=fetch(url).decode("utf-8","replace")
-            body=" ".join(html.unescape(re.sub("<[^>]*>"," ",raw)).split())
-            print("RESULT",url,re.findall(r'href="([^"]*(?:vilk|lisens|bruk-av)[^"]*)"',raw)[:5],
-                  re.findall(r".{0,50}(?:may freely|exception below|except for|redistribut|gjenbruk|lisens|automated|scrap|non-commercial|re-use|creative commons).{0,220}",body,re.I)[:5])
+            if url.endswith("1000"):
+                data=json.loads(raw)
+                print("RESULT",url,data["page"])
+                for x in data["_embedded"]["enheter"]:
+                    if x.get("hjemmeside"):
+                        print("ASA",json.dumps([x["navn"],x["organisasjonsnummer"],x["hjemmeside"]]))
+                continue
+            body=" ".join(html.unescape(re.sub("<[^>]*>"," ",re.sub(r"<script.*?</script>","",raw,flags=re.S))).split())
+            print("RESULT",url,re.findall(r".{0,40}(?:NLOD|lisen[sc]|gjenbruk|creative commons|CC BY|CC0|rate limit).{0,160}",body,re.I)[:6])
         except Exception as e:
             print("RESULT",url,str(e))
 
 
 if __name__=="__main__":
-    from simulator import fetch
-    for url in ("https://www.ssb.no/diverse/lisens",URLS["ecblic"],"https://www.cision.com/legal/","https://mfn.se/terms",
-                "https://www.globenewswire.com/TermsAndConditions","https://www.brreg.no/bruke-data-fra-bronnoysundregistrene/",
-                "https://data.brreg.no/enhetsregisteret/api/enheter?navn=Equinor%20ASA&size=1",
-                "https://www.sec.gov/files/company_tickers_exchange.json"):
-        try:
-            raw=fetch(url).decode("utf-8","replace")
-            body=" ".join(html.unescape(re.sub("<[^>]*>"," ",raw)).split())
-            pos=body.find("Subject to the exception")
-            if pos>=0:
-                print("RESULT",url,body[pos:pos+1300])
-            else:
-                print("RESULT",url,len(body),re.findall(r".{0,60}(?:NLOD|lisen[sc]|permission|terms of use|creative commons|copyright|automatisk).{0,180}",body,re.I)[:4])
-        except Exception as e:
-            print("RESULT",url,str(e))
-    for name in ("ssb","ecb","fed"):
-        item=ET.fromstring(fetch(URLS[name])).find(".//item")
-        print("RESULT",name,[x.tag for x in item],item.findtext("link"),item.findtext("pubDate"))
+    licenses()
