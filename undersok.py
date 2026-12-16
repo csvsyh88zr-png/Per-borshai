@@ -23,23 +23,24 @@ def inspect(pair):
             print("PROBE",name,len(raw),desc[:60],re.findall(r'.{0,45}(?:NLOD|CC BY|copyright|lisens|reuse|re-use|opphavsrett|gjenbruk|redistribut|attribution|automated|public domain).{0,100}',desc,re.I)[:4],re.findall(r'href="([^"]*(?:opyright|egal-notice|vilkar|lisens|bruksvilk|rss|opphavsrett)[^"]*)"',body,re.I)[:4])
     except Exception as exc:print("PROBE",name,str(exc)[:100])
 
-sources=dict(trades15=BASE+"PREVIOUS_TRADING_DAY/OSL",trades16=BASE+"CURRENT_TRADING_DAY/OSL",
- model1="https://huggingface.co/api/models/Xenova/paraphrase-multilingual-MiniLM-L12-v2",
- model2="https://huggingface.co/api/models/Xenova/multilingual-e5-small",
- model3="https://huggingface.co/api/models/Xenova/finbert",
- ted="https://ted.europa.eu/en/legal-notice",jsonTED="https://api.ted.europa.eu/v3/api-docs",
- konkurranse="https://konkurransetilsynet.no/foretakssammenslutninger/",
- konkurranse2="https://konkurransetilsynet.no/",
- reg="https://www.regjeringen.no/no/om-nettstedet/id450834/",
- fda="https://open.fda.gov/terms/",
- jsonFDA="https://api.fda.gov/device/recall.json?limit=1",
- finn="https://www.finanstilsynet.no/",
- norge="https://data.norge.no/nb",
- euronext="https://live.euronext.com/en/products/indices/NO0007035327-XOSL",
- ecb="https://data.ecb.europa.eu/",
- eu="https://competition-cases.ec.europa.eu/",
- doffin="https://www.doffin.no/",
- ir="https://www.sparebank1.no/nb/smn/om-oss/investor.html",
- einnsyn="https://einnsyn.no/",
- euopendata="https://data.europa.eu/en/legal-notice")
+sources=dict(jsonFDA1="https://api.fda.gov/device/recall.json?limit=1",
+ tedapi="https://docs.ted.europa.eu/api/latest/index.html",
+ eu="https://commission.europa.eu/legal-notice_en", ted="https://docs.ted.europa.eu/api/latest/search.html",
+ gov="https://www.find-tender.service.gov.uk/Developer/Documentation",
+ gov2="https://www.find-tender.service.gov.uk/TermsAndConditions",
+ gov3="https://www.contractsfinder.service.gov.uk/apidocumentation",
+ us="https://www.usaspending.gov/about",
+ ntb="https://kommunikasjon.ntb.no/om-oss",
+ konkurranse="https://konkurransetilsynet.no/",rss="https://konkurransetilsynet.no/feed/",
+ er="https://konkurransetilsynet.no/om-nettstedet/",
+ cd="https://competition-policy.ec.europa.eu/mergers/cases_en",
+ fdar="https://open.fda.gov/apis/device/recall/",
+ fda2="https://open.fda.gov/apis/device/510k/",
+ fda3="https://open.fda.gov/terms/",
+ model4="https://huggingface.co/api/models/intfloat/multilingual-e5-small")
 list(ThreadPoolExecutor(4).map(inspect,sources.items()))
+for path in ["device/recall","device/510k","drug/enforcement"]:
+    try:
+        d=json.loads(fetch("https://api.fda.gov/"+path+".json?limit=1"))
+        print("PROBE",path,list(d["results"][0]),d["meta"]["last_updated"])
+    except Exception as e: print("PROBE",path,str(e))

@@ -16,3 +16,5 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: python3 undersok.py
+      - run: python3 -m pip install -q --only-binary=:all: onnxruntime==1.23.2 tokenizers==0.22.1 numpy==2.3.5
+      - run: python3 modelltest.py
