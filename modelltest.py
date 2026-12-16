@@ -1,4 +1,4 @@
-"""Separate, CPU-only evaluation. Only fixed test sentences, no portfolio data."""
+"""Isolated CPU-only evaluation. Only fixed test sentences, no portfolio data."""
 import json
 import time
 import urllib.request
