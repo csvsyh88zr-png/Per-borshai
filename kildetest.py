@@ -1,9 +1,10 @@
-"""Les reelle kilder med driftskoden. Verken portefølje eller logger skrives."""
+"""Isolert integrasjonstest. Leser bare fra disk og aktiverte åpne kilder."""
 from datetime import datetime
+from pathlib import Path
 import json
 from analyse import collect
 from radar import UNIVERSE, rank
-from simulator import fetch, OSLO, SHARES
+from simulator import fetch, OSLO, SHARES, update
 
 
 def check():
@@ -20,22 +21,12 @@ def check():
 
 
 if __name__=="__main__":
-    check()
-
-
-def accounts_test():
-    import time
-    for org in ("923609016","980832708"):
-        time.sleep(1)
-        try:
-            data=json.loads(fetch("https://data.brreg.no/regnskapsregisteret/regnskap/"+org))
-            x=max(data,key=lambda row:row["regnskapsperiode"]["tilDato"])
-            print("RESULT",org,x["regnskapsperiode"],x["valuta"],x["regnskapstype"],x["virksomhet"].keys(),
-                  list(x["resultatregnskapResultat"]["driftsresultat"]),
-                  list(x["resultatregnskapResultat"]["driftsresultat"].get("driftsinntekter",{})))
-        except Exception as exc:
-            print("RESULT",org,str(exc))
-
-
-if __name__=="__main__":
-    accounts_test()
+    now=datetime.now(OSLO)
+    state=json.loads(Path("portfolio.json").read_text())
+    if now.hour>=18 and state.get("dato")==str(now.date()) and update(state,now):
+        r=state["radar"]
+        print("RESULT",r["fungerer"],len(r["aktive"]),r["kontroll"],state["feil"])
+        print("RESULT",len(state["hendelser"]),len(state.get("verifiserte_tall",{})),len(state["signaler"]))
+        json.dumps(state,allow_nan=False)
+    else:
+        check()

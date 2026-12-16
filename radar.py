@@ -3,7 +3,7 @@ import hashlib
 import json
 import math
 import re
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlsplit
 from email.utils import parsedate_to_datetime
@@ -11,6 +11,10 @@ from xml.etree import ElementTree as ET
 
 UNIVERSE = json.loads(Path(__file__).with_name("univers.json").read_text())
 RULES = [
+    ("Resultatvarsel", -3, r"profit warning|resultatvarsel|nedjusterer (?:utsiktene|guidingen)"),
+    ("Tilbakekjøp", 1, r"tilbakekjøp av (?:egne )?aksjer|share repurchase"),
+    ("Utbytteøkning", 2, r"øker utbyttet|dividend increase"),
+    ("Utbyttekutt", -2, r"kutter utbyttet|dividend cut"),
     ("Kontrakt", 2, r"kontraktstildeling|ordreinngang.{0,15}økte|ordre på|contract award|order intake increased"),
     ("Tapt kontrakt", -2, r"mistet kontrakt|contract terminat|order cancel"),
     ("Kvartalsrapport", 0, r"quarterly results|kvartalsrapport|[qQ][1-4] (?:20|results)"),
@@ -46,6 +50,8 @@ def relative(item, facts):
     if not item.get("belop") or not facts.get("kilde","").startswith("https://"):
         return {}
     try:
+        if facts.get("periode") and (datetime.fromisoformat(item["tid"]).date()-datetime.fromisoformat(facts["periode"]).date()).days>550:
+            return {}
         age = datetime.fromisoformat(item["tid"])-datetime.fromisoformat(facts["verifisert"])
         if not timedelta() <= age <= timedelta(days=370):
             return {}
@@ -94,10 +100,12 @@ def rank(events, facts, prices):
             x["vurdering"]+=" · forbehold eller motstridende signaler"
         if rel:
             x["tallkilde"]=facts[key]["kilde"]
+            x["regnskapsdato"]=facts[key].get("periode")
         title = re.sub(r"[^\w]+"," ",x["tittel"].casefold()).strip()
         if "6-K" in x["tittel"]:
             title=x["url"]
-        token=(key,title,x["tid"][:10])
+        token=(key,title,datetime.fromisoformat(x["tid"]).astimezone(timezone.utc).date().isoformat())
+        x["id"]=hashlib.sha256(json.dumps(token).encode()).hexdigest()[:24]
         old=unique.get(token)
         if old is None or (danger,x["tillit"],importance)>(old.get("fare",False),old["tillit"],old["betydning"]):
             unique[token]=x
@@ -131,6 +139,10 @@ def macro(name, raw, now, event):
         yield x
 
 
+class SourcePaused(TimeoutError):
+    pass
+
+
 def monitor(p,now,get):
     """Ikke gjenta en forespørsel i karantene, heller ikke etter omstart."""
     from urllib.error import HTTPError
@@ -138,7 +150,7 @@ def monitor(p,now,get):
     def request(url):
         domain=urlsplit(url).hostname
         if now.timestamp()<waits.get(domain,0):
-            raise TimeoutError("Kilde i karantene")
+            raise SourcePaused("Kilde i karantene")
         try:
             return get(url)
         except HTTPError as exc:
@@ -158,7 +170,7 @@ def monitor(p,now,get):
 def coverage(p,now,status,events):
     active={key for row in status.values() if row["ok"] for key in row["keys"]}
     delay=[(datetime.fromisoformat(x["hentet"])-datetime.fromisoformat(x["tid"])).total_seconds()/60
-           for x in events if x.get("hentet")]
+           for x in events if x.get("hentet") and not x.get("observert")]
     universe={code for code,_,_,_ in UNIVERSE}
     covered={p["radarnavn"].get(k,{}).get("isin",k) for k in active} & universe
     p["radar"]=dict(kilder=status,tid=now.isoformat(),fungerer=sum(x["ok"] for x in status.values()),
@@ -180,7 +192,7 @@ def observe(p,now,prices,close):
     for x in p["hendelser"]:
         if x["mal"]=="Marked" or not x.get("hentet") or not x["poeng"]:
             continue
-        token=hashlib.sha256((x["mal"]+x["url"]).encode()).hexdigest()[:24]
+        token=x["id"]
         records.setdefault(token,dict(ticker=x["mal"],url=x["url"],signal=now.isoformat(),
                                       poeng=x["poeng"],resultat={}))
     for r in records.values():
@@ -246,6 +258,15 @@ def register(p,now,get,event,cache,status):
     status[label]=dict(ok=True,keys=covered)
 
 
+def spread_cost(state,start,prices):
+    from risiko import estimated_spread
+    cost=state.get("radar_spread",0)
+    for h in state["handler"][start:]:
+        q=prices[h["ticker"]]
+        cost+=estimated_spread(q)*h["antall"]*h["kurs"]/2
+    state["radar_spread"]=round(cost,4)
+
+
 def decisions(p,now,prices,control):
     signals={x["ticker"]:x["signal"] for x in p["signaler"]}
     for x in p["hendelser"]:
@@ -256,11 +277,58 @@ def decisions(p,now,prices,control):
         else:
             x["beslutning"]="Kun informasjon"
     comparable=bool(prices) and all(a["ticker"] in prices and a.get("tid")==prices[a["ticker"]]["tid"]
+                                    and (now.hour>=17 or now-datetime.fromisoformat(a["tid"])<=timedelta(minutes=35))
                                     for state in (p,control) for a in state["beholdning"])
     base=control["startverdi"]
-    diff=round(p["portefoljeverdi"]-control["portefoljeverdi"],2) if comparable else None
+    active=p["portefoljeverdi"]-base-p.get("radar_spread",0)
+    previous=control["portefoljeverdi"]-base-control.get("radar_spread",0)
+    diff=round(active-previous,2) if comparable else None
     p["radar"]["kontroll"]=dict(start=control["starttid"],differanse=diff,
-        radar=round(p["portefoljeverdi"]-base,2) if comparable else None,
-        tidligere=round(control["portefoljeverdi"]-base,2) if comparable else None)
+        radar=round(active,2) if comparable else None,
+        tidligere=round(previous,2) if comparable else None)
     if comparable:
         p.setdefault("radarhistorikk",{})[str(now.date())]=dict(p["radar"]["kontroll"],tid=now.isoformat())
+
+
+ACCOUNTS="https://data.brreg.no/regnskapsregisteret/regnskap/"
+
+
+def financials(data,org,now):
+    eligible=[]
+    for row in data:
+        period=row["regnskapsperiode"]
+        end=datetime.fromisoformat(period["tilDato"]).date()
+        days=(end-datetime.fromisoformat(period["fraDato"]).date()).days
+        if (row["virksomhet"]["organisasjonsnummer"]==org and row["valuta"]=="NOK"
+                and not row.get("avviklingsregnskap") and 360<=days<=370
+                and 0<(now.date()-end).days<=550):
+            eligible.append(row)
+    if not eligible:
+        return None
+    x=max(eligible,key=lambda r:(r["regnskapsperiode"]["tilDato"],r["regnskapstype"]=="KONSERN"))
+    result=x["resultatregnskapResultat"]["driftsresultat"]
+    facts=dict(omsetning=result["driftsinntekter"].get("sumDriftsinntekter"),
+               driftsresultat=result.get("driftsresultat"),eiendeler=x["eiendeler"].get("sumEiendeler"))
+    return dict(**facts,kilde=ACCOUNTS+org,verifisert=now.isoformat(),
+                periode=x["regnskapsperiode"]["tilDato"],type=x["regnskapstype"])
+
+
+def refresh_facts(p,now,get,errors):
+    # Én forespørsel per kjøring. Tidligere kjente tall beholdes ved kildefeil.
+    issuers=json.loads(Path(__file__).with_name("utstedere.json").read_text())
+    checked=p.setdefault("regnskap_sjekket",{})
+    held={a["ticker"] for a in p.get("beholdning",[])}
+    facts=p.setdefault("verifiserte_tall",{})
+    available=p.get("register",{}).get("enheter",{})
+    for org in sorted(available,key=lambda i:(issuers.get(i,{}).get("key") not in held,checked.get(i,""))):
+        if org not in issuers or (org in checked and now-datetime.fromisoformat(checked[org])<timedelta(days=30)):
+            continue
+        key=issuers[org]["key"]
+        try:
+            row=financials(json.loads(get(ACCOUNTS+org)),org,now)
+            if row and row.get("periode")!=facts.get(key,{}).get("periode"):
+                facts[key]=row
+            checked[org]=now.isoformat()
+        except Exception:
+            errors.append("Regnskapsregisteret · "+org)
+        break

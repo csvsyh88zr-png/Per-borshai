@@ -139,36 +139,59 @@ def issuer_feeds(p, now, get, errors, cache, status=None):
         return
     if status is None:
         status={}
-    for code, url in feeds.items():
-        keys = [k for k,v in p.get("radarnavn",p.get("navn",{})).items() if v.get("isin") == code]
-        if len(keys) != 1:
-            errors.append("IR · ukjent ISIN "+code)
+    urls={}
+    for code, configured in feeds.items():
+        for url in configured if isinstance(configured,list) else [configured]:
+            if isinstance(url,str):
+                urls.setdefault(url,set()).add(code)
+    names=p.get("radarnavn",p.get("navn",{}))
+    for i,(url,codes) in enumerate(urls.items()):
+        keys=[k for k,v in names.items() if v.get("isin") in codes]
+        if len(keys)!=1 or len(codes)!=1:
+            errors.append("IR · strømmen må tilhøre nøyaktig én ISIN")
             continue
-        key = keys[0]
-        status["IR "+code]=dict(ok=False,keys=[key])
+        key=keys[0]
+        code=next(iter(codes))
+        label=f"IR {code} · {i+1}"
+        status[label]=dict(ok=False,keys=[key])
         try:
-            origin = urlsplit(url)
-            if origin.scheme != "https" or not origin.hostname or origin.username:
+            origin=urlsplit(url)
+            if origin.scheme!="https" or not origin.hostname or origin.username or "newsweb" in url.lower():
                 raise ValueError
-            items = ET.fromstring(get(url)).findall("./channel/item")
-            if not items:
-                raise ValueError
+            provider=next((name for host,name in (("cision.com","Cision"),("globenewswire.com","GlobeNewswire"),
+                ("mfn.se","MFN")) if origin.hostname==host or origin.hostname.endswith("."+host)), "Utsteder")
+            root=ET.fromstring(get(url))
+            items=root.findall("./channel/item") or root.findall("{*}entry")
             valid=0
             for row in items[:50]:
-                link = row.findtext("link")
-                target = urlsplit(link)
-                if target.scheme != "https" or target.netloc != origin.netloc:
+                title=row.findtext("{*}title") or ""
+                anchor=row.find("{*}link")
+                if anchor is None or not title.strip():
                     continue
-                at = parsedate_to_datetime(row.findtext("pubDate"))
+                link=anchor.get("href") or anchor.text or ""
+                target=urlsplit(link)
+                if target.scheme!="https" or target.netloc!=origin.netloc:
+                    continue
+                try:
+                    stamp=row.findtext("pubDate")
+                    at=parsedate_to_datetime(stamp) if stamp else datetime.fromisoformat(
+                        row.findtext("{*}published") or row.findtext("{*}updated"))
+                    if not at.tzinfo or at>now:
+                        continue
+                except (ValueError,TypeError):
+                    continue
                 valid+=1
-                if not timedelta() <= now-at < timedelta(days=7):
+                if now-at>=timedelta(days=7):
                     continue
-                title = row.findtext("title") or ""
-                item = event(key,title,link,at,row.findtext("description") or "")
-                item.update(kilde="Utsteder · "+origin.hostname, hentet=now.isoformat())
-                cache[link] = item
-            status["IR "+code]["ok"]=valid>0
-        except Exception:
+                body=row.findtext("description") or row.findtext("{*}summary") or ""
+                item=event(key,title,link,at,html.unescape(re.sub("<[^>]*>"," ",body)))
+                item.update(kilde=provider+" · "+origin.hostname,hentet=now.isoformat())
+                cache[link]=item
+            if not valid:
+                raise ValueError
+            status[label]["ok"]=True
+        except Exception as exc:
+            status[label]["feil"]=str(getattr(exc,"code",type(exc).__name__))
             p["kildefeil"].append(key)
             errors.append("IR · sjekk kilde "+code)
 
@@ -204,6 +227,7 @@ def collect(p, now, get, errors):
         p["registerstopp"]=old_stops
         status["Brønnøysundregistrene"]=dict(ok=False,keys=[])
         errors.append("Brønnøysundregistrene · register utilgjengelig")
+    radar.refresh_facts(p,now,get,errors)
     p["kildefeil"] = []
     issuer_feeds(p, now, get, errors, cache,status)
     for key, cik in ISSUERS.items():
@@ -239,6 +263,8 @@ def collect(p, now, get, errors):
         if item["mal"] != "Marked" and DANGER.search(item["tittel"]):
             item["fare"] = True
     p["hendelser"] = weighted(cache.values(), now)
+    if "radarnavn" not in p:
+        p["radarnavn"]=p.get("navn",{})
     radar.coverage(p,now,status,p["hendelser"])
     return [x for x in p["hendelser"] if x["kilde"] not in (*radar.MACRO,"Brønnøysundregistrene")]
 

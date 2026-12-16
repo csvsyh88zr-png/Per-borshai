@@ -1,13 +1,11 @@
 name: NewsWeb tilkoblingstest
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/newsweb-test.yml'
 permissions:
   contents: read
 jobs:
   probe:
+    if: false  # Ingen tillatelse til automatisk innhenting
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

@@ -61,6 +61,11 @@ def guard(p, positions, now):
     return value, None
 
 
+def estimated_spread(q):
+    width=q["maks"]/q["min"]-1
+    return max(.003,width/math.sqrt(q["handler_i_fil"]),.005*min(1,500000/q["omsetning"]))
+
+
 def assess(p, key, q, move, points, previous, value, cash, fee, extra_fee=0, ceiling=4000):
     if any(e["mal"] == key and e.get("fare") for e in p.get("hendelser", [])):
         return 0, "Alvorlig selskapsrisiko", {}
@@ -84,7 +89,7 @@ def assess(p, key, q, move, points, previous, value, cash, fee, extra_fee=0, cei
     n = max(0, int((budget-fee(4000))/price))
     if not n:
         return 0, "Kontantreserve eller posisjonsgrense", {}
-    spread = max(.003, width/math.sqrt(q["handler_i_fil"]), .005*min(1,500000/q["omsetning"]))
+    spread = estimated_spread(q)
     expected = min(.04, g["moment"]/100)
     cost = round(price*n,2)
     net = cost*(expected-spread)-fee(cost)-fee(cost*(1+expected))-extra_fee
