@@ -18,7 +18,7 @@ Grunnlaget er Git-versjonene fra da3e81c til 7528953, inkludert handler, beholdn
 
 Beløpene følger avrunding av hver posisjonsverdi. Dagens bidrag for MEDI og TRMED regnes fra forrige slutt, ikke historisk inngang.
 
-* Kl. 10.50 solgte modellen MEDI og kjøpte HPUR etter 4,69 % oppgang. HPUR-kursen var fra 10.22, før MEDI-kursen kl. 10.33. Dette var samme simuleringsrunde. Kl. 15.22 ble TRMED solgt og EQVA kjøpt etter 4,14 % oppgang. Kontantene falt til henholdsvis 1,78 og 120,33 kr. Begge opprinnelige ordrestørrelsene bryter reservekravet. Kjøpene tapte samlet 390,04 kr inkludert kjøpskurtasje.
+* Kl. 10.50 solgte modellen MEDI og kjøpte HPUR etter 4,69 % oppgang. HPUR-kursen var fra 10.22, før MEDI-kursen kl. 10.33. Dette var samme simuleringsrunde. Den nye kontrollen avviser kjøpskurser fra før siste salg i runden. Kl. 15.22 ble TRMED solgt og EQVA kjøpt etter 4,14 % oppgang. Kontantene falt til henholdsvis 1,78 og 120,33 kr. Begge opprinnelige ordrestørrelsene bryter reservekravet. Kjøpene tapte samlet 390,04 kr inkludert kjøpskurtasje.
 * HPUR fikk stoppordre 12.30. Kursene 2,21, 2,16, 2,19 og 2,15 oversteg limit 2,1408, men var over 35 minutter gamle da de ble lest. Kl. 16.41 var kursen 2,11. NOM nådde 0,31 og utløste gevinstsikring 16.17 ved 0,2805, under limit 0,2945. Begge ordrene sto åpne. NRC ventet også på salg. EQVA var under stopp ved siste kontroll etter stengetid.
 * Porteføljen nådde 20 623,06 kl. 11.48 og falt 1 259,51 derfra. Kl. 16.17 var dagstapet 297,78 kr. Første registrerte brudd på 2 % kom etter stengetid kl. 16.41. Kjøpsstoppen alene ville derfor ikke ha hindret dagens kjøp.
 * Ingen selskapsmelding i siste logg forklarer kursfallene. NewsWeb var deaktivert og begge SEC-kildene meldte feil. Den svake negative markedsvekten fra Norges Bank bidro til NRC-ordren. Det finnes ikke belegg for å tilskrive tapene en bestemt restrukturering eller annen oversett melding.
@@ -37,7 +37,7 @@ Kveldsrapporten undersøker tapskjøp, åpne ordre og salg med over 35 minutters
 
 ## Verifikasjon
 
-Kjør `python -m unittest`, `node --check rapport.js` og med full Git-historikk `python historisk_kontroll.py`. 71 tester besto. Chromium viste den nye seksjonen uten horisontal overflyt ved 320, 375 og 430 piksler. PDF og JPEG ble generert lokalt med en testkopi av kveldsrapporten fra 15. desember og analyse fra den 16. Overskriften ble bekreftet i PDF.
+Kjør `python -m unittest`, `node --check rapport.js` og med full Git-historikk `python historisk_kontroll.py`. 72 tester besto. Chromium viste den nye seksjonen uten horisontal overflyt ved 320, 375 og 430 piksler. PDF og JPEG ble generert lokalt med en testkopi av kveldsrapporten fra 15. desember og analyse fra den 16. Overskriften ble bekreftet i PDF.
 
 | Dato | Ferske posisjonsobservasjoner | Gammel stopp nådd | Ny stopp nådd |
 |---|---:|---:|---:|

@@ -268,6 +268,7 @@ def process(p, now, prices, trade):
     previous_prices = p["kurser"].copy()
     day = now.date().isoformat()
     signals = []
+    latest_sale = None
     events = p.get("hendelser", [])
 
     def priority(key):
@@ -319,6 +320,8 @@ def process(p, now, prices, trade):
                 value, blocked = guard(p, positions, now)
                 if blocked:
                     reason = blocked
+                elif latest_sale and datetime.fromisoformat(stamp) < latest_sale:
+                    reason = "Kjøpskurs før siste salg"
                 elif len(positions) >= 5:
                     reason = "Fem posisjoner fylt"
                 else:
@@ -345,12 +348,11 @@ def process(p, now, prices, trade):
             count = positions[key]["antall"]
             basis = {}
             if action == "Salg":
+                latest_sale = max(latest_sale or datetime.fromisoformat(stamp), datetime.fromisoformat(stamp))
                 sold = positions.pop(key)
                 basis.update(inngang=sold["inngang"], ordre=sold["ordre"])
             cost = money(price*count)
             p["kontanter"] = money(p["kontanter"] - commission(cost) + (cost if action == "Salg" else -cost))
-            if action == "Kjøp":
-                guard(p, positions, now)
             p["handler"].append(dict(ticker=key, type=action, grunn=reason, detalj=detail,
                                      antall=count, kurtasje=commission(cost), kontroll=now.isoformat(), poeng=points,
                                      endring=change, kilder=sources, **basis, **q))

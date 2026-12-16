@@ -83,6 +83,17 @@ class Risk(unittest.TestCase):
         self.assertEqual(self.p["handler"][0]["kurs"],89)
         self.assertEqual(self.p["handler"][0]["ordre"]["limit"],88)
 
+    def test_sale_cannot_fund_earlier_print(self):
+        # Samme tidsrekkefølge som MEDI og HPUR 16. desember.
+        pending = dict(opprettet=self.stamp(45),limit=98,grunn="Stop-loss",
+                       kilder=[],poeng=0,endring=-3)
+        self.p.update(kontanter=16000,beholdning=[dict(ticker="NAS",antall=40,
+                      kurs=100,inngang=100,ordre=pending)])
+        sale = dict(kurs=99,siste_volum=100,tid=self.stamp(15))
+        process(self.p,self.now,{"EQNR":self.q,"NAS":sale},True)
+        self.assertEqual([h["type"] for h in self.p["handler"]],["Salg"])
+        self.assertIn("Kjøpskurs før siste salg",self.p["vurderinger"])
+
     def test_review(self):
         process(self.p,self.now,{"EQNR":self.q},True)
         self.assertEqual(len(self.p["handler"]),1)
