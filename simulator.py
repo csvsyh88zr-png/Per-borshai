@@ -8,6 +8,7 @@ from kilder import DNB, identities
 from copy import deepcopy
 import radar
 import forsok
+import offentlige
 from analyse import news_lists
 import csv
 import io
@@ -54,8 +55,11 @@ def previous(day):
 
 
 def fetch(url):
-    request = urllib.request.Request(url, headers={
+    data=offentlige.ted_body(datetime.now(OSLO).date()) if url==offentlige.TED else None
+    request = urllib.request.Request(url, data=data, headers={
         "User-Agent": "Per-BorsHai/1.0 github.com/csvsyh88zr-png/Per-borshai"})
+    if data:
+        request.add_header("Content-Type","application/json")
     with urllib.request.urlopen(request, timeout=35) as response:
         return response.read(32_000_000)
 

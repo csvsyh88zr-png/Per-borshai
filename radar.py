@@ -88,7 +88,7 @@ def rank(events, facts, prices):
         x["prioritet"]=bool(key!="Marked" and (important or danger) and x["aktualitet"]>=5/7)
         q = prices.get(key,{})
         reaction = x.get("reaksjon")
-        if q.get("forste_tid") and (datetime.fromisoformat(q["forste_tid"]) < datetime.fromisoformat(x["tid"])
+        if not x.get("datofelt") and q.get("forste_tid") and (datetime.fromisoformat(q["forste_tid"]) < datetime.fromisoformat(x["tid"])
                                    <= datetime.fromisoformat(q["tid"])) and q.get("forste",0)>0:
             reaction = round(100*(q["kurs"]/q["forste"]-1),2)
         priced = bool(weight and reaction is not None and reaction*(1 if weight>0 else -1)>=2)
@@ -105,6 +105,8 @@ def rank(events, facts, prices):
                  innpriset="Mulig" if priced else "Uavklart", reaksjon=reaction,
                  vurdering=", ".join(labels) or "Ingen entydig kursdriver",
                  retning="Positiv" if weight>0 else "Negativ" if weight<0 else "Nøytral")
+        if x.get("kun_radar"):
+            x["analysevekt"],x["poeng"]=x["poeng"],0
         if unclear:
             x["vurdering"]+=" · forbehold eller motstridende signaler"
         if rel:
@@ -220,10 +222,11 @@ def coverage(p,now,status,events):
             continue
         seen.add(identity)
         delay=(received-stamp).total_seconds()/60
-        delays.append(delay)
+        if not event.get("datofelt"):
+            delays.append(delay)
         row["antall"]+=1
         if "siste" not in row or stamp>datetime.fromisoformat(row["siste"]):
-            row.update(siste=event["tid"],hentet=event["hentet"],forsinkelse=round(delay,1),
+            row.update(siste=event["tid"],hentet=event["hentet"],datofelt=event.get("datofelt"),forsinkelse=None if event.get("datofelt") else round(delay,1),
                        kilde=event["kilde"],url=event["url"])
     active=sorted(code for code,x in companies.items() if x["antall"])
     p["radar"]=dict(kilder=status,tid=now.isoformat(),fungerer=sum(x["ok"] for x in status.values()),
@@ -244,11 +247,11 @@ def due(start,n,close):
 def observe(p,now,prices,close):
     records=p.setdefault("radarlogg",{})
     for x in p["hendelser"]:
-        if x["mal"]=="Marked" or not x.get("hentet") or not x["poeng"]:
+        if x["mal"]=="Marked" or not x.get("hentet") or not x.get("analysevekt",x["poeng"]):
             continue
         token=x["id"]
         records.setdefault(token,dict(ticker=x["mal"],url=x["url"],signal=now.isoformat(),
-                                      poeng=x["poeng"],resultat={}))
+                                      poeng=x.get("analysevekt",x["poeng"]),resultat={}))
     for r in records.values():
         if len(r["resultat"])==4:
             continue

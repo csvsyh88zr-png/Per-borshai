@@ -16,4 +16,3 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: python3 undersok.py
-      - run: python3 tilbakeblikk.py
