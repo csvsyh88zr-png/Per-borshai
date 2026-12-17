@@ -4,7 +4,7 @@
   "kontanter": 11816.97,
   "avkastning": -1.815,
   "dagens_resultat": 273.43,
-  "sist_oppdatert": "17.12.2026 16:40",
+  "sist_oppdatert": "17.12.2026 18:05",
   "beholdning": [
     {
       "ticker": "NO0013162693",
@@ -59,7 +59,8 @@
         "justert": "2026-12-17T10:47:14.603753+01:00"
       },
       "dagsendringer": {
-        "2026-12-16": -7.894736842105255
+        "2026-12-16": -7.894736842105255,
+        "2026-12-17": 2.857142857142869
       },
       "isin": "NO0013162693",
       "siste_volum": 2933.0,
@@ -79,7 +80,10 @@
       "salgslimit": 1.8096,
       "glidende": false,
       "isin": "NO0010708605",
-      "siste_volum": 21.0
+      "siste_volum": 21.0,
+      "dagsendringer": {
+        "2026-12-17": 3.835616438356171
+      }
     }
   ],
   "handler": [
@@ -825,10 +829,15 @@
     [
       "2026-12-17T16:40:33.609216+01:00",
       19636.98
+    ],
+    [
+      "2026-12-17T18:05:37.580610+01:00",
+      19636.98
     ]
   ],
   "arkiv": [
     "2026-12-17-morgen.json",
+    "2026-12-17-kveld.json",
     "2026-12-16-morgen.json",
     "2026-12-16-kveld.json",
     "2026-12-15-morgen.json",
@@ -919,27 +928,27 @@
     },
     "NO0003021909": {
       "isin": "NO0003021909",
-      "siste_volum": 3357.0,
+      "siste_volum": 3793.0,
       "kurs": 6.8,
-      "tid": "2026-12-17T16:25:11.759543+01:00",
-      "forste": 6.76,
-      "forste_tid": "2026-12-17T15:32:52.789538+01:00"
+      "tid": "2026-12-17T16:26:33.689934+01:00",
+      "forste": 6.73,
+      "forste_tid": "2026-12-17T09:00:24.319306+01:00"
     },
     "NO0010159684": {
       "isin": "NO0010159684",
-      "siste_volum": 63.0,
+      "siste_volum": 26.0,
       "kurs": 341.0,
-      "tid": "2026-12-17T16:25:10.948113+01:00",
-      "forste": 341.0,
-      "forste_tid": "2026-12-17T15:34:35.200338+01:00"
+      "tid": "2026-12-17T16:28:06.666641+01:00",
+      "forste": 350.0,
+      "forste_tid": "2026-12-17T09:00:22.626518+01:00"
     },
     "NO0010736879": {
       "isin": "NO0010736879",
-      "siste_volum": 257.0,
+      "siste_volum": 8.0,
       "kurs": 226.4,
-      "tid": "2026-12-17T16:25:07.701565+01:00",
-      "forste": 225.2,
-      "forste_tid": "2026-12-17T15:30:27.867243+01:00"
+      "tid": "2026-12-17T16:27:56.195978+01:00",
+      "forste": 229.8,
+      "forste_tid": "2026-12-17T09:00:26.219597+01:00"
     },
     "NO0006000801": {
       "isin": "NO0006000801",
@@ -951,11 +960,11 @@
     },
     "NO0012555459": {
       "isin": "NO0012555459",
-      "siste_volum": 34.0,
+      "siste_volum": 2.0,
       "kurs": 159.6,
-      "tid": "2026-12-17T16:25:11.601222+01:00",
-      "forste": 159.0,
-      "forste_tid": "2026-12-17T15:31:10.537223+01:00"
+      "tid": "2026-12-17T16:28:52.718348+01:00",
+      "forste": 157.0,
+      "forste_tid": "2026-12-17T09:00:17.436039+01:00"
     },
     "NO0004913609": {
       "isin": "NO0004913609",
@@ -967,11 +976,11 @@
     },
     "NO0010208051": {
       "isin": "NO0010208051",
-      "siste_volum": 2580.0,
+      "siste_volum": 7.0,
       "kurs": 384.4,
-      "tid": "2026-12-17T16:25:19.558609+01:00",
-      "forste": 385.8,
-      "forste_tid": "2026-12-17T15:26:13.887567+01:00"
+      "tid": "2026-12-17T16:27:56.197305+01:00",
+      "forste": 388.0,
+      "forste_tid": "2026-12-17T09:00:15.772347+01:00"
     },
     "DK0060520450": {
       "isin": "DK0060520450",
@@ -1007,27 +1016,27 @@
     },
     "NO0010063308": {
       "isin": "NO0010063308",
-      "siste_volum": 396.0,
+      "siste_volum": 180.0,
       "kurs": 135.8,
-      "tid": "2026-12-17T16:25:26.158149+01:00",
-      "forste": 135.7,
-      "forste_tid": "2026-12-17T15:28:31.405701+01:00"
+      "tid": "2026-12-17T16:29:03.997093+01:00",
+      "forste": 136.0,
+      "forste_tid": "2026-12-17T09:00:01.029935+01:00"
     },
     "EQNR": {
       "isin": "NO0010096985",
-      "siste_volum": 55.0,
+      "siste_volum": 100.0,
       "kurs": 368.0,
-      "tid": "2026-12-17T16:25:03.894051+01:00",
-      "forste": 367.1,
-      "forste_tid": "2026-12-17T15:26:15.687734+01:00"
+      "tid": "2026-12-17T16:29:54.850370+01:00",
+      "forste": 363.6,
+      "forste_tid": "2026-12-17T09:00:27.337701+01:00"
     },
     "NO0013119255": {
       "isin": "NO0013119255",
-      "siste_volum": 3.0,
+      "siste_volum": 697.0,
       "kurs": 1.55,
-      "tid": "2026-12-17T16:25:11.539265+01:00",
-      "forste": 1.54,
-      "forste_tid": "2026-12-17T15:54:09.190797+01:00"
+      "tid": "2026-12-17T16:28:25.661528+01:00",
+      "forste": 1.405,
+      "forste_tid": "2026-12-17T09:34:54.030527+01:00"
     },
     "NO0010833262": {
       "isin": "NO0010833262",
@@ -1047,19 +1056,19 @@
     },
     "BMG0670A1099": {
       "isin": "BMG0670A1099",
-      "siste_volum": 7564.0,
+      "siste_volum": 6499.0,
       "kurs": 17.37,
-      "tid": "2026-12-17T16:25:25.346423+01:00",
-      "forste": 17.35,
-      "forste_tid": "2026-12-17T15:29:29.297674+01:00"
+      "tid": "2026-12-17T16:26:23.781721+01:00",
+      "forste": 17.61,
+      "forste_tid": "2026-12-17T09:00:21.565178+01:00"
     },
     "BMG9156K1018": {
       "isin": "BMG9156K1018",
-      "siste_volum": 1442.0,
+      "siste_volum": 11.0,
       "kurs": 14.2,
-      "tid": "2026-12-17T16:25:24.739659+01:00",
-      "forste": 13.59,
-      "forste_tid": "2026-12-17T15:25:46.052544+01:00"
+      "tid": "2026-12-17T16:29:36.336745+01:00",
+      "forste": 16.55,
+      "forste_tid": "2026-12-17T09:00:16.934949+01:00"
     },
     "NO0011082075": {
       "isin": "NO0011082075",
@@ -1071,27 +1080,27 @@
     },
     "NO0012851874": {
       "isin": "NO0012851874",
-      "siste_volum": 425.0,
+      "siste_volum": 200.0,
       "kurs": 141.0,
-      "tid": "2026-12-17T16:25:26.909630+01:00",
-      "forste": 140.5,
-      "forste_tid": "2026-12-17T15:27:00.948846+01:00"
+      "tid": "2026-12-17T16:28:59.721644+01:00",
+      "forste": 139.9,
+      "forste_tid": "2026-12-17T09:00:10.228073+01:00"
     },
     "NAS": {
       "isin": "NO0010196140",
-      "siste_volum": 4268.0,
+      "siste_volum": 1000.0,
       "kurs": 14.1,
-      "tid": "2026-12-17T16:25:06.410186+01:00",
-      "forste": 14.075,
-      "forste_tid": "2026-12-17T15:26:06.909013+01:00"
+      "tid": "2026-12-17T16:26:31.004382+01:00",
+      "forste": 14.1,
+      "forste_tid": "2026-12-17T09:00:27.464493+01:00"
     },
     "NO0010715394": {
       "isin": "NO0010715394",
-      "siste_volum": 42.0,
+      "siste_volum": 59.0,
       "kurs": 7.92,
-      "tid": "2026-12-17T16:25:19.865800+01:00",
-      "forste": 7.92,
-      "forste_tid": "2026-12-17T16:25:19.865800+01:00"
+      "tid": "2026-12-17T16:27:21.812771+01:00",
+      "forste": 8.4,
+      "forste_tid": "2026-12-17T09:00:06.591217+01:00"
     },
     "NL0015000GX8": {
       "isin": "NL0015000GX8",
@@ -1199,27 +1208,27 @@
     },
     "AKRBP": {
       "isin": "NO0010345853",
-      "siste_volum": 245.0,
+      "siste_volum": 6.0,
       "kurs": 297.1,
-      "tid": "2026-12-17T16:25:22.781009+01:00",
-      "forste": 295.2,
-      "forste_tid": "2026-12-17T15:26:15.687633+01:00"
+      "tid": "2026-12-17T16:27:47.143549+01:00",
+      "forste": 293.0,
+      "forste_tid": "2026-12-17T09:00:05.501174+01:00"
     },
     "NO0013597419": {
       "isin": "NO0013597419",
-      "siste_volum": 63.0,
+      "siste_volum": 87.0,
       "kurs": 111.0,
-      "tid": "2026-12-17T16:25:00.219961+01:00",
+      "tid": "2026-12-17T16:25:59.429297+01:00",
       "forste": 111.0,
-      "forste_tid": "2026-12-17T15:38:23.262820+01:00"
+      "forste_tid": "2026-12-17T09:00:07.331796+01:00"
     },
     "DNB": {
       "isin": "NO0010161896",
-      "siste_volum": 11.0,
+      "siste_volum": 51.0,
       "kurs": 310.5,
-      "tid": "2026-12-17T16:25:09.681333+01:00",
-      "forste": 311.2,
-      "forste_tid": "2026-12-17T15:25:53.730034+01:00"
+      "tid": "2026-12-17T16:29:38.049787+01:00",
+      "forste": 310.4,
+      "forste_tid": "2026-12-17T09:00:01.090076+01:00"
     },
     "NO0010735343": {
       "isin": "NO0010735343",
@@ -1319,27 +1328,27 @@
     },
     "VAR": {
       "isin": "NO0011202772",
-      "siste_volum": 5000.0,
+      "siste_volum": 41.0,
       "kurs": 42.55,
-      "tid": "2026-12-17T16:25:14.824667+01:00",
-      "forste": 42.66,
-      "forste_tid": "2026-12-17T15:26:02.415635+01:00"
+      "tid": "2026-12-17T16:27:56.196834+01:00",
+      "forste": 42.35,
+      "forste_tid": "2026-12-17T09:00:09.355049+01:00"
     },
     "NO0013033795": {
       "isin": "NO0013033795",
-      "siste_volum": 4.0,
+      "siste_volum": 1304.0,
       "kurs": 8.85,
-      "tid": "2026-12-17T16:25:05.076349+01:00",
-      "forste": 8.95,
-      "forste_tid": "2026-12-17T15:29:09.645573+01:00"
+      "tid": "2026-12-17T16:26:33.158733+01:00",
+      "forste": 8.96,
+      "forste_tid": "2026-12-17T09:00:13.143998+01:00"
     },
     "FRO": {
       "isin": "CY0200352116",
-      "siste_volum": 1506.0,
+      "siste_volum": 6.0,
       "kurs": 449.4,
-      "tid": "2026-12-17T16:25:26.129289+01:00",
-      "forste": 448.7,
-      "forste_tid": "2026-12-17T15:27:05.393642+01:00"
+      "tid": "2026-12-17T16:29:11.568189+01:00",
+      "forste": 438.0,
+      "forste_tid": "2026-12-17T09:00:20.417978+01:00"
     },
     "NO0012535832": {
       "isin": "NO0012535832",
@@ -1367,11 +1376,11 @@
     },
     "SGXZ53070850": {
       "isin": "SGXZ53070850",
-      "siste_volum": 502.0,
+      "siste_volum": 1846.0,
       "kurs": 81.95,
-      "tid": "2026-12-17T16:25:27.330476+01:00",
-      "forste": 80.5,
-      "forste_tid": "2026-12-17T15:26:55.392269+01:00"
+      "tid": "2026-12-17T16:29:07.830309+01:00",
+      "forste": 80.0,
+      "forste_tid": "2026-12-17T09:00:16.851185+01:00"
     },
     "NO0013219535": {
       "isin": "NO0013219535",
@@ -1399,11 +1408,11 @@
     },
     "NO0013573014": {
       "isin": "NO0013573014",
-      "siste_volum": 1.0,
+      "siste_volum": 48.0,
       "kurs": 101.4,
-      "tid": "2026-12-17T16:25:26.458708+01:00",
-      "forste": 100.4,
-      "forste_tid": "2026-12-17T15:40:57.129646+01:00"
+      "tid": "2026-12-17T16:29:38.224789+01:00",
+      "forste": 102.2,
+      "forste_tid": "2026-12-17T09:00:05.140395+01:00"
     },
     "NO0003049405": {
       "isin": "NO0003049405",
@@ -1431,11 +1440,11 @@
     },
     "NO0013536151": {
       "isin": "NO0013536151",
-      "siste_volum": 1.0,
+      "siste_volum": 8.0,
       "kurs": 381.0,
-      "tid": "2026-12-17T16:25:12.370963+01:00",
-      "forste": 381.0,
-      "forste_tid": "2026-12-17T15:26:04.964197+01:00"
+      "tid": "2026-12-17T16:29:01.163363+01:00",
+      "forste": 392.0,
+      "forste_tid": "2026-12-17T09:00:04.085863+01:00"
     },
     "BMG6904D1083": {
       "isin": "BMG6904D1083",
@@ -1447,11 +1456,11 @@
     },
     "NO0010582521": {
       "isin": "NO0010582521",
-      "siste_volum": 514.0,
+      "siste_volum": 8.0,
       "kurs": 285.0,
-      "tid": "2026-12-17T16:25:26.298382+01:00",
-      "forste": 285.0,
-      "forste_tid": "2026-12-17T15:30:00.305264+01:00"
+      "tid": "2026-12-17T16:27:56.190514+01:00",
+      "forste": 285.8,
+      "forste_tid": "2026-12-17T09:00:10.922604+01:00"
     },
     "NO0010892094": {
       "isin": "NO0010892094",
@@ -1471,11 +1480,11 @@
     },
     "MOWI": {
       "isin": "NO0003054108",
-      "siste_volum": 298.0,
+      "siste_volum": 459.0,
       "kurs": 219.2,
-      "tid": "2026-12-17T16:25:16.327033+01:00",
-      "forste": 218.8,
-      "forste_tid": "2026-12-17T15:27:38.506933+01:00"
+      "tid": "2026-12-17T16:27:07.454577+01:00",
+      "forste": 217.4,
+      "forste_tid": "2026-12-17T09:00:08.527416+01:00"
     },
     "NO0010840515": {
       "isin": "NO0010840515",
@@ -1487,27 +1496,27 @@
     },
     "NO0013647693": {
       "isin": "NO0013647693",
-      "siste_volum": 1.0,
+      "siste_volum": 30.0,
       "kurs": 17.1,
-      "tid": "2026-12-17T16:25:09.596702+01:00",
-      "forste": 17.0,
-      "forste_tid": "2026-12-17T15:26:10.773307+01:00"
+      "tid": "2026-12-17T16:28:18.937467+01:00",
+      "forste": 17.5,
+      "forste_tid": "2026-12-17T09:00:27.838812+01:00"
     },
     "NO0010597883": {
       "isin": "NO0010597883",
-      "siste_volum": 1961.0,
+      "siste_volum": 18036.0,
       "kurs": 3.22,
-      "tid": "2026-12-17T16:25:14.854709+01:00",
-      "forste": 3.195,
-      "forste_tid": "2026-12-17T15:25:40.060722+01:00"
+      "tid": "2026-12-17T16:27:30.786475+01:00",
+      "forste": 3.25,
+      "forste_tid": "2026-12-17T09:00:27.935338+01:00"
     },
     "NHY": {
       "isin": "NO0005052605",
-      "siste_volum": 10117.0,
+      "siste_volum": 58.0,
       "kurs": 65.16,
-      "tid": "2026-12-17T16:25:09.639360+01:00",
-      "forste": 65.4,
-      "forste_tid": "2026-12-17T15:25:40.390905+01:00"
+      "tid": "2026-12-17T16:27:56.194560+01:00",
+      "forste": 66.0,
+      "forste_tid": "2026-12-17T09:00:28.860970+01:00"
     },
     "NO0013135368": {
       "isin": "NO0013135368",
@@ -1519,11 +1528,11 @@
     },
     "NO0003078800": {
       "isin": "NO0003078800",
-      "siste_volum": 81.0,
+      "siste_volum": 985.0,
       "kurs": 142.3,
-      "tid": "2026-12-17T16:25:00.903591+01:00",
-      "forste": 142.3,
-      "forste_tid": "2026-12-17T15:26:28.655253+01:00"
+      "tid": "2026-12-17T16:26:43.810780+01:00",
+      "forste": 138.4,
+      "forste_tid": "2026-12-17T09:00:17.185712+01:00"
     },
     "BMG6716L1081": {
       "isin": "BMG6716L1081",
@@ -1535,11 +1544,11 @@
     },
     "NO0011016040": {
       "isin": "NO0011016040",
-      "siste_volum": 934.0,
+      "siste_volum": 3661.0,
       "kurs": 6.68,
-      "tid": "2026-12-17T16:25:08.433150+01:00",
-      "forste": 6.8,
-      "forste_tid": "2026-12-17T16:18:00.591282+01:00"
+      "tid": "2026-12-17T16:25:44.767085+01:00",
+      "forste": 6.88,
+      "forste_tid": "2026-12-17T09:13:10.645309+01:00"
     },
     "BMG1466R1732": {
       "isin": "BMG1466R1732",
@@ -1607,11 +1616,11 @@
     },
     "BMG0702P1086": {
       "isin": "BMG0702P1086",
-      "siste_volum": 1.0,
+      "siste_volum": 3056.0,
       "kurs": 49.7,
-      "tid": "2026-12-17T16:25:20.430463+01:00",
-      "forste": 49.95,
-      "forste_tid": "2026-12-17T15:26:17.886076+01:00"
+      "tid": "2026-12-17T16:27:20.377475+01:00",
+      "forste": 48.05,
+      "forste_tid": "2026-12-17T09:00:27.327675+01:00"
     },
     "BMG850801025": {
       "isin": "BMG850801025",
@@ -1647,19 +1656,19 @@
     },
     "NO0006000900": {
       "isin": "NO0006000900",
-      "siste_volum": 38.0,
+      "siste_volum": 6.0,
       "kurs": 202.0,
-      "tid": "2026-12-17T16:25:18.032120+01:00",
-      "forste": 201.8,
-      "forste_tid": "2026-12-17T15:25:40.649447+01:00"
+      "tid": "2026-12-17T16:27:56.195923+01:00",
+      "forste": 200.0,
+      "forste_tid": "2026-12-17T09:00:06.109917+01:00"
     },
     "NO0010234552": {
       "isin": "NO0010234552",
-      "siste_volum": 1.0,
+      "siste_volum": 3.0,
       "kurs": 993.0,
-      "tid": "2026-12-17T16:25:26.693046+01:00",
-      "forste": 982.0,
-      "forste_tid": "2026-12-17T15:29:32.034319+01:00"
+      "tid": "2026-12-17T16:25:48.048489+01:00",
+      "forste": 977.0,
+      "forste_tid": "2026-12-17T09:00:05.979617+01:00"
     },
     "NO0010840507": {
       "isin": "NO0010840507",
@@ -1767,19 +1776,19 @@
     },
     "KIT": {
       "isin": "NO0003079709",
-      "siste_volum": 338.0,
+      "siste_volum": 2.0,
       "kurs": 93.3,
-      "tid": "2026-12-17T16:25:28.082174+01:00",
-      "forste": 93.35,
-      "forste_tid": "2026-12-17T15:25:49.187224+01:00"
+      "tid": "2026-12-17T16:29:01.906965+01:00",
+      "forste": 95.3,
+      "forste_tid": "2026-12-17T09:00:14.189342+01:00"
     },
     "STB": {
       "isin": "NO0003053605",
       "siste_volum": 35.0,
       "kurs": 199.3,
-      "tid": "2026-12-17T16:25:13.994000+01:00",
-      "forste": 199.0,
-      "forste_tid": "2026-12-17T15:27:42.496488+01:00"
+      "tid": "2026-12-17T16:26:16.320710+01:00",
+      "forste": 197.1,
+      "forste_tid": "2026-12-17T09:00:08.905462+01:00"
     },
     "NO0010708068": {
       "isin": "NO0010708068",
@@ -1815,11 +1824,11 @@
     },
     "NO0010861990": {
       "isin": "NO0010861990",
-      "siste_volum": 5100.0,
+      "siste_volum": 18161.0,
       "kurs": 4.46,
-      "tid": "2026-12-17T16:25:08.783826+01:00",
-      "forste": 4.485,
-      "forste_tid": "2026-12-17T15:29:51.198552+01:00"
+      "tid": "2026-12-17T16:29:19.498313+01:00",
+      "forste": 4.4,
+      "forste_tid": "2026-12-17T09:00:15.278137+01:00"
     },
     "NO0010564701": {
       "isin": "NO0010564701",
@@ -1831,27 +1840,27 @@
     },
     "CY0101162119": {
       "isin": "CY0101162119",
-      "siste_volum": 409.0,
+      "siste_volum": 2811.0,
       "kurs": 6.63,
-      "tid": "2026-12-17T16:25:20.566159+01:00",
-      "forste": 6.59,
-      "forste_tid": "2026-12-17T15:25:39.990362+01:00"
+      "tid": "2026-12-17T16:25:44.346800+01:00",
+      "forste": 6.4,
+      "forste_tid": "2026-12-17T09:00:21.535104+01:00"
     },
     "ORK": {
       "isin": "NO0003733800",
-      "siste_volum": 3697.0,
+      "siste_volum": 1500.0,
       "kurs": 109.4,
-      "tid": "2026-12-17T16:25:09.745933+01:00",
-      "forste": 109.9,
-      "forste_tid": "2026-12-17T15:26:26.293268+01:00"
+      "tid": "2026-12-17T16:29:47.376452+01:00",
+      "forste": 109.2,
+      "forste_tid": "2026-12-17T09:00:29.988626+01:00"
     },
     "NO0010631567": {
       "isin": "NO0010631567",
-      "siste_volum": 884.0,
+      "siste_volum": 100.0,
       "kurs": 221.0,
-      "tid": "2026-12-17T16:25:03.874000+01:00",
+      "tid": "2026-12-17T16:27:27.027221+01:00",
       "forste": 220.5,
-      "forste_tid": "2026-12-17T15:28:06.158886+01:00"
+      "forste_tid": "2026-12-17T09:00:04.447026+01:00"
     },
     "CA74836K1003": {
       "isin": "CA74836K1003",
@@ -1903,11 +1912,11 @@
     },
     "NO0010713936": {
       "isin": "NO0010713936",
-      "siste_volum": 7.0,
+      "siste_volum": 719.0,
       "kurs": 71.6,
-      "tid": "2026-12-17T16:25:25.962335+01:00",
-      "forste": 71.6,
-      "forste_tid": "2026-12-17T15:28:11.028530+01:00"
+      "tid": "2026-12-17T16:28:49.114320+01:00",
+      "forste": 69.9,
+      "forste_tid": "2026-12-17T09:00:15.972797+01:00"
     },
     "NO0010861115": {
       "isin": "NO0010861115",
@@ -1919,19 +1928,19 @@
     },
     "BE0003816338": {
       "isin": "BE0003816338",
-      "siste_volum": 581.0,
+      "siste_volum": 24.0,
       "kurs": 188.4,
-      "tid": "2026-12-17T16:25:30.378243+01:00",
-      "forste": 187.2,
-      "forste_tid": "2026-12-17T15:28:11.683124+01:00"
+      "tid": "2026-12-17T16:25:56.358132+01:00",
+      "forste": 182.0,
+      "forste_tid": "2026-12-17T09:00:04.437068+01:00"
     },
     "LU0075646355": {
       "isin": "LU0075646355",
-      "siste_volum": 424.0,
+      "siste_volum": 1056.0,
       "kurs": 382.8,
-      "tid": "2026-12-17T16:25:12.260358+01:00",
-      "forste": 382.4,
-      "forste_tid": "2026-12-17T15:25:59.510523+01:00"
+      "tid": "2026-12-17T16:26:43.954582+01:00",
+      "forste": 379.4,
+      "forste_tid": "2026-12-17T09:00:18.139425+01:00"
     },
     "NO0006390400": {
       "isin": "NO0006390400",
@@ -1951,11 +1960,11 @@
     },
     "NO0013325506": {
       "isin": "NO0013325506",
-      "siste_volum": 435.0,
+      "siste_volum": 604.0,
       "kurs": 29.45,
-      "tid": "2026-12-17T16:25:11.048256+01:00",
-      "forste": 29.6,
-      "forste_tid": "2026-12-17T15:28:05.057491+01:00"
+      "tid": "2026-12-17T16:27:14.194391+01:00",
+      "forste": 29.9,
+      "forste_tid": "2026-12-17T09:00:06.590906+01:00"
     },
     "NO0006390301": {
       "isin": "NO0006390301",
@@ -1983,11 +1992,11 @@
     },
     "NO0010571680": {
       "isin": "NO0010571680",
-      "siste_volum": 233.0,
+      "siste_volum": 17500.0,
       "kurs": 165.0,
-      "tid": "2026-12-17T16:25:18.419995+01:00",
-      "forste": 163.9,
-      "forste_tid": "2026-12-17T15:30:00.365884+01:00"
+      "tid": "2026-12-17T16:29:34.536064+01:00",
+      "forste": 163.0,
+      "forste_tid": "2026-12-17T09:00:09.279071+01:00"
     },
     "NO0006001007": {
       "isin": "NO0006001007",
@@ -1999,11 +2008,11 @@
     },
     "FO0000000179": {
       "isin": "FO0000000179",
-      "siste_volum": 42.0,
+      "siste_volum": 500.0,
       "kurs": 397.2,
-      "tid": "2026-12-17T16:25:24.546020+01:00",
-      "forste": 396.0,
-      "forste_tid": "2026-12-17T15:25:59.753927+01:00"
+      "tid": "2026-12-17T16:26:06.337081+01:00",
+      "forste": 395.2,
+      "forste_tid": "2026-12-17T09:00:19.791250+01:00"
     },
     "NO0010791353": {
       "isin": "NO0010791353",
@@ -2039,11 +2048,11 @@
     },
     "NO0012916131": {
       "isin": "NO0012916131",
-      "siste_volum": 6701.0,
+      "siste_volum": 3273.0,
       "kurs": 2.17,
-      "tid": "2026-12-17T16:25:03.453000+01:00",
-      "forste": 2.15,
-      "forste_tid": "2026-12-17T15:27:38.954821+01:00"
+      "tid": "2026-12-17T16:26:53.774689+01:00",
+      "forste": 2.31,
+      "forste_tid": "2026-12-17T09:00:26.890803+01:00"
     },
     "NO0010863285": {
       "isin": "NO0010863285",
@@ -2087,19 +2096,19 @@
     },
     "NO0010714785": {
       "isin": "NO0010714785",
-      "siste_volum": 1267.0,
+      "siste_volum": 15.0,
       "kurs": 3.07,
-      "tid": "2026-12-17T16:25:11.127105+01:00",
-      "forste": 2.98,
-      "forste_tid": "2026-12-17T15:25:42.819237+01:00"
+      "tid": "2026-12-17T16:29:01.315293+01:00",
+      "forste": 2.64,
+      "forste_tid": "2026-12-17T09:00:08.606464+01:00"
     },
     "NO0003055501": {
       "isin": "NO0003055501",
-      "siste_volum": 23.0,
+      "siste_volum": 15.0,
       "kurs": 187.6,
-      "tid": "2026-12-17T16:25:28.908595+01:00",
-      "forste": 185.7,
-      "forste_tid": "2026-12-17T15:27:04.401735+01:00"
+      "tid": "2026-12-17T16:27:18.296828+01:00",
+      "forste": 188.0,
+      "forste_tid": "2026-12-17T09:00:25.624003+01:00"
     },
     "NO0010187032": {
       "isin": "NO0010187032",
@@ -2111,11 +2120,11 @@
     },
     "NO0013186460": {
       "isin": "NO0013186460",
-      "siste_volum": 1.0,
+      "siste_volum": 10375.0,
       "kurs": 0.46,
-      "tid": "2026-12-17T16:25:20.991646+01:00",
-      "forste": 0.46,
-      "forste_tid": "2026-12-17T15:25:42.950594+01:00"
+      "tid": "2026-12-17T16:25:53.549945+01:00",
+      "forste": 0.44,
+      "forste_tid": "2026-12-17T09:00:14.459541+01:00"
     },
     "CY0102630916": {
       "isin": "CY0102630916",
@@ -2207,11 +2216,11 @@
     },
     "NO0013721613": {
       "isin": "NO0013721613",
-      "siste_volum": 39.0,
+      "siste_volum": 2507.0,
       "kurs": 6.5,
-      "tid": "2026-12-17T16:25:20.403976+01:00",
-      "forste": 6.5,
-      "forste_tid": "2026-12-17T15:53:55.337633+01:00"
+      "tid": "2026-12-17T16:29:58.298432+01:00",
+      "forste": 6.94,
+      "forste_tid": "2026-12-17T09:32:18.193380+01:00"
     },
     "NO0010572589": {
       "isin": "NO0010572589",
@@ -2899,8 +2908,8 @@
       "observert": true,
       "hentet": "2026-12-17T09:33:45.986866+01:00",
       "reaksjon": null,
-      "aktualitet": 0.9577,
-      "poeng": -2.873,
+      "aktualitet": 0.9492,
+      "poeng": -2.848,
       "prioritet": true,
       "betydning": 95,
       "relativ": {},
@@ -2928,8 +2937,8 @@
       "observert": true,
       "hentet": "2026-12-17T09:33:45.986866+01:00",
       "reaksjon": null,
-      "aktualitet": 0.9577,
-      "poeng": -2.873,
+      "aktualitet": 0.9492,
+      "poeng": -2.848,
       "prioritet": true,
       "betydning": 95,
       "relativ": {},
@@ -2961,7 +2970,7 @@
       "treff": [],
       "hentet": "2026-12-17T14:45:00.603759+01:00",
       "reaksjon": null,
-      "aktualitet": 0.9856,
+      "aktualitet": 0.9771,
       "poeng": 0.0,
       "prioritet": false,
       "betydning": 35,
@@ -2994,7 +3003,7 @@
       "treff": [],
       "hentet": "2026-12-17T10:47:14.603753+01:00",
       "reaksjon": null,
-      "aktualitet": 0.9603,
+      "aktualitet": 0.9518,
       "poeng": 0.0,
       "prioritet": false,
       "betydning": 35,
@@ -3027,7 +3036,7 @@
       "treff": [],
       "hentet": "2026-12-17T09:33:45.986866+01:00",
       "reaksjon": null,
-      "aktualitet": 0.8055,
+      "aktualitet": 0.7971,
       "poeng": 0.0,
       "prioritet": false,
       "betydning": 35,
@@ -3055,7 +3064,7 @@
       "treff": [],
       "hentet": "2026-12-17T09:33:45.986866+01:00",
       "reaksjon": null,
-      "aktualitet": 0.8055,
+      "aktualitet": 0.7971,
       "poeng": 0.0,
       "prioritet": false,
       "betydning": 10,
@@ -3090,8 +3099,8 @@
       "varsel": "9ee6cad790f5d6fc6b06ac9e",
       "hentet": "2026-12-17T09:33:45.986866+01:00",
       "reaksjon": null,
-      "aktualitet": 0.6649,
-      "poeng": 1.13,
+      "aktualitet": 0.6565,
+      "poeng": 1.116,
       "prioritet": false,
       "betydning": 65,
       "relativ": {},
@@ -3118,7 +3127,7 @@
       "treff": [],
       "hentet": "2026-12-17T09:33:45.986866+01:00",
       "reaksjon": null,
-      "aktualitet": 0.5773,
+      "aktualitet": 0.5689,
       "poeng": 0.0,
       "prioritet": false,
       "betydning": 10,
@@ -3146,7 +3155,7 @@
       "treff": [],
       "hentet": "2026-12-17T09:33:45.986866+01:00",
       "reaksjon": null,
-      "aktualitet": 0.5674,
+      "aktualitet": 0.559,
       "poeng": 0.0,
       "prioritet": false,
       "betydning": 10,
@@ -3187,7 +3196,7 @@
       "treff": [],
       "hentet": "2026-12-17T09:33:45.986866+01:00",
       "reaksjon": null,
-      "aktualitet": 0.1418,
+      "aktualitet": 0.1334,
       "poeng": 0.0,
       "prioritet": false,
       "betydning": 35,
@@ -3268,7 +3277,7 @@
   "feil": [
     "SEC EQNR · sjekk kildedato",
     "SEC FRO · sjekk kildedato",
-    "8 fra forrige børsdag uten ny kurs i uttrekket"
+    "2 fra forrige børsdag uten ny kurs i uttrekket"
   ],
   "morgen": {
     "navn": {
@@ -6965,22 +6974,411 @@
     },
     "forsinket": true,
     "vurderinger": {
-      "Behold": 27,
-      "Ventende salgsordre · Stop-loss": 2,
-      "Avvent": 970,
-      "Fem posisjoner fylt": 251,
-      "Nyheter hever kjøpsgrensen": 10,
-      "Ventende salgsordre": 1,
+      "Justert salgsordre": 4,
+      "Behold": 4,
+      "Fall med negativ nyhetsvekt": 1,
+      "Avvent": 858,
+      "Utdatert verdsetting": 581,
+      "Ventende salgsordre": 11,
       "Mangler referanse": 1,
-      "Stop-loss": 1,
-      "Kjøpssignal": 2,
-      "Ventende salgsordre · Gevinstsikring": 2,
+      "Ventende salgsordre · Gevinstsikring": 1,
       "Gevinstsikring": 1,
-      "Ventende salgsordre · Fall med negativ nyhetsvekt": 1,
+      "Stop-loss": 1,
       "Allerede handlet i dag": 1
     },
     "hendelser": [
       {
+        "mal": "NO0010209331",
+        "tittel": "Offentlig kontrakt · 869078-2026",
+        "url": "https://ted.europa.eu/en/notice/-/detail/869078-2026#985279721",
+        "tid": "2026-12-17T09:33:45.986866+01:00",
+        "datofelt": "2026-12-15",
+        "hentet": "2026-12-17T09:33:45.986866+01:00",
+        "kilde": "EU · TED",
+        "tillit": 0.95,
+        "styrke": 1,
+        "treff": [
+          "Kontrakt"
+        ],
+        "tema": [],
+        "fare": false,
+        "kun_radar": true,
+        "varsel": "TED-869078-2026",
+        "oppgitt": "49177615 DKK",
+        "reaksjon": null,
+        "aktualitet": 0.7143,
+        "poeng": 0,
+        "prioritet": true,
+        "betydning": 60,
+        "relativ": {},
+        "risiko": "Moderat",
+        "usikkerhet": "Moderat",
+        "innpriset": "Uavklart",
+        "vurdering": "Kontrakt",
+        "retning": "Positiv",
+        "analysevekt": 0.626,
+        "id": "7f07d8eff90837f1f1e4fc8f",
+        "beslutning": "Kun informasjon"
+      },
+      {
+        "mal": "NO0010209331",
+        "tittel": "Offentlig kontrakt · 871626-2026",
+        "url": "https://ted.europa.eu/en/notice/-/detail/871626-2026#985279721",
+        "tid": "2026-12-17T09:33:45.986866+01:00",
+        "datofelt": "2026-12-16",
+        "hentet": "2026-12-17T09:33:45.986866+01:00",
+        "kilde": "EU · TED",
+        "tillit": 0.95,
+        "styrke": 1,
+        "treff": [
+          "Kontrakt",
+          "Flere mottakere eller navnevarianter, andel ukjent"
+        ],
+        "tema": [],
+        "fare": false,
+        "kun_radar": true,
+        "varsel": "TED-871626-2026",
+        "reaksjon": null,
+        "aktualitet": 0.8571,
+        "poeng": 0,
+        "prioritet": true,
+        "betydning": 60,
+        "relativ": {},
+        "risiko": "Moderat",
+        "usikkerhet": "Moderat",
+        "innpriset": "Uavklart",
+        "vurdering": "Kontrakt, Flere mottakere eller navnevarianter, andel ukjent",
+        "retning": "Positiv",
+        "analysevekt": 0.752,
+        "id": "221fb03d31c6231722de2534",
+        "beslutning": "Kun informasjon"
+      },
+      {
+        "mal": "NO0010209331",
+        "tittel": "Offentlig kontrakt · 872401-2026",
+        "url": "https://ted.europa.eu/en/notice/-/detail/872401-2026#985279721",
+        "tid": "2026-12-17T09:33:45.986866+01:00",
+        "datofelt": "2026-12-16",
+        "hentet": "2026-12-17T09:33:45.986866+01:00",
+        "kilde": "EU · TED",
+        "tillit": 0.95,
+        "styrke": 1,
+        "treff": [
+          "Kontrakt",
+          "Flere mottakere eller navnevarianter, andel ukjent"
+        ],
+        "tema": [],
+        "fare": false,
+        "kun_radar": true,
+        "varsel": "TED-872401-2026",
+        "reaksjon": null,
+        "aktualitet": 0.8571,
+        "poeng": 0,
+        "prioritet": true,
+        "betydning": 60,
+        "relativ": {},
+        "risiko": "Moderat",
+        "usikkerhet": "Moderat",
+        "innpriset": "Uavklart",
+        "vurdering": "Kontrakt, Flere mottakere eller navnevarianter, andel ukjent",
+        "retning": "Positiv",
+        "analysevekt": 0.752,
+        "id": "99fb9c5fcbf759e86c2fc272",
+        "beslutning": "Kun informasjon"
+      },
+      {
+        "tema": [],
+        "uklar": false,
+        "belop": null,
+        "mal": "NO0010892359",
+        "tittel": "Konkurs",
+        "url": "https://virksomhet.brreg.no/nb/oppslag/enheter/912305198",
+        "tid": "2026-12-17T09:33:45.986866+01:00",
+        "kilde": "Brønnøysundregistrene",
+        "tillit": 1,
+        "fare": true,
+        "styrke": 0,
+        "treff": [],
+        "observert": true,
+        "hentet": "2026-12-17T09:33:45.986866+01:00",
+        "reaksjon": null,
+        "aktualitet": 0.9492,
+        "poeng": -2.848,
+        "prioritet": true,
+        "betydning": 95,
+        "relativ": {},
+        "risiko": "Høy",
+        "usikkerhet": "Moderat",
+        "innpriset": "Uavklart",
+        "vurdering": "Mulig finansiell krise",
+        "retning": "Negativ",
+        "id": "69f3e776161fdd8970cce4a4",
+        "beslutning": "Ingen ny handelsvurdering"
+      },
+      {
+        "tema": [],
+        "uklar": false,
+        "belop": null,
+        "mal": "NO0012885252",
+        "tittel": "Konkurs",
+        "url": "https://virksomhet.brreg.no/nb/oppslag/enheter/926645986",
+        "tid": "2026-12-17T09:33:45.986866+01:00",
+        "kilde": "Brønnøysundregistrene",
+        "tillit": 1,
+        "fare": true,
+        "styrke": 0,
+        "treff": [],
+        "observert": true,
+        "hentet": "2026-12-17T09:33:45.986866+01:00",
+        "reaksjon": null,
+        "aktualitet": 0.9492,
+        "poeng": -2.848,
+        "prioritet": true,
+        "betydning": 95,
+        "relativ": {},
+        "risiko": "Høy",
+        "usikkerhet": "Moderat",
+        "innpriset": "Uavklart",
+        "vurdering": "Mulig finansiell krise",
+        "retning": "Negativ",
+        "id": "4b52afac044ed36981fb84a6",
+        "beslutning": "Ingen ny handelsvurdering"
+      },
+      {
+        "tema": [
+          [
+            "Renter eller inflasjon",
+            0
+          ]
+        ],
+        "uklar": false,
+        "belop": null,
+        "mal": "Marked",
+        "tittel": " Monetary policy decisions",
+        "url": "https://www.ecb.europa.eu//press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html",
+        "tid": "2026-12-17T14:15:00+01:00",
+        "kilde": "ECB",
+        "tillit": 0.95,
+        "fare": false,
+        "styrke": 0,
+        "treff": [],
+        "hentet": "2026-12-17T14:45:00.603759+01:00",
+        "reaksjon": null,
+        "aktualitet": 0.9771,
+        "poeng": 0.0,
+        "prioritet": false,
+        "betydning": 35,
+        "relativ": {},
+        "risiko": "Uavklart",
+        "usikkerhet": "Høy",
+        "innpriset": "Uavklart",
+        "vurdering": "Renter eller inflasjon",
+        "retning": "Nøytral",
+        "id": "33c16083a1e2847e507976fe",
+        "beslutning": "Kun informasjon"
+      },
+      {
+        "tema": [
+          [
+            "Renter eller inflasjon",
+            0
+          ]
+        ],
+        "uklar": false,
+        "belop": null,
+        "mal": "Marked",
+        "tittel": "Styringsrenten holdes uendret på 4,5 prosent",
+        "url": "https://www.norges-bank.no/aktuelt/nyheter/Pressemeldinger/2026/2026-12-17-rente/",
+        "tid": "2026-12-17T09:00:00+00:00",
+        "kilde": "Norges Bank",
+        "tillit": 1,
+        "fare": false,
+        "styrke": 0,
+        "treff": [],
+        "hentet": "2026-12-17T10:47:14.603753+01:00",
+        "reaksjon": null,
+        "aktualitet": 0.9518,
+        "poeng": 0.0,
+        "prioritet": false,
+        "betydning": 35,
+        "relativ": {},
+        "risiko": "Uavklart",
+        "usikkerhet": "Høy",
+        "innpriset": "Uavklart",
+        "vurdering": "Renter eller inflasjon",
+        "retning": "Nøytral",
+        "id": "e81aa5dfe17e0ec0436f8242",
+        "beslutning": "Kun informasjon"
+      },
+      {
+        "tema": [
+          [
+            "Renter eller inflasjon",
+            0
+          ]
+        ],
+        "uklar": false,
+        "belop": null,
+        "mal": "Marked",
+        "tittel": "Et nytt rammeverk for strukturell analyse av kointegrerte systemer med en anvendelse på inflasjonsdynamikk",
+        "url": "https://www.ssb.no/priser-og-prisindekser/konsumpriser/artikler/et-nytt-rammeverk-for-strukturell-analyse-av-kointegrerte-systemer-med-en-anvendelse-pa-inflasjonsdynamikk",
+        "tid": "2026-12-16T08:00:00+01:00",
+        "kilde": "SSB",
+        "tillit": 0.95,
+        "fare": false,
+        "styrke": 0,
+        "treff": [],
+        "hentet": "2026-12-17T09:33:45.986866+01:00",
+        "reaksjon": null,
+        "aktualitet": 0.7971,
+        "poeng": 0.0,
+        "prioritet": false,
+        "betydning": 35,
+        "relativ": {},
+        "risiko": "Uavklart",
+        "usikkerhet": "Høy",
+        "innpriset": "Uavklart",
+        "vurdering": "Renter eller inflasjon",
+        "retning": "Nøytral",
+        "id": "16a5a2282008f179c40e1038",
+        "beslutning": "Kun informasjon"
+      },
+      {
+        "tema": [],
+        "uklar": false,
+        "belop": null,
+        "mal": "Marked",
+        "tittel": "Eksport av laks",
+        "url": "https://www.ssb.no/utenriksokonomi/utenrikshandel/statistikk/eksport-av-laks",
+        "tid": "2026-12-16T08:00:00+01:00",
+        "kilde": "SSB",
+        "tillit": 0.95,
+        "fare": false,
+        "styrke": 0,
+        "treff": [],
+        "hentet": "2026-12-17T09:33:45.986866+01:00",
+        "reaksjon": null,
+        "aktualitet": 0.7971,
+        "poeng": 0.0,
+        "prioritet": false,
+        "betydning": 10,
+        "relativ": {},
+        "risiko": "Uavklart",
+        "usikkerhet": "Høy",
+        "innpriset": "Uavklart",
+        "vurdering": "Ingen entydig kursdriver",
+        "retning": "Nøytral",
+        "id": "9f76bcb28af5b268fdeeee99",
+        "beslutning": "Kun informasjon"
+      },
+      {
+        "tema": [
+          [
+            "Kontrakt",
+            2
+          ]
+        ],
+        "uklar": false,
+        "belop": 9300000.0,
+        "mal": "NO0012535832",
+        "tittel": "poLight · Kontrakt",
+        "url": "https://mfn.se/a/polight/polight-asa-signs-nre-framework-agreement-worth-approximately-nok-9-3-million-to-support-development-of-twedge-r",
+        "tid": "2026-12-15T07:23:00+00:00",
+        "kilde": "poLight · MFN RSS",
+        "tillit": 0.85,
+        "fare": false,
+        "styrke": 0,
+        "treff": [],
+        "abonnement": true,
+        "varsel": "9ee6cad790f5d6fc6b06ac9e",
+        "hentet": "2026-12-17T09:33:45.986866+01:00",
+        "reaksjon": null,
+        "aktualitet": 0.6565,
+        "poeng": 1.116,
+        "prioritet": false,
+        "betydning": 65,
+        "relativ": {},
+        "risiko": "Moderat",
+        "usikkerhet": "Moderat",
+        "innpriset": "Uavklart",
+        "vurdering": "Kontrakt",
+        "retning": "Positiv",
+        "id": "3507a2b93c929ad396a1d4d4",
+        "beslutning": "Ingen ny handelsvurdering"
+      },
+      {
+        "tema": [],
+        "uklar": false,
+        "belop": null,
+        "mal": "Marked",
+        "tittel": " ECB selects design for new euro banknotes",
+        "url": "https://www.ecb.europa.eu//press/pr/date/2026/html/ecb.pr261214~b573aaf2f2.en.html",
+        "tid": "2026-12-14T17:40:00+01:00",
+        "kilde": "ECB",
+        "tillit": 0.95,
+        "fare": false,
+        "styrke": 0,
+        "treff": [],
+        "hentet": "2026-12-17T09:33:45.986866+01:00",
+        "reaksjon": null,
+        "aktualitet": 0.5689,
+        "poeng": 0.0,
+        "prioritet": false,
+        "betydning": 10,
+        "relativ": {},
+        "risiko": "Uavklart",
+        "usikkerhet": "Høy",
+        "innpriset": "Uavklart",
+        "vurdering": "Ingen entydig kursdriver",
+        "retning": "Nøytral",
+        "id": "2ddcee9ad1ad2d8129bbe6d0",
+        "beslutning": "Kun informasjon"
+      },
+      {
+        "tema": [],
+        "uklar": false,
+        "belop": null,
+        "mal": "Marked",
+        "tittel": " ECB adopts opinions on appointment of its future President and two Executive Board members",
+        "url": "https://www.ecb.europa.eu//press/pr/date/2026/html/ecb.pr261214_1~0cab69b29f.en.html",
+        "tid": "2026-12-14T16:00:00+01:00",
+        "kilde": "ECB",
+        "tillit": 0.95,
+        "fare": false,
+        "styrke": 0,
+        "treff": [],
+        "hentet": "2026-12-17T09:33:45.986866+01:00",
+        "reaksjon": null,
+        "aktualitet": 0.559,
+        "poeng": 0.0,
+        "prioritet": false,
+        "betydning": 10,
+        "relativ": {},
+        "risiko": "Uavklart",
+        "usikkerhet": "Høy",
+        "innpriset": "Uavklart",
+        "vurdering": "Ingen entydig kursdriver",
+        "retning": "Nøytral",
+        "id": "76ca2d0851d1c969c6546f61",
+        "beslutning": "Kun informasjon"
+      },
+      {
+        "tema": [
+          [
+            "Utbytte",
+            0
+          ],
+          [
+            "Renter eller inflasjon",
+            0
+          ],
+          [
+            "Valuta",
+            0
+          ]
+        ],
+        "uklar": false,
+        "belop": null,
         "mal": "Marked",
         "tittel": "Norges Bank selger valuta og kjøper kroner for å finansiere rente- og utbyttebetalinger",
         "url": "https://www.norges-bank.no/aktuelt/nyheter/Pressemeldinger/2026/2026-12-11-overforinger-til-staten/",
@@ -6990,110 +7388,48 @@
         "fare": false,
         "styrke": 0,
         "treff": [],
-        "aktualitet": 0.2761,
-        "poeng": 0.0
-      },
-      {
-        "mal": "Marked",
-        "tittel": "Regionalt nettverk: Utsikter til litt svakere vekst",
-        "url": "https://www.norges-bank.no/aktuelt/nyheter/Pressemeldinger/2026/2026-12-10-regionalt-nettverk/",
-        "tid": "2026-12-10T09:00:00+00:00",
-        "kilde": "Norges Bank",
-        "tillit": 1,
-        "fare": false,
-        "styrke": -1,
-        "treff": [
-          "Svakere vekst"
-        ],
-        "aktualitet": 0.0946,
-        "poeng": -0.038
+        "hentet": "2026-12-17T09:33:45.986866+01:00",
+        "reaksjon": null,
+        "aktualitet": 0.1334,
+        "poeng": 0.0,
+        "prioritet": false,
+        "betydning": 35,
+        "relativ": {},
+        "risiko": "Uavklart",
+        "usikkerhet": "Høy",
+        "innpriset": "Uavklart",
+        "vurdering": "Utbytte, Renter eller inflasjon, Valuta",
+        "retning": "Nøytral",
+        "id": "3561b560dbc69628dd0e195c",
+        "beslutning": "Kun informasjon"
       }
     ],
     "statistikk": {
-      "antall": 4,
-      "vunnet": 2,
-      "tap": 2,
-      "treff": 50.0,
-      "netto": -48.28
+      "antall": 7,
+      "vunnet": 4,
+      "tap": 3,
+      "treff": 57.1,
+      "netto": -184.26
     },
     "beholdning": [
-      {
-        "ticker": "NO0003679102",
-        "antall": 425,
-        "inngang": 9.4,
-        "topp": 9.78,
-        "stopp": 9.3888,
-        "kurs": 9.41,
-        "tid": "2026-12-16T16:25:05.952409+01:00",
-        "forste": 9.57,
-        "salgslimit": 9.291,
-        "glidende": true,
-        "forste_tid": "2026-12-16T15:29:59.340530+01:00",
-        "ordre": {
-          "opprettet": "2026-12-16T16:17:06.028903+01:00",
-          "tid": "2026-12-16T15:55:46.458677+01:00",
-          "kurs": 9.45,
-          "grunn": "Fall med negativ nyhetsvekt",
-          "limit": 9.291,
-          "grense": 9.3888,
-          "antall": 425,
-          "poeng": -0.042,
-          "kilder": [
-            {
-              "mal": "Marked",
-              "tittel": "Regionalt nettverk: Utsikter til litt svakere vekst",
-              "url": "https://www.norges-bank.no/aktuelt/nyheter/Pressemeldinger/2026/2026-12-10-regionalt-nettverk/",
-              "tid": "2026-12-10T09:00:00+00:00",
-              "kilde": "Norges Bank",
-              "tillit": 1,
-              "styrke": -1,
-              "treff": [
-                "Svakere vekst"
-              ],
-              "aktualitet": 0.1054,
-              "poeng": -0.042
-            }
-          ],
-          "endring": -2.0725388601036343
-        },
-        "dagsendringer": {
-          "2026-12-16": -2.4870466321243567
-        }
-      },
-      {
-        "ticker": "NO0010000045",
-        "antall": 88,
-        "inngang": 45.3,
-        "topp": 46.5,
-        "stopp": 44.64,
-        "kurs": 46.15,
-        "tid": "2026-12-16T16:26:03.027092+01:00",
-        "forste": 46.1,
-        "salgslimit": 44.175,
-        "glidende": true,
-        "forste_tid": "2026-12-16T15:29:20.188159+01:00",
-        "dagsendringer": {
-          "2026-12-16": 1.764057331863289
-        }
-      },
       {
         "ticker": "NO0013162693",
         "antall": 14182,
         "inngang": 0.28,
         "topp": 0.31,
         "stopp": 0.2976,
-        "kurs": 0.2625,
-        "tid": "2026-12-16T16:26:05.211132+01:00",
-        "forste": 0.2805,
+        "kurs": 0.27,
+        "tid": "2026-12-17T16:25:03.152432+01:00",
+        "forste": 0.279,
         "salgslimit": 0.2945,
         "glidende": true,
-        "forste_tid": "2026-12-16T16:00:02.472625+01:00",
+        "forste_tid": "2026-12-17T15:26:13.958688+01:00",
         "ordre": {
           "opprettet": "2026-12-16T16:17:06.028903+01:00",
           "tid": "2026-12-16T16:00:02.472625+01:00",
           "kurs": 0.2805,
           "grunn": "Gevinstsikring",
-          "limit": 0.2945,
+          "limit": 0.264,
           "grense": 0.2976,
           "antall": 14182,
           "poeng": -0.042,
@@ -7113,92 +7449,311 @@
               "poeng": -0.042
             }
           ],
-          "endring": -1.5789473684210353
-        },
-        "dagsendringer": {
-          "2026-12-16": -7.894736842105255
-        }
-      },
-      {
-        "ticker": "NO0013751966",
-        "antall": 1714,
-        "inngang": 2.23,
-        "topp": 2.23,
-        "kurs": 2.11,
-        "tid": "2026-12-16T16:25:01.479668+01:00",
-        "forste": 2.11,
-        "forste_tid": "2026-12-16T16:25:01.479668+01:00",
-        "stopp": 2.1631,
-        "salgslimit": 2.1408,
-        "glidende": false,
-        "ordre": {
-          "opprettet": "2026-12-16T12:30:29.484296+01:00",
-          "tid": "2026-12-16T12:12:30.857397+01:00",
-          "kurs": 2.15,
-          "grunn": "Stop-loss",
-          "limit": 2.1408,
-          "grense": 2.1631,
-          "antall": 1714,
-          "poeng": -0.051,
-          "kilder": [
+          "endring": -1.5789473684210353,
+          "endringer": [
             {
-              "mal": "Marked",
-              "tittel": "Regionalt nettverk: Utsikter til litt svakere vekst",
-              "url": "https://www.norges-bank.no/aktuelt/nyheter/Pressemeldinger/2026/2026-12-10-regionalt-nettverk/",
-              "tid": "2026-12-10T09:00:00+00:00",
-              "kilde": "Norges Bank",
-              "tillit": 1,
-              "styrke": -1,
-              "treff": [
-                "Svakere vekst"
-              ],
-              "aktualitet": 0.1279,
-              "poeng": -0.051
+              "tid": "2026-12-17T09:33:45.986866+01:00",
+              "fra": 0.2945,
+              "observasjon": "2026-12-17T09:15:31.288869+01:00"
+            },
+            {
+              "tid": "2026-12-17T10:47:14.603753+01:00",
+              "fra": 0.2875,
+              "observasjon": "2026-12-17T10:28:51.882733+01:00"
             }
           ],
-          "endring": 0.9389671361502261
-        }
+          "justert": "2026-12-17T10:47:14.603753+01:00"
+        },
+        "dagsendringer": {
+          "2026-12-16": -7.894736842105255,
+          "2026-12-17": 2.857142857142869
+        },
+        "isin": "NO0013162693",
+        "siste_volum": 2933.0,
+        "siste_hinder": "Siste volum 1500.0 av 14182 nødvendige aksjer",
+        "ordrestatus": "Utenfor handelsvinduet · Siste volum 1500.0 av 14182 nødvendige aksjer"
       },
       {
         "ticker": "NO0010708605",
         "antall": 2106,
         "inngang": 1.885,
-        "topp": 1.885,
-        "kurs": 1.825,
-        "tid": "2026-12-16T16:25:10.396252+01:00",
-        "forste": 1.825,
-        "forste_tid": "2026-12-16T16:25:10.396252+01:00",
+        "topp": 1.895,
+        "kurs": 1.895,
+        "tid": "2026-12-17T16:25:29.369029+01:00",
+        "forste": 1.895,
+        "forste_tid": "2026-12-17T16:25:29.369029+01:00",
         "stopp": 1.82845,
         "salgslimit": 1.8096,
-        "glidende": false
+        "glidende": false,
+        "isin": "NO0010708605",
+        "siste_volum": 21.0,
+        "dagsendringer": {
+          "2026-12-17": 3.835616438356171
+        }
       }
     ],
     "kilde": "https://marketdata.euronext.com/data-reporting-service/trades-file",
-    "forrige": "2026-12-15",
-    "avkastning": -3.182,
-    "tid": "16.12.2026 18:06",
-    "verdi": 19363.55,
-    "kontanter": 120.33,
-    "dagsavkastning": -3.69517,
-    "resultat": -742.97,
+    "forrige": "2026-12-16",
+    "avkastning": -1.815,
+    "tid": "17.12.2026 18:05",
+    "verdi": 19636.98,
+    "kontanter": 11816.97,
+    "dagsavkastning": 1.412086,
+    "resultat": 273.43,
     "feil": [
-      "NewsWeb deaktivert · bruksrett uavklart",
       "SEC EQNR · sjekk kildedato",
       "SEC FRO · sjekk kildedato",
-      "1 fra forrige børsdag uten ny kurs i uttrekket"
+      "2 fra forrige børsdag uten ny kurs i uttrekket"
     ],
     "nyheter": [
       [
-        "Norges Bank selger valuta og kjøper kroner for å finansiere rente- og utbyttebetalinger",
-        "https://www.norges-bank.no/aktuelt/nyheter/Pressemeldinger/2026/2026-12-11-overforinger-til-staten/"
+        " Monetary policy decisions",
+        "https://www.ecb.europa.eu//press/pr/date/2026/html/ecb.mp261217~97b834c192.en.html"
       ],
       [
-        "Regionalt nettverk: Utsikter til litt svakere vekst",
-        "https://www.norges-bank.no/aktuelt/nyheter/Pressemeldinger/2026/2026-12-10-regionalt-nettverk/"
+        "Styringsrenten holdes uendret på 4,5 prosent",
+        "https://www.norges-bank.no/aktuelt/nyheter/Pressemeldinger/2026/2026-12-17-rente/"
+      ],
+      [
+        "Et nytt rammeverk for strukturell analyse av kointegrerte systemer med en anvendelse på inflasjonsdynamikk",
+        "https://www.ssb.no/priser-og-prisindekser/konsumpriser/artikler/et-nytt-rammeverk-for-strukturell-analyse-av-kointegrerte-systemer-med-en-anvendelse-pa-inflasjonsdynamikk"
+      ],
+      [
+        "Eksport av laks",
+        "https://www.ssb.no/utenriksokonomi/utenrikshandel/statistikk/eksport-av-laks"
+      ],
+      [
+        " ECB selects design for new euro banknotes",
+        "https://www.ecb.europa.eu//press/pr/date/2026/html/ecb.pr261214~b573aaf2f2.en.html"
+      ],
+      [
+        " ECB adopts opinions on appointment of its future President and two Executive Board members",
+        "https://www.ecb.europa.eu//press/pr/date/2026/html/ecb.pr261214_1~0cab69b29f.en.html"
+      ],
+      [
+        "Norges Bank selger valuta og kjøper kroner for å finansiere rente- og utbyttebetalinger",
+        "https://www.norges-bank.no/aktuelt/nyheter/Pressemeldinger/2026/2026-12-11-overforinger-til-staten/"
       ]
     ],
-    "meldinger": [],
+    "meldinger": [
+      [
+        "Offentlig kontrakt · 869078-2026",
+        "https://ted.europa.eu/en/notice/-/detail/869078-2026#985279721"
+      ],
+      [
+        "Offentlig kontrakt · 871626-2026",
+        "https://ted.europa.eu/en/notice/-/detail/871626-2026#985279721"
+      ],
+      [
+        "Offentlig kontrakt · 872401-2026",
+        "https://ted.europa.eu/en/notice/-/detail/872401-2026#985279721"
+      ],
+      [
+        "Konkurs",
+        "https://virksomhet.brreg.no/nb/oppslag/enheter/912305198"
+      ],
+      [
+        "Konkurs",
+        "https://virksomhet.brreg.no/nb/oppslag/enheter/926645986"
+      ],
+      [
+        "poLight · Kontrakt",
+        "https://mfn.se/a/polight/polight-asa-signs-nre-framework-agreement-worth-approximately-nok-9-3-million-to-support-development-of-twedge-r"
+      ]
+    ],
     "kurser": {
+      "NO0010708068": 1.89,
+      "NO0003049405": 22.0,
+      "NO0003033102": 2.08,
+      "NO0013052209": 37.75,
+      "BMG6904D1083": 51.1,
+      "NO0004822503": 183.6,
+      "NO0013713115": 13.2,
+      "NO0003096208": 42.88,
+      "NO0010063308": 135.8,
+      "DNB": 310.5,
+      "NO0012470089": 81.7,
+      "NO0010098247": 9.36,
+      "NO0003110603": 287.5,
+      "NO0010612450": 30.4,
+      "NO0010657505": 160.6,
+      "NO0013757500": 41.3,
+      "NO0013536078": 14.0,
+      "NO0010571698": 936.0,
+      "NO0010631567": 221.0,
+      "NO0013536151": 381.0,
+      "NO0010715139": 92.25,
+      "BMG1738J1247": 42.85,
+      "NO0013751966": 2.2,
+      "NO0010716582": 36.06,
+      "NO0006222009": 70.29,
+      "BE0003816338": 188.4,
+      "NO0013573014": 101.4,
+      "NO0012535832": 14.4,
+      "NO0010073489": 87.3,
+      "AKRBP": 297.1,
+      "BMG850801025": 332.5,
+      "NO0010014632": 25.5,
+      "NO0010234552": 993.0,
+      "NO0010722283": 1.696,
+      "NO0010840515": 4.25,
+      "NO0006001809": 356.8,
+      "NO0010863285": 48.65,
+      "NO0006000900": 202.0,
+      "NO0013355859": 0.316,
+      "NO0013162693": 0.27,
+      "NO0013325506": 29.45,
+      "NO0010081235": 1.828,
+      "NO0010715394": 7.92,
+      "NO0013597419": 111.0,
+      "NO0012483207": 109.44,
+      "NO0010001118": 5.98,
+      "NO0003053308": 1.41,
+      "NO0010379266": 489.0,
+      "NO0010748866": 44.7,
+      "NO0010714785": 3.07,
+      "STB": 199.3,
+      "MHY1096C1093": 179.9,
+      "MOWI": 219.2,
+      "NO0010691660": 188.5,
+      "NO0010743545": 151.4,
+      "NO0010840507": 82.7,
+      "VAR": 42.55,
+      "NO0010571680": 165.0,
+      "NO0010564701": 27.5,
+      "BMG4660A1036": 162.0,
+      "NO0012851874": 141.0,
+      "NO0010582521": 285.0,
+      "NO0011082075": 161.3,
+      "NO0010734122": 18.55,
+      "NO0010890965": 18.3,
+      "NO0013683821": 41.0,
+      "NO0010257728": 0.88,
+      "NO0013135368": 29.2,
+      "NO0006001601": 265.0,
+      "NO0013774166": 28.585,
+      "NO0010876642": 13.1,
+      "NO0010856511": 185.6,
+      "NO0013033795": 8.85,
+      "NO0011012502": 65.6,
+      "NO0004913609": 16.75,
+      "SGXZ69436764": 221.8,
+      "NO0010215684": 10.14,
+      "NO0013186460": 0.46,
+      "MHY641771016": 797.0,
+      "KIT": 93.3,
+      "NO0005806802": 240.0,
+      "NO0013711713": 93.0,
+      "NO0010861990": 4.46,
+      "NO0012942525": 11.36,
+      "NO0003399917": 127.4,
+      "NO0010751910": 199.46,
+      "NO0010365521": 20.46,
+      "BMG1466R1732": 48.57,
+      "NO0010208051": 384.4,
+      "NO0010713936": 71.6,
+      "NO0003080608": 72.0,
+      "BMG9156K1018": 14.2,
+      "NO0012555459": 159.6,
+      "NO0010209331": 503.0,
+      "SGXZ53070850": 81.95,
+      "NO0003078800": 142.3,
+      "NO0003921009": 20.26,
+      "NO0003067902": 12.71,
+      "LU0075646355": 382.8,
+      "NO0010466022": 61.4,
+      "NO0011002586": 38.05,
+      "NO0006000801": 182.52,
+      "NO0010735343": 83.1,
+      "NO0003399909": 128.2,
+      "NO0010576010": 907.0,
+      "NO0003679102": 9.45,
+      "FRO": 449.4,
+      "FO0000000179": 397.2,
+      "NO0013697029": 60.32,
+      "CY0101550917": 1.81,
+      "NO0013682948": 5.78,
+      "NO0006390400": 456.0,
+      "NO0010816895": 47.75,
+      "NO0006390301": 215.85,
+      "NO0010894231": 23.76,
+      "BMG6716L1081": 58.0,
+      "NO0010816093": 34.5,
+      "CY0101162119": 6.63,
+      "NO0010397581": 47.5,
+      "BMG0670A1099": 17.37,
+      "NO0013753343": 41.65,
+      "NO0010360266": 52.5,
+      "GB00BN49H029": 53.5,
+      "NO0010159684": 341.0,
+      "NO0013219535": 3.45,
+      "NO0013461350": 68.0,
+      "NO0003021909": 6.8,
+      "BMG6682J1036": 6.52,
+      "NO0010358484": 0.098,
+      "NO0010310956": 545.5,
+      "DK0060520450": 40.7,
+      "NO0013524942": 15.65,
+      "NO0010263023": 18.25,
+      "NO0010734338": 133.2,
+      "NO0003055501": 187.6,
+      "NO0010736879": 226.4,
+      "NO0010000045": 46.15,
+      "NO0003117202": 5.3,
+      "NO0010791353": 22.06,
+      "NO0010892094": 2.24,
+      "SE0028799411": 18.13,
+      "NO0012916131": 2.17,
+      "BMG0702P1086": 49.7,
+      "EQNR": 368.0,
+      "NO0010633951": 23.5,
+      "NO0010861115": 41.95,
+      "NAS": 14.1,
+      "NL0015000GX8": 28.85,
+      "CA74836K1003": 1.644,
+      "NO0013647693": 17.1,
+      "CH0496451508": 94.7,
+      "NO0010597883": 3.22,
+      "BMG5137R1088": 6.72,
+      "NHY": 65.16,
+      "NO0010833262": 103.2,
+      "BMG671801022": 105.6,
+      "NO0003078107": 219.5,
+      "NO0013755728": 15.1,
+      "ORK": 109.4,
+      "NO0010040611": 17.72,
+      "SE0014731154": 4.24,
+      "NO0010572589": 1.575,
+      "NO0010187032": 20.75,
+      "BMG0451H2087": 16.72,
+      "NO0010923121": 3.99,
+      "NO0011016040": 6.68,
+      "NO0013401380": 13.0,
+      "NO0010609662": 11.5,
+      "NO0010951577": 7.66,
+      "NO0010205966": 10.55,
+      "CY0102630916": 5.95,
+      "NO0006000603": 295.0,
+      "NO0013721613": 6.5,
+      "NO0013119255": 1.55,
+      "NO0010713571": 96.2,
+      "NO0006001007": 150.0,
+      "NO0010708605": 1.895,
+      "NO0010598683": 0.88,
+      "NO0010716418": 103.4,
+      "NO0013256180": 15.9,
+      "NO0003572802": 189.0,
+      "NO0004288200": 410.0,
+      "NO0013711721": 19.45,
+      "NO0010872468": 12.85,
+      "NO0010285562": 470.0,
+      "NO0003025009": 448.0,
+      "NO0012706763": 142.0,
+      "NO0010788268": 105.0,
+      "NO0010359433": 335.0,
+      "NO0010029804": 175.5
+    },
+    "referanse": {
       "NO0013683821": 40.9,
       "NO0003399909": 125.0,
       "SE0028799411": 18.18,
@@ -7390,209 +7945,17 @@
       "NO0010359433": 332.75,
       "NO0010872468": 13.0
     },
-    "referanse": {
-      "NO0010073489": 86.0,
-      "NO0006390301": 216.05,
-      "NO0010748866": 44.1,
-      "NO0010257728": 0.856,
-      "BMG850801025": 327.0,
-      "NO0012470089": 81.2,
-      "NO0010564701": 26.4,
-      "GB00BN49H029": 51.6,
-      "NO0012483207": 108.1,
-      "KIT": 93.25,
-      "NO0010816093": 33.24,
-      "NO0006000900": 198.32,
-      "NO0013757500": 41.35,
-      "NO0010714785": 2.61,
-      "NO0010571698": 910.0,
-      "NO0003679102": 9.65,
-      "NO0010014632": 23.9,
-      "NO0010716582": 35.28,
-      "FRO": 425.9,
-      "SGXZ69436764": 215.8,
-      "BMG0451H2087": 16.22,
-      "NO0010001118": 5.8,
-      "NO0003110603": 287.0,
-      "NO0010840515": 4.325,
-      "NO0003078800": 132.9,
-      "NO0013033795": 9.0,
-      "NO0010582521": 284.8,
-      "NO0010208051": 383.7,
-      "NO0010861115": 42.35,
-      "NO0010159684": 344.0,
-      "NO0003399909": 123.2,
-      "NO0010863285": 48.25,
-      "NO0010609662": 11.35,
-      "BMG671801022": 104.4,
-      "NO0013713115": 13.3,
-      "NO0013536078": 12.85,
-      "BMG1738J1247": 41.6,
-      "MHY641771016": 758.0,
-      "NO0013774166": 27.66,
-      "NO0010892094": 2.275,
-      "BE0003816338": 180.2,
-      "BMG1466R1732": 43.87,
-      "NO0010081235": 1.85,
-      "NO0011002586": 38.4,
-      "NO0013052209": 37.3,
-      "NO0010734338": 134.2,
-      "NO0006000801": 178.48,
-      "NO0010215684": 9.95,
-      "NO0010571680": 164.0,
-      "NO0012555459": 154.0,
-      "NO0010861990": 4.095,
-      "NL0015000GX8": 29.1,
-      "NO0010365521": 20.64,
-      "BMG6682J1036": 6.58,
-      "NO0010722283": 1.53,
-      "NO0010713571": 98.8,
-      "NO0012851874": 138.4,
-      "NO0003055501": 186.8,
-      "AKRBP": 289.0,
-      "EQNR": 362.2,
-      "NO0010708068": 1.858,
-      "STB": 195.9,
-      "NO0013325506": 30.0,
-      "NO0010734122": 18.6,
-      "NO0010234552": 954.0,
-      "NO0013697029": 61.64,
-      "BMG6716L1081": 58.8,
-      "NO0010397581": 47.3,
-      "NO0010310956": 550.0,
-      "FO0000000179": 400.2,
-      "BMG4660A1036": 154.2,
-      "NO0003078107": 219.5,
-      "NO0010657505": 158.8,
-      "CY0101162119": 6.22,
-      "NO0003053308": 1.43,
-      "SGXZ53070850": 88.45,
-      "BMG0670A1099": 16.87,
-      "NO0005806802": 239.5,
-      "NO0010576010": 893.0,
-      "NO0013135368": 28.25,
-      "NO0004913609": 16.25,
-      "NO0010894231": 25.46,
-      "NO0010876642": 12.9,
-      "NO0010063308": 136.1,
-      "NO0010856511": 186.0,
-      "NO0010735343": 84.5,
-      "NO0010816895": 45.75,
-      "NO0010951577": 7.74,
-      "SE0028799411": 18.42,
-      "NO0003067902": 12.05,
-      "NO0013219535": 3.655,
-      "NO0010736879": 233.4,
-      "BMG6904D1083": 49.5,
-      "NO0013751966": 2.13,
-      "NO0010597883": 3.2,
-      "NO0003021909": 6.8,
-      "NO0010572589": 1.635,
-      "NO0011082075": 156.8,
-      "NO0012942525": 11.24,
-      "DK0060520450": 39.7,
-      "MOWI": 222.0,
-      "NO0013647693": 16.8,
-      "NO0003117202": 5.45,
-      "NO0013256180": 15.7,
-      "ORK": 109.6,
-      "NO0010840507": 79.7,
-      "NO0010631567": 222.0,
-      "NO0013597419": 108.0,
-      "NO0013711713": 94.6,
-      "NO0013573014": 100.4,
-      "BMG5137R1088": 6.72,
-      "NO0003049405": 22.5,
-      "NO0010791353": 21.78,
-      "NO0010890965": 18.34,
-      "NO0013119255": 1.57,
-      "NO0010209331": 523.0,
-      "NO0010708605": 1.81,
-      "MHY1096C1093": 170.0,
-      "NO0010716418": 104.0,
-      "NO0003921009": 19.76,
-      "NO0013162693": 0.285,
-      "NO0004822503": 181.4,
-      "NO0013536151": 400.5,
-      "NO0003033102": 2.115,
-      "NO0011012502": 61.4,
-      "NO0010379266": 486.5,
-      "NO0013683821": 41.1,
-      "NO0013355859": 0.3135,
-      "NO0010633951": 23.6,
-      "NO0010358484": 0.115,
-      "NO0010360266": 52.3,
-      "CA74836K1003": 1.646,
-      "NO0013721613": 6.74,
-      "NAS": 14.51,
-      "NO0013186460": 0.433,
-      "NO0013461350": 67.0,
-      "LU0075646355": 371.6,
-      "NO0013682948": 5.76,
-      "NO0010040611": 17.58,
-      "NHY": 63.26,
-      "NO0013753343": 41.35,
-      "VAR": 42.19,
-      "NO0013755728": 14.7,
-      "NO0010000045": 45.35,
-      "NO0010359433": 332.75,
-      "NO0010715139": 93.2,
-      "NO0010751910": 199.6,
-      "DNB": 311.5,
-      "NO0010713936": 67.5,
-      "NO0010833262": 108.0,
-      "NO0003096208": 42.94,
-      "NO0013401380": 13.8,
-      "NO0012535832": 14.96,
-      "NO0003080608": 70.4,
-      "NO0010187032": 20.7,
-      "NO0003399917": 123.4,
-      "CY0101550917": 1.735,
-      "NO0010205966": 10.55,
-      "NO0010743545": 152.4,
-      "NO0010715394": 8.0,
-      "NO0003025009": 446.0,
-      "NO0011016040": 6.72,
-      "NO0013524942": 16.2,
-      "BMG9156K1018": 17.87,
-      "BMG0702P1086": 48.45,
-      "NO0006001908": 187.0,
-      "NO0006000603": 294.75,
-      "NO0010788268": 105.0,
-      "CH0496451508": 93.1,
-      "NO0010466022": 60.2,
-      "NO0010612450": 30.65,
-      "NO0003572802": 193.0,
-      "NO0010598683": 0.902,
-      "NO0010098247": 11.25,
-      "NO0010263023": 18.3,
-      "NO0010029804": 179.0,
-      "NO0006390400": 455.0,
-      "NO0010764053": 158.0,
-      "SE0014731154": 4.3,
-      "NO0012916131": 1.295,
-      "NO0006001809": 356.75,
-      "NO0006001601": 264.0,
-      "NO0010872468": 13.0,
-      "NO0013711721": 19.5,
-      "NO0010923121": 4.0,
-      "CY0102630916": 6.0,
-      "NO0006222009": 69.9,
-      "NO0010285562": 474.0,
-      "NO0010691660": 186.0,
-      "NO0006001007": 150.8
-    },
     "handler": [
       {
-        "ticker": "NO0010159684",
+        "ticker": "NO0003679102",
         "type": "Salg",
-        "grunn": "Stop-loss",
-        "detalj": " · ordre 2026-12-16T09:38:36.111881+01:00 · salgslimit 339.84 kr",
-        "antall": 11,
+        "grunn": "Fall med negativ nyhetsvekt",
+        "detalj": " · ordre 2026-12-16T16:17:06.028903+01:00 · salgslimit 9.291 kr",
+        "antall": 425,
         "kurtasje": 29.0,
-        "kontroll": "2026-12-16T10:50:32.428657+01:00",
-        "poeng": -0.058,
-        "endring": -0.8720930232558155,
+        "kontroll": "2026-12-17T09:33:45.986866+01:00",
+        "poeng": -0.042,
+        "endring": -2.0725388601036343,
         "kilder": [
           {
             "mal": "Marked",
@@ -7605,20 +7968,20 @@
             "treff": [
               "Svakere vekst"
             ],
-            "aktualitet": 0.145,
-            "poeng": -0.058
+            "aktualitet": 0.1054,
+            "poeng": -0.042
           }
         ],
-        "inngang": 354.0,
+        "inngang": 9.4,
         "ordre": {
-          "opprettet": "2026-12-16T09:38:36.111881+01:00",
-          "tid": "2026-12-16T09:17:19.180763+01:00",
-          "kurs": 341.0,
-          "grunn": "Stop-loss",
-          "limit": 339.84,
-          "grense": 343.38,
-          "antall": 11,
-          "poeng": -0.058,
+          "opprettet": "2026-12-16T16:17:06.028903+01:00",
+          "tid": "2026-12-16T15:55:46.458677+01:00",
+          "kurs": 9.45,
+          "grunn": "Fall med negativ nyhetsvekt",
+          "limit": 9.291,
+          "grense": 9.3888,
+          "antall": 425,
+          "poeng": -0.042,
           "kilder": [
             {
               "mal": "Marked",
@@ -7631,27 +7994,60 @@
               "treff": [
                 "Svakere vekst"
               ],
-              "aktualitet": 0.145,
-              "poeng": -0.058
+              "aktualitet": 0.1054,
+              "poeng": -0.042
             }
           ],
-          "endring": -0.8720930232558155
+          "endring": -2.0725388601036343
         },
-        "kurs": 341.0,
-        "tid": "2026-12-16T10:33:01.523988+01:00",
-        "forste": 340.0,
-        "forste_tid": "2026-12-16T09:42:03.776684+01:00"
+        "isin": "NO0003679102",
+        "siste_volum": 889.0,
+        "kurs": 9.48,
+        "tid": "2026-12-17T09:18:01.999348+01:00",
+        "forste": 9.41,
+        "forste_tid": "2026-12-17T09:00:19.861580+01:00"
+      },
+      {
+        "ticker": "NO0010000045",
+        "type": "Salg",
+        "grunn": "Gevinstsikring",
+        "detalj": " · ordre 2026-12-17T12:14:34.210633+01:00 · salgslimit 45.69275 kr",
+        "antall": 88,
+        "kurtasje": 29.0,
+        "kontroll": "2026-12-17T12:54:06.792701+01:00",
+        "poeng": 0.0,
+        "endring": 0.0,
+        "kilder": [],
+        "inngang": 45.3,
+        "ordre": {
+          "opprettet": "2026-12-17T12:14:34.210633+01:00",
+          "tid": "2026-12-17T11:58:09.489521+01:00",
+          "kurs": 46.15,
+          "grunn": "Gevinstsikring",
+          "limit": 45.69275,
+          "grense": 46.16625,
+          "antall": 88,
+          "poeng": 0.0,
+          "kilder": [],
+          "endring": 0.0
+        },
+        "isin": "NO0010000045",
+        "siste_volum": 800.0,
+        "kurs": 46.05,
+        "tid": "2026-12-17T12:37:08.659324+01:00",
+        "forste": 46.2,
+        "forste_tid": "2026-12-17T11:39:32.118216+01:00"
       },
       {
         "ticker": "NO0013751966",
-        "type": "Kjøp",
-        "grunn": "Kjøpssignal",
-        "detalj": " · nyheter -0.055 · kjøp fra 1.05 % · nyhetssalg ved -1.95 %",
+        "type": "Salg",
+        "grunn": "Stop-loss",
+        "detalj": " · ordre 2026-12-16T12:30:29.484296+01:00 · salgslimit 2.1 kr",
         "antall": 1714,
         "kurtasje": 29.0,
-        "kontroll": "2026-12-16T10:50:32.428657+01:00",
-        "poeng": -0.055,
-        "endring": 4.694835680751175,
+        "kontroll": "2026-12-17T15:31:32.183612+01:00",
+        "poeng": -0.051,
+        "endring": 0.9389671361502261,
         "kilder": [
           {
             "mal": "Marked",
@@ -7664,51 +8060,20 @@
             "treff": [
               "Svakere vekst"
             ],
-            "aktualitet": 0.1378,
-            "poeng": -0.055
+            "aktualitet": 0.1279,
+            "poeng": -0.051
           }
         ],
-        "kurs": 2.23,
-        "tid": "2026-12-16T10:22:43.286698+01:00",
-        "forste": 2.23,
-        "forste_tid": "2026-12-16T10:22:43.286698+01:00"
-      },
-      {
-        "ticker": "NO0010597883",
-        "type": "Salg",
-        "grunn": "Gevinstsikring",
-        "detalj": " · ordre 2026-12-16T14:22:10.807128+01:00 · salgslimit 3.22525 kr",
-        "antall": 1268,
-        "kurtasje": 29.0,
-        "kontroll": "2026-12-16T15:22:32.137642+01:00",
-        "poeng": -0.047,
-        "endring": 1.7187499999999911,
-        "kilder": [
-          {
-            "mal": "Marked",
-            "tittel": "Regionalt nettverk: Utsikter til litt svakere vekst",
-            "url": "https://www.norges-bank.no/aktuelt/nyheter/Pressemeldinger/2026/2026-12-10-regionalt-nettverk/",
-            "tid": "2026-12-10T09:00:00+00:00",
-            "kilde": "Norges Bank",
-            "tillit": 1,
-            "styrke": -1,
-            "treff": [
-              "Svakere vekst"
-            ],
-            "aktualitet": 0.1168,
-            "poeng": -0.047
-          }
-        ],
-        "inngang": 3.13,
+        "inngang": 2.23,
         "ordre": {
-          "opprettet": "2026-12-16T14:22:10.807128+01:00",
-          "tid": "2026-12-16T14:05:39.372452+01:00",
-          "kurs": 3.255,
-          "grunn": "Gevinstsikring",
-          "limit": 3.22525,
-          "grense": 3.2592,
-          "antall": 1268,
-          "poeng": -0.047,
+          "opprettet": "2026-12-16T12:30:29.484296+01:00",
+          "tid": "2026-12-16T12:12:30.857397+01:00",
+          "kurs": 2.15,
+          "grunn": "Stop-loss",
+          "limit": 2.1,
+          "grense": 2.1631,
+          "antall": 1714,
+          "poeng": -0.051,
           "kilder": [
             {
               "mal": "Marked",
@@ -7721,47 +8086,31 @@
               "treff": [
                 "Svakere vekst"
               ],
-              "aktualitet": 0.1168,
-              "poeng": -0.047
+              "aktualitet": 0.1279,
+              "poeng": -0.051
             }
           ],
-          "endring": 1.7187499999999911
+          "endring": 0.9389671361502261,
+          "endringer": [
+            {
+              "tid": "2026-12-17T09:33:45.986866+01:00",
+              "fra": 2.1408,
+              "observasjon": "2026-12-17T09:18:11.814805+01:00"
+            },
+            {
+              "tid": "2026-12-17T12:54:06.792701+01:00",
+              "fra": 2.11,
+              "observasjon": "2026-12-17T12:39:00.308905+01:00"
+            }
+          ],
+          "justert": "2026-12-17T12:54:06.792701+01:00"
         },
-        "kurs": 3.27,
-        "tid": "2026-12-16T15:04:58.321217+01:00",
-        "forste": 3.255,
-        "forste_tid": "2026-12-16T14:07:34.607428+01:00"
-      },
-      {
-        "ticker": "NO0010708605",
-        "type": "Kjøp",
-        "grunn": "Kjøpssignal",
-        "detalj": " · nyheter -0.044 · kjøp fra 1.04 % · nyhetssalg ved -1.96 %",
-        "antall": 2106,
-        "kurtasje": 29.0,
-        "kontroll": "2026-12-16T15:22:32.137642+01:00",
-        "poeng": -0.044,
-        "endring": 4.143646408839774,
-        "kilder": [
-          {
-            "mal": "Marked",
-            "tittel": "Regionalt nettverk: Utsikter til litt svakere vekst",
-            "url": "https://www.norges-bank.no/aktuelt/nyheter/Pressemeldinger/2026/2026-12-10-regionalt-nettverk/",
-            "tid": "2026-12-10T09:00:00+00:00",
-            "kilde": "Norges Bank",
-            "tillit": 1,
-            "styrke": -1,
-            "treff": [
-              "Svakere vekst"
-            ],
-            "aktualitet": 0.1109,
-            "poeng": -0.044
-          }
-        ],
-        "kurs": 1.885,
-        "tid": "2026-12-16T15:05:47.074797+01:00",
-        "forste": 1.88,
-        "forste_tid": "2026-12-16T14:41:17.583338+01:00"
+        "isin": "NO0013751966",
+        "siste_volum": 2000.0,
+        "kurs": 2.16,
+        "tid": "2026-12-17T15:08:32.060513+01:00",
+        "forste": 2.16,
+        "forste_tid": "2026-12-17T15:08:32.060513+01:00"
       }
     ],
     "rotasjon": {
@@ -7773,14 +8122,14 @@
       "avbrutt": null
     },
     "startkapital": 20000,
-    "dagstart": 20106.52,
-    "kurtasje": 232.0,
-    "siste_tid": "2026-12-16T16:29:56.839507+01:00",
+    "dagstart": 19363.55,
+    "kurtasje": 319.0,
+    "siste_tid": "2026-12-17T16:29:58.298432+01:00",
     "bredde": {
-      "antall": 189,
-      "opp": 86,
-      "ned": 94,
-      "median": 0.0
+      "antall": 188,
+      "opp": 121,
+      "ned": 61,
+      "median": 0.6670390288267658
     },
     "valuta": [
       {
@@ -7789,12 +8138,12 @@
         "url": "https://data.norges-bank.no/api/data/EXR/B.USD.NOK.SP?format=csv&lastNObservations=2",
         "verdier": [
           [
-            "2026-12-15",
-            10.1044
-          ],
-          [
             "2026-12-16",
             10.1238
+          ],
+          [
+            "2026-12-17",
+            10.0457
           ]
         ]
       },
@@ -7804,24 +8153,24 @@
         "url": "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml",
         "verdier": [
           [
-            "2026-12-15",
-            10.845
-          ],
-          [
             "2026-12-16",
             10.8365
+          ],
+          [
+            "2026-12-17",
+            10.76
           ]
         ]
       }
     ],
     "laering": [
-      "Tapskjøp · HPUR -234.68 kr, EQVA -155.36 kr",
-      "Ventende eller sene salg · NRC fra 2026-12-16T16:17, NOM fra 2026-12-16T16:17, HPUR fra 2026-12-16T12:30, MEDI fra 2026-12-16T09:38, TRMED fra 2026-12-16T14:22",
+      "Tapskjøp · Ingen dokumentert",
+      "Ventende eller sene salg · NOM fra 2026-12-16T16:17, NRC fra 2026-12-16T16:17, HPUR fra 2026-12-16T12:30",
       "Mulig oversette nyheter i innleste kilder · Ingen dokumentert",
-      "Muligheter i ettertid · Ingen dokumentert"
+      "Muligheter i ettertid · PEN +2.6% før kostnader (Utdatert verdsetting), ENH +3.0% før kostnader (Utdatert verdsetting), SAGA +2.6% før kostnader (Utdatert verdsetting), NYKD +15.8% før kostnader (Utdatert verdsetting), BORR +4.6% før kostnader (Utdatert verdsetting)"
     ],
     "oppfolging": null,
-    "uten_utvalg": "16.12.2026 09:38",
+    "uten_utvalg": "17.12.2026 09:33",
     "samlet_morgentreff": {
       "treff": 0,
       "antall": 0,
@@ -7865,10 +8214,19 @@
           "slutt": null,
           "manuell": false,
           "tid": null
+        },
+        {
+          "dato": "2026-12-17",
+          "verdi": 19636.98,
+          "indeks": null,
+          "indeksprosent": null,
+          "slutt": null,
+          "manuell": false,
+          "tid": null
         }
       ],
       "fra": "2026-12-11",
-      "dato": "2026-12-16",
+      "dato": "2026-12-17",
       "dag": null,
       "total": null,
       "sammenlignbar": true
@@ -7894,6 +8252,13 @@
       "dagstart": 20106.52,
       "resultat": -742.97,
       "avkastning": -3.69517,
+      "osebx": null
+    },
+    "2026-12-17": {
+      "verdi": 19636.98,
+      "dagstart": 19363.55,
+      "resultat": 273.43,
+      "avkastning": 1.412086,
       "osebx": null
     }
   },
@@ -7937,10 +8302,19 @@
         "slutt": null,
         "manuell": false,
         "tid": null
+      },
+      {
+        "dato": "2026-12-17",
+        "verdi": 19636.98,
+        "indeks": null,
+        "indeksprosent": null,
+        "slutt": null,
+        "manuell": false,
+        "tid": null
       }
     ],
     "fra": "2026-12-11",
-    "dato": "2026-12-16",
+    "dato": "2026-12-17",
     "dag": null,
     "total": null,
     "sammenlignbar": true
@@ -10028,7 +10402,8 @@
     "986529551": "2026-12-17T14:45:00.603759+01:00",
     "886581432": "2026-12-17T15:31:32.183612+01:00",
     "989795848": "2026-12-17T16:19:22.367741+01:00",
-    "913748174": "2026-12-17T16:40:33.609216+01:00"
+    "913748174": "2026-12-17T16:40:33.609216+01:00",
+    "996564894": "2026-12-17T18:05:37.580610+01:00"
   },
   "verifiserte_tall": {
     "NO0010708605": {
@@ -10111,6 +10486,15 @@
       "verifisert": "2026-12-17T16:40:33.609216+01:00",
       "periode": "2025-12-31",
       "type": "KONSERN"
+    },
+    "NO0010607971": {
+      "omsetning": 6414000.0,
+      "driftsresultat": -18665000.0,
+      "eiendeler": 816672000.0,
+      "kilde": "https://data.brreg.no/regnskapsregisteret/regnskap/996564894",
+      "verifisert": "2026-12-17T18:05:37.580610+01:00",
+      "periode": "2025-12-31",
+      "type": "SELSKAP"
     }
   },
   "offentlig_sjekk": {
@@ -10120,33 +10504,33 @@
         "keys": [
           "NO0010209331"
         ],
-        "tid": "2026-12-17T16:40:33.609216+01:00"
+        "tid": "2026-12-17T18:05:37.580610+01:00"
       },
-      "neste": 1797525633.609216
+      "neste": 1797530737.58061
     },
     "Find a Tender": {
       "status": {
         "ok": true,
         "keys": [],
-        "tid": "2026-12-17T16:40:33.609216+01:00"
+        "tid": "2026-12-17T18:05:37.580610+01:00"
       },
-      "neste": 1797525633.609216
+      "neste": 1797530737.58061
     },
     "Regjeringen": {
       "status": {
         "ok": true,
         "keys": [],
-        "tid": "2026-12-17T16:40:33.609216+01:00"
+        "tid": "2026-12-17T18:05:37.580610+01:00"
       },
-      "neste": 1797522933.609216
+      "neste": 1797528037.58061
     },
     "GOV.UK": {
       "status": {
         "ok": true,
         "keys": [],
-        "tid": "2026-12-17T16:40:33.609216+01:00"
+        "tid": "2026-12-17T18:05:37.580610+01:00"
       },
-      "neste": 1797522933.609216
+      "neste": 1797528037.58061
     },
     "openFDA · device/510k": {
       "status": {
@@ -10364,22 +10748,22 @@
         "keys": [
           "NO0010209331"
         ],
-        "tid": "2026-12-17T16:40:33.609216+01:00"
+        "tid": "2026-12-17T18:05:37.580610+01:00"
       },
       "Find a Tender": {
         "ok": true,
         "keys": [],
-        "tid": "2026-12-17T16:40:33.609216+01:00"
+        "tid": "2026-12-17T18:05:37.580610+01:00"
       },
       "Regjeringen": {
         "ok": true,
         "keys": [],
-        "tid": "2026-12-17T16:40:33.609216+01:00"
+        "tid": "2026-12-17T18:05:37.580610+01:00"
       },
       "GOV.UK": {
         "ok": true,
         "keys": [],
-        "tid": "2026-12-17T16:40:33.609216+01:00"
+        "tid": "2026-12-17T18:05:37.580610+01:00"
       },
       "openFDA · device/510k": {
         "ok": true,
@@ -10402,7 +10786,7 @@
         "tid": "2026-12-17T16:19:22.367741+01:00"
       }
     },
-    "tid": "2026-12-17T16:40:33.609216+01:00",
+    "tid": "2026-12-17T18:05:37.580610+01:00",
     "fungerer": 14,
     "antall": 280,
     "aktive": [
@@ -13503,6 +13887,10 @@
       [
         "2026-12-17T16:40:33.609216+01:00",
         19636.98
+      ],
+      [
+        "2026-12-17T18:05:37.580610+01:00",
+        19636.98
       ]
     ],
     "kurser": {
@@ -13588,27 +13976,27 @@
       },
       "NO0003021909": {
         "isin": "NO0003021909",
-        "siste_volum": 3357.0,
+        "siste_volum": 3793.0,
         "kurs": 6.8,
-        "tid": "2026-12-17T16:25:11.759543+01:00",
-        "forste": 6.76,
-        "forste_tid": "2026-12-17T15:32:52.789538+01:00"
+        "tid": "2026-12-17T16:26:33.689934+01:00",
+        "forste": 6.73,
+        "forste_tid": "2026-12-17T09:00:24.319306+01:00"
       },
       "NO0010159684": {
         "isin": "NO0010159684",
-        "siste_volum": 63.0,
+        "siste_volum": 26.0,
         "kurs": 341.0,
-        "tid": "2026-12-17T16:25:10.948113+01:00",
-        "forste": 341.0,
-        "forste_tid": "2026-12-17T15:34:35.200338+01:00"
+        "tid": "2026-12-17T16:28:06.666641+01:00",
+        "forste": 350.0,
+        "forste_tid": "2026-12-17T09:00:22.626518+01:00"
       },
       "NO0010736879": {
         "isin": "NO0010736879",
-        "siste_volum": 257.0,
+        "siste_volum": 8.0,
         "kurs": 226.4,
-        "tid": "2026-12-17T16:25:07.701565+01:00",
-        "forste": 225.2,
-        "forste_tid": "2026-12-17T15:30:27.867243+01:00"
+        "tid": "2026-12-17T16:27:56.195978+01:00",
+        "forste": 229.8,
+        "forste_tid": "2026-12-17T09:00:26.219597+01:00"
       },
       "NO0006000801": {
         "isin": "NO0006000801",
@@ -13620,11 +14008,11 @@
       },
       "NO0012555459": {
         "isin": "NO0012555459",
-        "siste_volum": 34.0,
+        "siste_volum": 2.0,
         "kurs": 159.6,
-        "tid": "2026-12-17T16:25:11.601222+01:00",
-        "forste": 159.0,
-        "forste_tid": "2026-12-17T15:31:10.537223+01:00"
+        "tid": "2026-12-17T16:28:52.718348+01:00",
+        "forste": 157.0,
+        "forste_tid": "2026-12-17T09:00:17.436039+01:00"
       },
       "NO0004913609": {
         "isin": "NO0004913609",
@@ -13636,11 +14024,11 @@
       },
       "NO0010208051": {
         "isin": "NO0010208051",
-        "siste_volum": 2580.0,
+        "siste_volum": 7.0,
         "kurs": 384.4,
-        "tid": "2026-12-17T16:25:19.558609+01:00",
-        "forste": 385.8,
-        "forste_tid": "2026-12-17T15:26:13.887567+01:00"
+        "tid": "2026-12-17T16:27:56.197305+01:00",
+        "forste": 388.0,
+        "forste_tid": "2026-12-17T09:00:15.772347+01:00"
       },
       "DK0060520450": {
         "isin": "DK0060520450",
@@ -13676,27 +14064,27 @@
       },
       "NO0010063308": {
         "isin": "NO0010063308",
-        "siste_volum": 396.0,
+        "siste_volum": 180.0,
         "kurs": 135.8,
-        "tid": "2026-12-17T16:25:26.158149+01:00",
-        "forste": 135.7,
-        "forste_tid": "2026-12-17T15:28:31.405701+01:00"
+        "tid": "2026-12-17T16:29:03.997093+01:00",
+        "forste": 136.0,
+        "forste_tid": "2026-12-17T09:00:01.029935+01:00"
       },
       "EQNR": {
         "isin": "NO0010096985",
-        "siste_volum": 55.0,
+        "siste_volum": 100.0,
         "kurs": 368.0,
-        "tid": "2026-12-17T16:25:03.894051+01:00",
-        "forste": 367.1,
-        "forste_tid": "2026-12-17T15:26:15.687734+01:00"
+        "tid": "2026-12-17T16:29:54.850370+01:00",
+        "forste": 363.6,
+        "forste_tid": "2026-12-17T09:00:27.337701+01:00"
       },
       "NO0013119255": {
         "isin": "NO0013119255",
-        "siste_volum": 3.0,
+        "siste_volum": 697.0,
         "kurs": 1.55,
-        "tid": "2026-12-17T16:25:11.539265+01:00",
-        "forste": 1.54,
-        "forste_tid": "2026-12-17T15:54:09.190797+01:00"
+        "tid": "2026-12-17T16:28:25.661528+01:00",
+        "forste": 1.405,
+        "forste_tid": "2026-12-17T09:34:54.030527+01:00"
       },
       "NO0010833262": {
         "isin": "NO0010833262",
@@ -13716,19 +14104,19 @@
       },
       "BMG0670A1099": {
         "isin": "BMG0670A1099",
-        "siste_volum": 7564.0,
+        "siste_volum": 6499.0,
         "kurs": 17.37,
-        "tid": "2026-12-17T16:25:25.346423+01:00",
-        "forste": 17.35,
-        "forste_tid": "2026-12-17T15:29:29.297674+01:00"
+        "tid": "2026-12-17T16:26:23.781721+01:00",
+        "forste": 17.61,
+        "forste_tid": "2026-12-17T09:00:21.565178+01:00"
       },
       "BMG9156K1018": {
         "isin": "BMG9156K1018",
-        "siste_volum": 1442.0,
+        "siste_volum": 11.0,
         "kurs": 14.2,
-        "tid": "2026-12-17T16:25:24.739659+01:00",
-        "forste": 13.59,
-        "forste_tid": "2026-12-17T15:25:46.052544+01:00"
+        "tid": "2026-12-17T16:29:36.336745+01:00",
+        "forste": 16.55,
+        "forste_tid": "2026-12-17T09:00:16.934949+01:00"
       },
       "NO0011082075": {
         "isin": "NO0011082075",
@@ -13740,27 +14128,27 @@
       },
       "NO0012851874": {
         "isin": "NO0012851874",
-        "siste_volum": 425.0,
+        "siste_volum": 200.0,
         "kurs": 141.0,
-        "tid": "2026-12-17T16:25:26.909630+01:00",
-        "forste": 140.5,
-        "forste_tid": "2026-12-17T15:27:00.948846+01:00"
+        "tid": "2026-12-17T16:28:59.721644+01:00",
+        "forste": 139.9,
+        "forste_tid": "2026-12-17T09:00:10.228073+01:00"
       },
       "NAS": {
         "isin": "NO0010196140",
-        "siste_volum": 4268.0,
+        "siste_volum": 1000.0,
         "kurs": 14.1,
-        "tid": "2026-12-17T16:25:06.410186+01:00",
-        "forste": 14.075,
-        "forste_tid": "2026-12-17T15:26:06.909013+01:00"
+        "tid": "2026-12-17T16:26:31.004382+01:00",
+        "forste": 14.1,
+        "forste_tid": "2026-12-17T09:00:27.464493+01:00"
       },
       "NO0010715394": {
         "isin": "NO0010715394",
-        "siste_volum": 42.0,
+        "siste_volum": 59.0,
         "kurs": 7.92,
-        "tid": "2026-12-17T16:25:19.865800+01:00",
-        "forste": 7.92,
-        "forste_tid": "2026-12-17T16:25:19.865800+01:00"
+        "tid": "2026-12-17T16:27:21.812771+01:00",
+        "forste": 8.4,
+        "forste_tid": "2026-12-17T09:00:06.591217+01:00"
       },
       "NL0015000GX8": {
         "isin": "NL0015000GX8",
@@ -13868,27 +14256,27 @@
       },
       "AKRBP": {
         "isin": "NO0010345853",
-        "siste_volum": 245.0,
+        "siste_volum": 6.0,
         "kurs": 297.1,
-        "tid": "2026-12-17T16:25:22.781009+01:00",
-        "forste": 295.2,
-        "forste_tid": "2026-12-17T15:26:15.687633+01:00"
+        "tid": "2026-12-17T16:27:47.143549+01:00",
+        "forste": 293.0,
+        "forste_tid": "2026-12-17T09:00:05.501174+01:00"
       },
       "NO0013597419": {
         "isin": "NO0013597419",
-        "siste_volum": 63.0,
+        "siste_volum": 87.0,
         "kurs": 111.0,
-        "tid": "2026-12-17T16:25:00.219961+01:00",
+        "tid": "2026-12-17T16:25:59.429297+01:00",
         "forste": 111.0,
-        "forste_tid": "2026-12-17T15:38:23.262820+01:00"
+        "forste_tid": "2026-12-17T09:00:07.331796+01:00"
       },
       "DNB": {
         "isin": "NO0010161896",
-        "siste_volum": 11.0,
+        "siste_volum": 51.0,
         "kurs": 310.5,
-        "tid": "2026-12-17T16:25:09.681333+01:00",
-        "forste": 311.2,
-        "forste_tid": "2026-12-17T15:25:53.730034+01:00"
+        "tid": "2026-12-17T16:29:38.049787+01:00",
+        "forste": 310.4,
+        "forste_tid": "2026-12-17T09:00:01.090076+01:00"
       },
       "NO0010735343": {
         "isin": "NO0010735343",
@@ -13988,27 +14376,27 @@
       },
       "VAR": {
         "isin": "NO0011202772",
-        "siste_volum": 5000.0,
+        "siste_volum": 41.0,
         "kurs": 42.55,
-        "tid": "2026-12-17T16:25:14.824667+01:00",
-        "forste": 42.66,
-        "forste_tid": "2026-12-17T15:26:02.415635+01:00"
+        "tid": "2026-12-17T16:27:56.196834+01:00",
+        "forste": 42.35,
+        "forste_tid": "2026-12-17T09:00:09.355049+01:00"
       },
       "NO0013033795": {
         "isin": "NO0013033795",
-        "siste_volum": 4.0,
+        "siste_volum": 1304.0,
         "kurs": 8.85,
-        "tid": "2026-12-17T16:25:05.076349+01:00",
-        "forste": 8.95,
-        "forste_tid": "2026-12-17T15:29:09.645573+01:00"
+        "tid": "2026-12-17T16:26:33.158733+01:00",
+        "forste": 8.96,
+        "forste_tid": "2026-12-17T09:00:13.143998+01:00"
       },
       "FRO": {
         "isin": "CY0200352116",
-        "siste_volum": 1506.0,
+        "siste_volum": 6.0,
         "kurs": 449.4,
-        "tid": "2026-12-17T16:25:26.129289+01:00",
-        "forste": 448.7,
-        "forste_tid": "2026-12-17T15:27:05.393642+01:00"
+        "tid": "2026-12-17T16:29:11.568189+01:00",
+        "forste": 438.0,
+        "forste_tid": "2026-12-17T09:00:20.417978+01:00"
       },
       "NO0012535832": {
         "isin": "NO0012535832",
@@ -14036,11 +14424,11 @@
       },
       "SGXZ53070850": {
         "isin": "SGXZ53070850",
-        "siste_volum": 502.0,
+        "siste_volum": 1846.0,
         "kurs": 81.95,
-        "tid": "2026-12-17T16:25:27.330476+01:00",
-        "forste": 80.5,
-        "forste_tid": "2026-12-17T15:26:55.392269+01:00"
+        "tid": "2026-12-17T16:29:07.830309+01:00",
+        "forste": 80.0,
+        "forste_tid": "2026-12-17T09:00:16.851185+01:00"
       },
       "NO0013219535": {
         "isin": "NO0013219535",
@@ -14068,11 +14456,11 @@
       },
       "NO0013573014": {
         "isin": "NO0013573014",
-        "siste_volum": 1.0,
+        "siste_volum": 48.0,
         "kurs": 101.4,
-        "tid": "2026-12-17T16:25:26.458708+01:00",
-        "forste": 100.4,
-        "forste_tid": "2026-12-17T15:40:57.129646+01:00"
+        "tid": "2026-12-17T16:29:38.224789+01:00",
+        "forste": 102.2,
+        "forste_tid": "2026-12-17T09:00:05.140395+01:00"
       },
       "NO0003049405": {
         "isin": "NO0003049405",
@@ -14100,11 +14488,11 @@
       },
       "NO0013536151": {
         "isin": "NO0013536151",
-        "siste_volum": 1.0,
+        "siste_volum": 8.0,
         "kurs": 381.0,
-        "tid": "2026-12-17T16:25:12.370963+01:00",
-        "forste": 381.0,
-        "forste_tid": "2026-12-17T15:26:04.964197+01:00"
+        "tid": "2026-12-17T16:29:01.163363+01:00",
+        "forste": 392.0,
+        "forste_tid": "2026-12-17T09:00:04.085863+01:00"
       },
       "BMG6904D1083": {
         "isin": "BMG6904D1083",
@@ -14116,11 +14504,11 @@
       },
       "NO0010582521": {
         "isin": "NO0010582521",
-        "siste_volum": 514.0,
+        "siste_volum": 8.0,
         "kurs": 285.0,
-        "tid": "2026-12-17T16:25:26.298382+01:00",
-        "forste": 285.0,
-        "forste_tid": "2026-12-17T15:30:00.305264+01:00"
+        "tid": "2026-12-17T16:27:56.190514+01:00",
+        "forste": 285.8,
+        "forste_tid": "2026-12-17T09:00:10.922604+01:00"
       },
       "NO0010892094": {
         "isin": "NO0010892094",
@@ -14140,11 +14528,11 @@
       },
       "MOWI": {
         "isin": "NO0003054108",
-        "siste_volum": 298.0,
+        "siste_volum": 459.0,
         "kurs": 219.2,
-        "tid": "2026-12-17T16:25:16.327033+01:00",
-        "forste": 218.8,
-        "forste_tid": "2026-12-17T15:27:38.506933+01:00"
+        "tid": "2026-12-17T16:27:07.454577+01:00",
+        "forste": 217.4,
+        "forste_tid": "2026-12-17T09:00:08.527416+01:00"
       },
       "NO0010840515": {
         "isin": "NO0010840515",
@@ -14156,27 +14544,27 @@
       },
       "NO0013647693": {
         "isin": "NO0013647693",
-        "siste_volum": 1.0,
+        "siste_volum": 30.0,
         "kurs": 17.1,
-        "tid": "2026-12-17T16:25:09.596702+01:00",
-        "forste": 17.0,
-        "forste_tid": "2026-12-17T15:26:10.773307+01:00"
+        "tid": "2026-12-17T16:28:18.937467+01:00",
+        "forste": 17.5,
+        "forste_tid": "2026-12-17T09:00:27.838812+01:00"
       },
       "NO0010597883": {
         "isin": "NO0010597883",
-        "siste_volum": 1961.0,
+        "siste_volum": 18036.0,
         "kurs": 3.22,
-        "tid": "2026-12-17T16:25:14.854709+01:00",
-        "forste": 3.195,
-        "forste_tid": "2026-12-17T15:25:40.060722+01:00"
+        "tid": "2026-12-17T16:27:30.786475+01:00",
+        "forste": 3.25,
+        "forste_tid": "2026-12-17T09:00:27.935338+01:00"
       },
       "NHY": {
         "isin": "NO0005052605",
-        "siste_volum": 10117.0,
+        "siste_volum": 58.0,
         "kurs": 65.16,
-        "tid": "2026-12-17T16:25:09.639360+01:00",
-        "forste": 65.4,
-        "forste_tid": "2026-12-17T15:25:40.390905+01:00"
+        "tid": "2026-12-17T16:27:56.194560+01:00",
+        "forste": 66.0,
+        "forste_tid": "2026-12-17T09:00:28.860970+01:00"
       },
       "NO0013135368": {
         "isin": "NO0013135368",
@@ -14188,11 +14576,11 @@
       },
       "NO0003078800": {
         "isin": "NO0003078800",
-        "siste_volum": 81.0,
+        "siste_volum": 985.0,
         "kurs": 142.3,
-        "tid": "2026-12-17T16:25:00.903591+01:00",
-        "forste": 142.3,
-        "forste_tid": "2026-12-17T15:26:28.655253+01:00"
+        "tid": "2026-12-17T16:26:43.810780+01:00",
+        "forste": 138.4,
+        "forste_tid": "2026-12-17T09:00:17.185712+01:00"
       },
       "BMG6716L1081": {
         "isin": "BMG6716L1081",
@@ -14204,11 +14592,11 @@
       },
       "NO0011016040": {
         "isin": "NO0011016040",
-        "siste_volum": 934.0,
+        "siste_volum": 3661.0,
         "kurs": 6.68,
-        "tid": "2026-12-17T16:25:08.433150+01:00",
-        "forste": 6.8,
-        "forste_tid": "2026-12-17T16:18:00.591282+01:00"
+        "tid": "2026-12-17T16:25:44.767085+01:00",
+        "forste": 6.88,
+        "forste_tid": "2026-12-17T09:13:10.645309+01:00"
       },
       "BMG1466R1732": {
         "isin": "BMG1466R1732",
@@ -14276,11 +14664,11 @@
       },
       "BMG0702P1086": {
         "isin": "BMG0702P1086",
-        "siste_volum": 1.0,
+        "siste_volum": 3056.0,
         "kurs": 49.7,
-        "tid": "2026-12-17T16:25:20.430463+01:00",
-        "forste": 49.95,
-        "forste_tid": "2026-12-17T15:26:17.886076+01:00"
+        "tid": "2026-12-17T16:27:20.377475+01:00",
+        "forste": 48.05,
+        "forste_tid": "2026-12-17T09:00:27.327675+01:00"
       },
       "BMG850801025": {
         "isin": "BMG850801025",
@@ -14316,19 +14704,19 @@
       },
       "NO0006000900": {
         "isin": "NO0006000900",
-        "siste_volum": 38.0,
+        "siste_volum": 6.0,
         "kurs": 202.0,
-        "tid": "2026-12-17T16:25:18.032120+01:00",
-        "forste": 201.8,
-        "forste_tid": "2026-12-17T15:25:40.649447+01:00"
+        "tid": "2026-12-17T16:27:56.195923+01:00",
+        "forste": 200.0,
+        "forste_tid": "2026-12-17T09:00:06.109917+01:00"
       },
       "NO0010234552": {
         "isin": "NO0010234552",
-        "siste_volum": 1.0,
+        "siste_volum": 3.0,
         "kurs": 993.0,
-        "tid": "2026-12-17T16:25:26.693046+01:00",
-        "forste": 982.0,
-        "forste_tid": "2026-12-17T15:29:32.034319+01:00"
+        "tid": "2026-12-17T16:25:48.048489+01:00",
+        "forste": 977.0,
+        "forste_tid": "2026-12-17T09:00:05.979617+01:00"
       },
       "NO0010840507": {
         "isin": "NO0010840507",
@@ -14436,19 +14824,19 @@
       },
       "KIT": {
         "isin": "NO0003079709",
-        "siste_volum": 338.0,
+        "siste_volum": 2.0,
         "kurs": 93.3,
-        "tid": "2026-12-17T16:25:28.082174+01:00",
-        "forste": 93.35,
-        "forste_tid": "2026-12-17T15:25:49.187224+01:00"
+        "tid": "2026-12-17T16:29:01.906965+01:00",
+        "forste": 95.3,
+        "forste_tid": "2026-12-17T09:00:14.189342+01:00"
       },
       "STB": {
         "isin": "NO0003053605",
         "siste_volum": 35.0,
         "kurs": 199.3,
-        "tid": "2026-12-17T16:25:13.994000+01:00",
-        "forste": 199.0,
-        "forste_tid": "2026-12-17T15:27:42.496488+01:00"
+        "tid": "2026-12-17T16:26:16.320710+01:00",
+        "forste": 197.1,
+        "forste_tid": "2026-12-17T09:00:08.905462+01:00"
       },
       "NO0010708068": {
         "isin": "NO0010708068",
@@ -14484,11 +14872,11 @@
       },
       "NO0010861990": {
         "isin": "NO0010861990",
-        "siste_volum": 5100.0,
+        "siste_volum": 18161.0,
         "kurs": 4.46,
-        "tid": "2026-12-17T16:25:08.783826+01:00",
-        "forste": 4.485,
-        "forste_tid": "2026-12-17T15:29:51.198552+01:00"
+        "tid": "2026-12-17T16:29:19.498313+01:00",
+        "forste": 4.4,
+        "forste_tid": "2026-12-17T09:00:15.278137+01:00"
       },
       "NO0010564701": {
         "isin": "NO0010564701",
@@ -14500,27 +14888,27 @@
       },
       "CY0101162119": {
         "isin": "CY0101162119",
-        "siste_volum": 409.0,
+        "siste_volum": 2811.0,
         "kurs": 6.63,
-        "tid": "2026-12-17T16:25:20.566159+01:00",
-        "forste": 6.59,
-        "forste_tid": "2026-12-17T15:25:39.990362+01:00"
+        "tid": "2026-12-17T16:25:44.346800+01:00",
+        "forste": 6.4,
+        "forste_tid": "2026-12-17T09:00:21.535104+01:00"
       },
       "ORK": {
         "isin": "NO0003733800",
-        "siste_volum": 3697.0,
+        "siste_volum": 1500.0,
         "kurs": 109.4,
-        "tid": "2026-12-17T16:25:09.745933+01:00",
-        "forste": 109.9,
-        "forste_tid": "2026-12-17T15:26:26.293268+01:00"
+        "tid": "2026-12-17T16:29:47.376452+01:00",
+        "forste": 109.2,
+        "forste_tid": "2026-12-17T09:00:29.988626+01:00"
       },
       "NO0010631567": {
         "isin": "NO0010631567",
-        "siste_volum": 884.0,
+        "siste_volum": 100.0,
         "kurs": 221.0,
-        "tid": "2026-12-17T16:25:03.874000+01:00",
+        "tid": "2026-12-17T16:27:27.027221+01:00",
         "forste": 220.5,
-        "forste_tid": "2026-12-17T15:28:06.158886+01:00"
+        "forste_tid": "2026-12-17T09:00:04.447026+01:00"
       },
       "CA74836K1003": {
         "isin": "CA74836K1003",
@@ -14572,11 +14960,11 @@
       },
       "NO0010713936": {
         "isin": "NO0010713936",
-        "siste_volum": 7.0,
+        "siste_volum": 719.0,
         "kurs": 71.6,
-        "tid": "2026-12-17T16:25:25.962335+01:00",
-        "forste": 71.6,
-        "forste_tid": "2026-12-17T15:28:11.028530+01:00"
+        "tid": "2026-12-17T16:28:49.114320+01:00",
+        "forste": 69.9,
+        "forste_tid": "2026-12-17T09:00:15.972797+01:00"
       },
       "NO0010861115": {
         "isin": "NO0010861115",
@@ -14588,19 +14976,19 @@
       },
       "BE0003816338": {
         "isin": "BE0003816338",
-        "siste_volum": 581.0,
+        "siste_volum": 24.0,
         "kurs": 188.4,
-        "tid": "2026-12-17T16:25:30.378243+01:00",
-        "forste": 187.2,
-        "forste_tid": "2026-12-17T15:28:11.683124+01:00"
+        "tid": "2026-12-17T16:25:56.358132+01:00",
+        "forste": 182.0,
+        "forste_tid": "2026-12-17T09:00:04.437068+01:00"
       },
       "LU0075646355": {
         "isin": "LU0075646355",
-        "siste_volum": 424.0,
+        "siste_volum": 1056.0,
         "kurs": 382.8,
-        "tid": "2026-12-17T16:25:12.260358+01:00",
-        "forste": 382.4,
-        "forste_tid": "2026-12-17T15:25:59.510523+01:00"
+        "tid": "2026-12-17T16:26:43.954582+01:00",
+        "forste": 379.4,
+        "forste_tid": "2026-12-17T09:00:18.139425+01:00"
       },
       "NO0006390400": {
         "isin": "NO0006390400",
@@ -14620,11 +15008,11 @@
       },
       "NO0013325506": {
         "isin": "NO0013325506",
-        "siste_volum": 435.0,
+        "siste_volum": 604.0,
         "kurs": 29.45,
-        "tid": "2026-12-17T16:25:11.048256+01:00",
-        "forste": 29.6,
-        "forste_tid": "2026-12-17T15:28:05.057491+01:00"
+        "tid": "2026-12-17T16:27:14.194391+01:00",
+        "forste": 29.9,
+        "forste_tid": "2026-12-17T09:00:06.590906+01:00"
       },
       "NO0006390301": {
         "isin": "NO0006390301",
@@ -14652,11 +15040,11 @@
       },
       "NO0010571680": {
         "isin": "NO0010571680",
-        "siste_volum": 233.0,
+        "siste_volum": 17500.0,
         "kurs": 165.0,
-        "tid": "2026-12-17T16:25:18.419995+01:00",
-        "forste": 163.9,
-        "forste_tid": "2026-12-17T15:30:00.365884+01:00"
+        "tid": "2026-12-17T16:29:34.536064+01:00",
+        "forste": 163.0,
+        "forste_tid": "2026-12-17T09:00:09.279071+01:00"
       },
       "NO0006001007": {
         "isin": "NO0006001007",
@@ -14668,11 +15056,11 @@
       },
       "FO0000000179": {
         "isin": "FO0000000179",
-        "siste_volum": 42.0,
+        "siste_volum": 500.0,
         "kurs": 397.2,
-        "tid": "2026-12-17T16:25:24.546020+01:00",
-        "forste": 396.0,
-        "forste_tid": "2026-12-17T15:25:59.753927+01:00"
+        "tid": "2026-12-17T16:26:06.337081+01:00",
+        "forste": 395.2,
+        "forste_tid": "2026-12-17T09:00:19.791250+01:00"
       },
       "NO0010791353": {
         "isin": "NO0010791353",
@@ -14708,11 +15096,11 @@
       },
       "NO0012916131": {
         "isin": "NO0012916131",
-        "siste_volum": 6701.0,
+        "siste_volum": 3273.0,
         "kurs": 2.17,
-        "tid": "2026-12-17T16:25:03.453000+01:00",
-        "forste": 2.15,
-        "forste_tid": "2026-12-17T15:27:38.954821+01:00"
+        "tid": "2026-12-17T16:26:53.774689+01:00",
+        "forste": 2.31,
+        "forste_tid": "2026-12-17T09:00:26.890803+01:00"
       },
       "NO0010863285": {
         "isin": "NO0010863285",
@@ -14756,19 +15144,19 @@
       },
       "NO0010714785": {
         "isin": "NO0010714785",
-        "siste_volum": 1267.0,
+        "siste_volum": 15.0,
         "kurs": 3.07,
-        "tid": "2026-12-17T16:25:11.127105+01:00",
-        "forste": 2.98,
-        "forste_tid": "2026-12-17T15:25:42.819237+01:00"
+        "tid": "2026-12-17T16:29:01.315293+01:00",
+        "forste": 2.64,
+        "forste_tid": "2026-12-17T09:00:08.606464+01:00"
       },
       "NO0003055501": {
         "isin": "NO0003055501",
-        "siste_volum": 23.0,
+        "siste_volum": 15.0,
         "kurs": 187.6,
-        "tid": "2026-12-17T16:25:28.908595+01:00",
-        "forste": 185.7,
-        "forste_tid": "2026-12-17T15:27:04.401735+01:00"
+        "tid": "2026-12-17T16:27:18.296828+01:00",
+        "forste": 188.0,
+        "forste_tid": "2026-12-17T09:00:25.624003+01:00"
       },
       "NO0010187032": {
         "isin": "NO0010187032",
@@ -14780,11 +15168,11 @@
       },
       "NO0013186460": {
         "isin": "NO0013186460",
-        "siste_volum": 1.0,
+        "siste_volum": 10375.0,
         "kurs": 0.46,
-        "tid": "2026-12-17T16:25:20.991646+01:00",
-        "forste": 0.46,
-        "forste_tid": "2026-12-17T15:25:42.950594+01:00"
+        "tid": "2026-12-17T16:25:53.549945+01:00",
+        "forste": 0.44,
+        "forste_tid": "2026-12-17T09:00:14.459541+01:00"
       },
       "CY0102630916": {
         "isin": "CY0102630916",
@@ -14876,11 +15264,11 @@
       },
       "NO0013721613": {
         "isin": "NO0013721613",
-        "siste_volum": 39.0,
+        "siste_volum": 2507.0,
         "kurs": 6.5,
-        "tid": "2026-12-17T16:25:20.403976+01:00",
-        "forste": 6.5,
-        "forste_tid": "2026-12-17T15:53:55.337633+01:00"
+        "tid": "2026-12-17T16:29:58.298432+01:00",
+        "forste": 6.94,
+        "forste_tid": "2026-12-17T09:32:18.193380+01:00"
       },
       "NO0010572589": {
         "isin": "NO0010572589",
@@ -15660,7 +16048,7 @@
       "differanse": 0.0,
       "radar": 245.54,
       "tidligere": 245.54,
-      "tid": "2026-12-17T16:40:33.609216+01:00"
+      "tid": "2026-12-17T18:05:37.580610+01:00"
     }
   }
 }
