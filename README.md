@@ -1,7 +1,7 @@
 # Per-BørsHai.cunt
 
 Gratis, offentlig simulator for observerte XOSL-aksjer. Ingen meglerintegrasjon.
-Startkapital 20 000 NOK. Valgte regler er eksempler og er ikke validert for lønnsomhet.
+Startkapital 20 000 NOK. Valgte regler er eksempler og er ikke validert for lønnsomhet. Første ordinære oppdatering etter oppgraderingen registrerer 20 000 kr ekstra i feltet innskudd, med tidspunkt og verdi før innskudd. Samlet innskutt kapital blir 40 000 kr. Kontrollstrategien får samme forutsetninger. Ved senere kjøringer hindrer den lagrede posten gjentakelse.
 
 ## Strategitest og selskapsbegivenheter
 
@@ -83,14 +83,14 @@ Kjør python3 -m unittest og node --check på app.js og rapport.js. Start python
 - Salgsgrensen er 97 % av kjøpskurs og salgslimiten 96 %. Ved 2, 4 og 7 % oppgang følger stopp og limit toppen med henholdsvis 4 og 5 %, 2,5 og 3,5 % samt 2 og 3 % avstand. Ingen øvre gevinstgrense. Eksisterende høyere stopp beholdes.
 - Toppkursen inkluderer også handler mellom kontrollene som finnes i uttrekket etter siste registrerte kurs. Manglende intervaller rekonstrueres ikke. Utløsning og utførelse vurderes på den siste gyldige kursen per kontroll i åpningstiden. Midlertidige fall og oppganger kan derfor gå tapt.
 - Stoppsignal eller negativt nyhetssignal lagrer én ventende ordre på posisjonen. En ny, fersk handel under limit etter siste ordreendring senker limiten til observert kurs og starter en ny ventetid. Toppkursen følges fortsatt. Ordren står over natten og ved databrudd.
-- Første senere kontroll med en ny, 15–35 minutter gammel observasjon fra etter siste ordreendring på eller over limiten med tilstrekkelig volum i den enkelte handelen simulerer salg av hele posisjonen til observert pris. Ingen salg eller kurtasje ved manglende kurs, kurs under limit eller bare et utløsende signal. Modellen har ingen ordrebok, køplass eller delutførelser. Faktisk likviditet er ukjent.
-- Nordnet Mini trekkes én gang ved utført salg. Nyhetsgrunnlag, ordretid og limit lagres i handelshistorikken. Tidligere handler og rapportfiler skrives ikke om.
+- Ventende salgsordrer behandles først. En ny handel 15–35 minutter gammel etter siste ordreendring på eller over limit kan fylle inntil siste dokumenterte enkeltvolum i hele aksjer. Resten venter på neste handel. Modellen kjenner ikke køplass eller ordrebok.
+- Simulatoren beregner kurtasje av akkumulert salgsbeløp per ordre per børsdag og trekker kun økningen ved delsalg. Kostpris, kjøpsgebyr og utdeling fordeles forholdsmessig. Restposten beholder avrundingsdifferansen. Treff telles først når posisjonen er lukket.
 
 ## Dashboard og PDF
 
 Begge rapporter bruker samme daterte arkivdata på skjerm og i PDF. GitHub Actions skriver opptil fire manglende PDF-er per kjøring med Chrome og Playwright. Eksporten har en egen tidsgrense. Ved feil lagres fortsatt simulering og JSON-arkiv, og neste jobb prøver PDF-eksport på nytt. Knappen «Skriv ut / PDF» virker også uten ferdig fil. «Del PDF» bruker telefonens delingsmeny når fildeling støttes. Ellers deles eller kopieres den daterte lenken.
 
-Resultat siden start er verdi minus startkapital. Realisert netto omfatter avsluttede handler etter registrert kurtasje. Urealisert resultat er før kurtasje. Nye rapporter viser også akkumulert kurtasje. Eldre filer beholder opprinnelige data. Der det mangler salgslimit, indeks eller morgenutvalg vises ingen konstruerte historiske verdier.
+Resultat siden start er verdi minus samlet innskutt kapital. Realisert netto omfatter salg og delsalg etter registrert kurtasje. Urealisert resultat er før kurtasje. Nye rapporter viser også akkumulert kurtasje. Eldre filer beholder opprinnelige data. Der det mangler salgslimit, indeks eller morgenutvalg vises ingen konstruerte historiske verdier.
 
 Kveldsrapportens søyler måler prosentvis endring fra første observerte ordinære handel i dagens fulle fil til siste observerte handel. Begge tidspunkter oppgis. Det er ikke nødvendigvis offisiell åpningsauksjon. Morgenanalysens treffprosent måles fortsatt mot den låste referansekursen.
 
@@ -144,7 +144,7 @@ Ved lokal test brukes python3 eksport.py og python3 mobiltest.py /tmp/eksempler 
 
 ## Dagsavkastning
 
-Dagens resultat er porteføljeverdien minus verdien ved forrige børsslutt. Dagens avkastning i prosent er 100 ganger dette resultatet delt på forrige sluttverdi. Avkastning siden start bruker fortsatt startkapitalen. Kontanter er allerede belastet med registrert kurtasje ved kjøp og salg.
+Dagens resultat i kroner trekker fra forrige sluttverdi og dagens innskudd. Prosentavkastningen kjeder sammen utviklingen før og etter innskuddet. Grafene viser hva den opprinnelige kapitalen ville vært verdt med samme avkastning. Fra innskuddet skaleres verdien med forholdet mellom porteføljeverdien rett før og rett etter innskuddet. Faktiske verdier beholdes i historikken.
 
 Simulatoren bruker kveldsverdien fra forrige børsdag, inkludert alle åpne posisjoner. Sluttverdien bygger på siste observerte ordinære handler i dagsfilen. Ved manglende kveldsrapport forsøker den å rekonstruere verdien med forrige børsdags kurser og beholdningen før dagens handler. Uten tilstrekkelig grunnlag vises manglende data. Eldre rapporter kan vise prosent fra lagret verdi og dagsresultat.
 

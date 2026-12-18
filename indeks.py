@@ -70,7 +70,7 @@ def series(history, index, start, end, capital, close):
     while day <= end:
         key = str(day)
         if close(day):
-            value = capital if day == start else history.get(key, {}).get("verdi")
+            value = capital if day == start else history.get(key, {}).get("justert", history.get(key, {}).get("verdi"))
             observation = index.get(key)
             equivalent = percent = None
             if base and observation:

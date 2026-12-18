@@ -151,6 +151,7 @@ function headline(box,r,morning) {
   const rate=dailyRate(r.verdi,r.resultat,r.dagstart,r.dagsavkastning)
   metric(grid,'Dagens resultat',r.resultat==null?'Ukjent':signed(r.resultat)+' kr',r.resultat)
   metric(grid,'Dagens avkastning',rate==null?'Ukjent':signed(rate)+' %',rate)
+  if(r.innskudd) metric(grid,'Innskutt kapital',cash(r.innskutt))
   metric(grid,'Startkapital',r.startkapital!=null?cash(r.startkapital):'Ukjent')
   metric(grid,'Disponible kontanter',cash(r.kontanter))
   metric(grid,'Realisert netto',r.statistikk?.netto==null?'Ukjent':cash(r.statistikk.netto),r.statistikk?.netto)
@@ -237,7 +238,7 @@ function accounts(box,r,morning) {
   const columns=element(box,'div',null,'columns')
   const part=section(columns,'Resultat og kostnader')
   const grid=element(part,'div',null,'metrics')
-  const base=r.startkapital
+  const base=r.innskutt??r.startkapital
   const total=base!=null?r.verdi-base:null
   const floating=r.beholdning?.every(a=>validPrice(a.kurs)&&validPrice(a.inngang))?
     r.beholdning.reduce((s,a)=>s+(a.kurs-a.inngang)*a.antall,0):null
@@ -247,7 +248,7 @@ function accounts(box,r,morning) {
   metric(grid,'Kurtasje i dag',r.handler?cash(r.handler.reduce((s,h)=>s+(h.kurtasje??0),0)):'Ukjent')
   if(r.kurtasje!=null) metric(grid,'Kurtasje siden start',cash(r.kurtasje))
   metric(grid,'Kontanter',cash(r.kontanter))
-  paragraph(part,'Realisert resultat inkluderer registrert kurtasje på avsluttede handler. Kjøpsgebyr for åpne posisjoner er trukket fra kontantene.')
+  paragraph(part,'Realisert resultat inkluderer registrert kurtasje ved salg og delsalg. Kjøpsgebyr for åpne posisjoner er trukket fra kontantene.')
   const index=r.osebx
   const side=element(columns,'div')
   const stats=section(side,'Statistikk')

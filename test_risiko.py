@@ -23,11 +23,12 @@ class Risk(unittest.TestCase):
         return assess(self.p,"EQNR",self.q,4,0,self.old,value,cash,commission)
 
     def test_size_after_costs(self):
-        for cash,value in [(8000,20000),(15000,15000),(6500,18000)]:
+        for cash,value in [(40000,40000),(11700,40000),(8000,20000),(15000,15000),(6500,18000)]:
             n,reason,info = self.buy(cash,value)
             self.assertGreater(n,0,reason)
             self.assertGreater(info["netto"],0)
             self.assertGreaterEqual(cash-n*104-29,.2*(value-29))
+            self.assertLessEqual(n*104+29,4000)
             self.assertLessEqual(n*104,.2*(value-29))
         self.assertFalse(self.buy(4000)[0])
         self.assertLess(self.buy(5000)[2]["netto"],0)
@@ -76,11 +77,13 @@ class Risk(unittest.TestCase):
         for price,volume in [(90,50),(88,50),(88,1),(89,50)]:
             q = dict(kurs=price,tid=self.stamp(16),siste_volum=volume)
             process(self.p,self.now,{"EQNR":q},True)
-            if price!=89:
+            if volume==50 and price!=89:
                 self.assertFalse(self.p["handler"])
             self.now+=timedelta(minutes=20)
         self.assertEqual(self.p["kjopsstopp"],"2026-12-16")
-        self.assertEqual(self.p["handler"][0]["kurs"],89)
+        self.assertEqual([(h["antall"], h["kurs"], h["kurtasje"]) for h in self.p["handler"]],
+                         [(1,88,29),(39,89,0)])
+        self.assertFalse(self.p["beholdning"])
         self.assertEqual(self.p["handler"][0]["ordre"]["limit"],88)
 
     def test_sale_cannot_fund_earlier_print(self):

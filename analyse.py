@@ -287,12 +287,20 @@ def news_lists(p):
 
 
 def evaluate(trades):
-    opened, results = {}, []
+    opened, results, partial = {}, [], {}
     for h in trades:
         key = h.get("ticker")
         if h.get("type") == "Kjøp":
             opened[key] = h
+            partial[key] = 0
         elif h.get("type") == "Salg" and key in opened:
+            if "kostpris" in h:
+                proceeds = h["salgsbelop"] + h.get("utdelt", 0)
+                partial[key] += proceeds - h["kostpris"] - h["kjopskurtasje"] - h["kurtasje"]
+                if not h["rest"]:
+                    results.append(round(partial.pop(key), 2))
+                    opened.pop(key)
+                continue
             buy = opened.pop(key)
             if buy["antall"] == h["antall"] or "utdelt" in h:
                 gross = h.get("utdelt",0) + round(h["kurs"]*h["antall"], 2) - round(buy["kurs"]*buy["antall"], 2)
@@ -300,7 +308,7 @@ def evaluate(trades):
     n = len(results)
     wins = sum(v > 0 for v in results)
     return dict(antall=n, vunnet=wins, tap=sum(v < 0 for v in results),
-                treff=round(100*wins/n, 1) if n else None, netto=round(sum(results), 2))
+                treff=round(100*wins/n, 1) if n else None, netto=round(sum(results) + sum(partial.values()), 2))
 
 
 def archive(p, directory=Path("rapporter")):

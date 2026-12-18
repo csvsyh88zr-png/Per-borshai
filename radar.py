@@ -348,7 +348,7 @@ def decisions(p,now,prices,control):
     comparable=bool(prices) and all(a["ticker"] in prices and a.get("tid")==prices[a["ticker"]]["tid"]
                                     and (now.hour>=17 or now-datetime.fromisoformat(a["tid"])<=timedelta(minutes=35))
                                     for state in (p,control) for a in state["beholdning"])
-    base=control["startverdi"]
+    base=control["startverdi"] + control.get("innskudd", {}).get("belop", 0)
     active=p["portefoljeverdi"]-base-p.get("radar_spread",0)
     previous=control["portefoljeverdi"]-base-control.get("radar_spread",0)
     diff=round(active-previous,2) if comparable else None

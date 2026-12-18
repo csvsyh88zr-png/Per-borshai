@@ -6,6 +6,7 @@ from rapport import archived, dashboard, breadth, shortlist, review_day
 from valuta import rates
 from kilder import DNB, identities
 from copy import deepcopy
+import kapital
 import radar
 import forsok
 import hendelser
@@ -190,13 +191,30 @@ def valid_quote(q, now):
         return False
 
 
+def fill(pos, count, amount, day):
+    """Fordel kostpris og utbytte med øreavrunding på restposten."""
+    order = pos["ordre"]
+    prior = order.get("omsatt", 0) if order.get("gebyrdato") == day else 0
+    total = money(prior + amount)
+    fee = money(commission(total) - (commission(prior) if prior else 0))
+    remaining = pos["antall"] - count
+    basis = dict(inngang=pos["inngang"], ordre=deepcopy(order), rest=remaining)
+    order.update(omsatt=total, gebyrdato=day)
+    for field in ("utdelt", "kostpris", "kjopskurtasje"):
+        if field in pos:
+            basis[field] = money(pos[field] * count / pos["antall"])
+            pos[field] = money(pos[field] - basis[field])
+    pos["antall"] = order["antall"] = remaining
+    return basis, fee
+
+
 def sale(pos, now, q, points, change, news_threshold):
     order = pos.get("ordre")
     if order:
         active = datetime.fromisoformat(order.get("justert",order["opprettet"]))
         if datetime.fromisoformat(q["tid"]) <= active:
             return None, "Ventende salgsordre"
-        if q["kurs"] >= order["limit"] and q["siste_volum"] >= pos["antall"]:
+        if q["kurs"] >= order["limit"] and q["siste_volum"] >= 1:
             return "Salg", order["grunn"]
         if q["kurs"] < order["limit"]:
             order.setdefault("endringer", []).append(dict(tid=now.isoformat(), fra=order["limit"], observasjon=q["tid"]))
@@ -239,8 +257,10 @@ def remember_close(p):
     if "dagstart" not in report and report.get("resultat") is not None:
         base = money(report["verdi"] - report["resultat"])
     change, rate = daily_result(report["verdi"], base)
+    if report.get("innskudd"):
+        change, rate = report["resultat"], report["dagsavkastning"]
     index = report.get("osebx") or {}
-    history[day] = dict(verdi=report["verdi"], dagstart=base, resultat=change,
+    history[day] = dict(justert=report.get("justert", report["verdi"]), verdi=report["verdi"], dagstart=base, resultat=change,
                         avkastning=rate, osebx=index.get("dag") if index.get("dato")==day else None)
 
 
@@ -263,8 +283,10 @@ def establish_base(p, day, prior, errors):
         history = p.setdefault("dagshistorikk", {})
         previous_base = history.get(str(previous(previous(day))), {}).get("verdi")
         if previous_base and prior_day not in history:
-            change, rate = daily_result(p["dagstart"], previous_base)
-            history[prior_day] = dict(verdi=p["dagstart"], dagstart=previous_base,
+            stamp = prior_day + "T23:59:59"
+            change, rate = daily_result(kapital.daily_value(p, stamp, p["dagstart"]), previous_base)
+            change = money(p["dagstart"] - kapital.today(p, prior_day) - previous_base)
+            history[prior_day] = dict(justert=kapital.adjusted(p, stamp, p["dagstart"]), verdi=p["dagstart"], dagstart=previous_base,
                                       resultat=change, avkastning=rate, osebx=None)
         # Oppdater kun gammel verdsetting, aldri dagens handler eller antall.
         for a in p["beholdning"]:
@@ -307,7 +329,7 @@ def process(p, now, prices, trade):
     def priority(key):
         ref = p["referanse"].get(key)
         move = 100*(prices[key]["kurs"]/ref-1) if ref else 0
-        return (key not in positions, -(move+score(events, key)), key)
+        return (not positions.get(key, {}).get("ordre"), key not in positions, -(move+score(events, key)), key)
 
     traded = {h["ticker"] for h in p["handler"] if h.get("tid","")[:10] == str(now.date())}
     for key in sorted(prices, key=priority):
@@ -384,14 +406,21 @@ def process(p, now, prices, trade):
             basis = {}
             if action == "Salg":
                 latest_sale = max(latest_sale or datetime.fromisoformat(stamp), datetime.fromisoformat(stamp))
-                sold = positions.pop(key)
-                if "utdelt" in sold:
-                    basis["utdelt"]=sold["utdelt"]
-                basis.update(inngang=sold["inngang"], ordre=sold["ordre"])
+                count = min(count, int(q["siste_volum"]))
+                if "kostpris" not in pos:
+                    buy = next((h for h in reversed(p["handler"]) if h["ticker"] == key and h["type"] == "Kjøp"), None)
+                    pos["kostpris"] = money(buy["kurs"]*buy["antall"] if buy else pos["inngang"]*pos["antall"])
+                    pos["kjopskurtasje"] = buy.get("kurtasje", 0) if buy else 0
+                basis, fee = fill(pos, count, money(price*count), day)
+                basis["salgsbelop"] = money(price*count)
+                if not pos["antall"]:
+                    positions.pop(key)
             cost = money(price*count)
-            p["kontanter"] = money(p["kontanter"] - commission(cost) + (cost if action == "Salg" else -cost))
+            if action == "Kjøp":
+                fee = commission(cost)
+            p["kontanter"] = money(p["kontanter"] - fee + (cost if action == "Salg" else -cost))
             p["handler"].append(dict(ticker=key, type=action, grunn=reason, detalj=detail,
-                                     antall=count, kurtasje=commission(cost), kontroll=now.isoformat(), poeng=points,
+                                     antall=count, kurtasje=fee, kontroll=now.isoformat(), poeng=points,
                                      endring=change, kilder=sources, **basis, **q))
         reasons = p.setdefault("vurderinger", {})
         reasons[reason] = reasons.get(reason, 0)+1
@@ -422,6 +451,8 @@ def process(p, now, prices, trade):
             status="Under limit · ny limit krever en senere handel"
         elif datetime.fromisoformat(q["tid"])<=datetime.fromisoformat(order.get("justert",order["opprettet"])):
             status="Venter på handel etter siste ordreendring"
+        elif a.get("tid") == q["tid"] and order.get("omsatt"):
+            status=f'{a["antall"]} aksjer igjen · venter på ny handel'
         elif q["siste_volum"]<a["antall"]:
             status=f'Siste volum {q["siste_volum"]} av {a["antall"]} nødvendige aksjer'
         else:
@@ -433,9 +464,12 @@ def process(p, now, prices, trade):
     p["signaler"] = signals
     p["statistikk"] = evaluate(p["handler"])
     value = money(p["kontanter"] + p.get("fordringer",0) + sum(money(x["kurs"]*x["antall"]) for x in positions.values()))
-    change, rate = daily_result(value, p["dagstart"])
+    stamp = now.isoformat()
+    change, rate = daily_result(kapital.daily_value(p, stamp, value), p["dagstart"])
+    if change is not None:
+        change = money(value - kapital.today(p, day) - p["dagstart"])
     p.update(portefoljeverdi=value, dagens_resultat=change, dagsavkastning=rate,
-             avkastning=round((value/p["startkapital"]-1)*100, 3))
+             avkastning=round((kapital.adjusted(p, stamp, value)/p["startkapital"]-1)*100, 3))
     if prices:
         p["historikk"] = (p["historikk"] + [[now.isoformat(), value]])[-2000:]
 
@@ -447,7 +481,7 @@ def apply_index(p, index):
             p["dagshistorikk"][point["dato"]]["osebx"] = point["dag"]
 
 
-def update(p, now, get=fetch, schedule="", index_file=None, archive_dir=None):
+def update(p, now, get=fetch, schedule="", index_file=None, archive_dir=None, fund=False):
     # Forsøksflagg lever bare på kopiene i tilbakeblikk.py.
     if p.get("_forsok") or (p.get("kontrollstrategi") or {}).get("_forsok"):
         raise ValueError("Teststrategi er ikke tillatt i ordinær oppdatering")
@@ -551,6 +585,9 @@ def update(p, now, get=fetch, schedule="", index_file=None, archive_dir=None):
             control["kurser"]={a["ticker"]:control["kurser"][a["ticker"]] for a in control["beholdning"]
                                if a["ticker"] in control["kurser"]}
             control["kurser"].update(prior)
+    if fund:
+        for state in (p, control):
+            kapital.deposit(state, now)
     book=hendelser.load(now,radar.UNIVERSE)
     if book or p.get("hendelsesbok") or p.get("sperret"):
         for state in (p,control):
@@ -612,6 +649,9 @@ def update(p, now, get=fetch, schedule="", index_file=None, archive_dir=None):
             referanse=p.get("apning", {}) if morning else p["referanse"],
             handler=[h for h in p["handler"] if h["tid"][:10] == str(day)])
         report = p["morgen" if morning else "kveld"]
+        if p.get("innskudd"):
+            report.update(innskudd=p["innskudd"], innskutt=p["innskutt"],
+                          justert=kapital.adjusted(p, now.isoformat(), report["verdi"]))
         if p.get("hendelsesbok") or p.get("sperret"):
             report.update(fordringer=p["fordringer"],sperret=p["sperret"].copy(),
                           utdelinger=[deepcopy(e) for e in p["hendelsesbok"].values()
@@ -636,7 +676,7 @@ if __name__ == "__main__":
     path = Path("portfolio.json")
     state = json.loads(path.read_text())
     archive(state)
-    if update(state, datetime.now(OSLO), schedule=os.getenv("SCHEDULE", ""), index_file=Path("osebx.json"),
+    if update(state, datetime.now(OSLO), fund=True, schedule=os.getenv("SCHEDULE", ""), index_file=Path("osebx.json"),
               archive_dir=Path("rapporter")):
         archive(state)
         path.write_text(json.dumps(state, ensure_ascii=False, indent=2, allow_nan=False)+"\n")
