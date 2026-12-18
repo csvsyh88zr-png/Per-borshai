@@ -1,4 +1,5 @@
 """Felles risikokontroll for simulert handel."""
+import kapital
 import math
 import re
 from datetime import datetime, timedelta
@@ -53,7 +54,7 @@ def guard(p, positions, now):
         return value,"Uavklart selskapsbegivenhet"
     if not base or not math.isfinite(base) or base <= 0:
         return value, "Ukjent dagstart"
-    if min([value]+[v for t,v in p["historikk"] if t.startswith(day)]) <= round(.98*base, 6):
+    if min([kapital.daily_value(p, now.isoformat(), value)]+[kapital.daily_value(p, t, v) for t,v in p["historikk"] if t.startswith(day)]) <= round(.98*base, 6):
         p["kjopsstopp"] = day
     if p.get("kjopsstopp") == day:
         return value, "Dagstap minst 2 %"
@@ -110,10 +111,14 @@ def lessons(p, prices, day):
     for h in trades:
         k = h["ticker"]
         if h["type"] == "Kjøp":
-            sale = next((s for s in trades if s["ticker"]==k and s["type"]=="Salg" and s["tid"]>h["tid"]),None)
-            mark = sale or prices.get(k)
-            if mark and mark["tid"] >= h["tid"]:
-                result = (mark["kurs"]-h["kurs"])*h["antall"]-h["kurtasje"]-(sale or {}).get("kurtasje",0)
+            sales = [s for s in trades if s["ticker"]==k and s["type"]=="Salg" and s["tid"]>h["tid"]]
+            remaining = h["antall"] - sum(s["antall"] for s in sales)
+            mark = prices.get(k)
+            if not remaining or (mark and mark["tid"] >= h["tid"]):
+                result = sum(round(s["kurs"]*s["antall"],2)-s["kurtasje"] for s in sales)
+                result -= round(h["kurs"]*h["antall"],2)+h["kurtasje"]
+                if remaining:
+                    result += round(mark["kurs"]*remaining,2)
                 if result < 0:
                     losses.append(f"{name(k)} {result:.2f} kr")
             for e in p.get("hendelser",[]):

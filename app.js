@@ -72,7 +72,7 @@ function protection(box,a) {
     (a.glidende?'Glidende gevinstsikring aktiv':'Stop-loss aktiv'):'Venter på regeloppdatering')
   add(limits,'small','Toppkurs '+amount(a.topp))
   add(limits,'small','Salgsgrense '+amount(a.stopp)+' · Salgslimit '+amount(order?.limit??a.salgslimit))
-  if(order) add(limits,'small',a.ordrestatus || 'Krever minst '+number(a.antall)+' aksjer i én fersk handel etter ordren')
+  if(order) add(limits,'small',a.ordrestatus || number(a.antall)+' aksjer igjen · delsalg mulig ved fersk handel')
   if(order) add(limits,'small',order.grunn+' · opprettet '+quotedAt(order.opprettet)+
     '. Venter på ny gyldig kurs på eller over limiten.')
 }
@@ -120,7 +120,8 @@ function trades(parent,entries,p) {
     if(h.type==='Salg') {
       if(h.ordre) add(row,'small','Utført · ordre fra '+quotedAt(h.ordre.opprettet)+' · limit '+priceText(h.ordre.limit))
       const buy=opened.get(h.ticker)?.h
-      opened.delete(h.ticker)
+      if(h.rest) add(row,'small','Delsalg · '+number(h.rest)+' aksjer igjen')
+      else opened.delete(h.ticker)
       const entry=h.inngang??(buy?.antall===h.antall?buy.kurs:null)
       if(validPrice(entry)&&validPrice(h.kurs)) {
         add(row,'span','Kjøpskurs '+priceText(entry))
@@ -140,7 +141,7 @@ function trades(parent,entries,p) {
     const buy=opened.get(a.ticker)
     if(!buy || !validPrice(a.kurs) || !validPrice(a.inngang)) continue
     if(buy.h.antall!==a.antall || buy.h.kurs!==a.inngang) {
-      if(a.sikringsgrunnlag==null) continue
+      if(a.sikringsgrunnlag==null && a.kostpris==null) continue
       add(buy.row,'small','Etter endring i aksjeantall · '+number(a.antall)+' aksjer · justert inngang '+priceText(a.inngang))
     }
     add(buy.row,'span','Siste kurs '+priceText(a.kurs)+' · Verdi '+cash(a.kurs*a.antall))
@@ -164,7 +165,7 @@ function product(key) {
 function result(s) {
   return s?.antall ? s.treff+' % positive · '+s.vunnet+' vunnet, '+s.tap+' tapt, '+
     (s.antall-s.vunnet-s.tap)+' uendret av '+s.antall+' avsluttede handler · Netto '+kr(s.netto) :
-    'Ingen avsluttede handler å måle ennå.'
+    s?.netto?'Realisert ved delsalg · '+kr(s.netto):'Ingen avsluttede handler å måle ennå.'
 }
 function impact(box,x) {
   line(box,x.tittel+' ↗',x.url)
@@ -381,7 +382,7 @@ function comparisonChart(parent,points,shared=false) {
   const portfolio=add(legend,'button','Per-BørsHai')
   const index=add(legend,'button','OSEBX')
   chart.append(svg)
-  const caption=add(chart,'div','Start '+cash(points[0].verdi)+' · sluttverdier i NOK')
+  const caption=add(chart,'div','Start '+cash(points[0].verdi)+' · innskuddsjusterte sluttverdier i NOK')
 
   // TradingView viser bare indeksen. Den lokale grafen beholder sin egen skala.
   const frame=document.createElement('iframe')
@@ -572,7 +573,11 @@ function render(p) {
   el('stats').textContent = result(p.statistikk)
   el('coverage').textContent = Object.keys(p.kurser||{}).length+' observerte papirer · '+(p.signaler||[]).length+' nye vurderinger ved siste kontroll'
   search(p)
-  graph(p.historikk)
+  const flow=p.innskudd
+  el('capital').textContent='Innskutt kapital '+cash(p.innskutt??p.startkapital)+
+    (flow?' · '+cash(flow.belop)+' satt inn '+time(flow.tid):'')
+  graph(p.historikk.map(([t,v])=>[t,flow && t>=flow.tid?v*flow.verdi_for/(flow.verdi_for+flow.belop):v]))
+  if(flow) el('range').textContent+=' · Justert for innskudd på '+cash(flow.belop)
   holdings(el('positions'),p)
   const orders=el('stop')
   orders.replaceChildren()

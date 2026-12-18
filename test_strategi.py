@@ -70,8 +70,8 @@ class Candidate(unittest.TestCase):
         old,trial=Replay(p,None),Replay(p,0)
         for state in [old,trial]:
             state.step(self.now,market,{"EQNR":rows},False,[])
-        self.assertFalse(old.p["handler"])
-        self.assertIn("volum",old.p["beholdning"][0]["ordrestatus"])
+        self.assertEqual(old.p["handler"][0]["antall"], 2)
+        self.assertEqual(old.p["beholdning"][0]["ordre"]["antall"], 8)
         self.assertEqual(trial.p["handler"][0]["kurs"],96.1)
         self.assertEqual(trial.p["handler"][0]["tid"],self.ago(23).isoformat())
         self.assertEqual(market["EQNR"]["kurs"],97)

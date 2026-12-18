@@ -135,16 +135,18 @@ def results(p, now, evening, prices, money):
                 changes[day] = 100*(prices[k]["kurs"]/p["referanse"][k]-1)
                 a["dagsendringer"] = dict(sorted(changes.items())[-2:])
     if evening and s and "forskjell" not in s:
-        sold = next((h for h in p["handler"] if h["ticker"] == s["inn"]
-                     and h["type"] == "Salg" and s["tid"] < h["tid"] and h["tid"][:10] == day), None)
+        sales = [h for h in p["handler"] if h["ticker"] == s["inn"]
+                     and h["type"] == "Salg" and s["tid"] < h["tid"] and h["tid"][:10] == day]
         def late(k):
             return k in prices and prices[k]["tid"] > s["tid"] and prices[k]["tid"][:10] == day
-        if late(s["ut"]) and (sold or late(s["inn"])):
+        remaining = s["kjopt"] - sum(h["antall"] for h in sales)
+        if late(s["ut"]) and (not remaining or late(s["inn"])):
             held = money(s["solgt"]*prices[s["ut"]]["kurs"])
-            actual = (money(sold["antall"]*sold["kurs"])-sold["kurtasje"] if sold
-                      else money(s["kjopt"]*prices[s["inn"]]["kurs"]))
+            actual = sum(money(h["antall"]*h["kurs"])-h["kurtasje"] for h in sales)
+            if remaining:
+                actual += money(remaining*prices[s["inn"]]["kurs"])
             s.update(forskjell=money(actual+s["rest"]-held), beholdt=held,
-                     ut_tid=prices[s["ut"]]["tid"], inn_tid=(sold or prices[s["inn"]])["tid"])
+                     ut_tid=prices[s["ut"]]["tid"], inn_tid=(prices[s["inn"]] if remaining else sales[-1])["tid"])
     values = [x["forskjell"] for x in swaps.values() if "forskjell" in x]
     return dict(antall=len(swaps), malt=len(values), bedre=sum(v>0 for v in values),
                 netto=money(sum(values)) if values else None, dagens=s,
