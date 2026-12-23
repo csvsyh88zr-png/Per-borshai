@@ -126,7 +126,16 @@ def rank(events, facts, prices):
             unique[token]=x
     return sorted(unique.values(),key=lambda x:(x["prioritet"],datetime.fromisoformat(x["tid"])),reverse=True)
 
+# Offisielle RSS-lenker fra sodir.no/aktuelt/nyheter/rss/ og sec.gov/about/rss-feeds.
+# Disse vises kun i radaren og får ingen handelsvekt.
+NEWS_ONLY = {
+    "Sokkeldirektoratet · leteboring": ("https://www.sodir.no/aktuelt/nyheter/rss/resultat-av-leteboring/", "/"),
+    "Sokkeldirektoratet · produksjon": ("https://www.sodir.no/aktuelt/nyheter/rss/produksjonstall/", "/"),
+    "SEC · pressemeldinger": ("https://www.sec.gov/news/pressreleases.rss", "/news/"),
+}
+
 MACRO = {
+    **NEWS_ONLY,
     "SSB": ("https://www.ssb.no/rss","/"),
     "Federal Reserve": ("https://www.federalreserve.gov/feeds/press_all.xml","/newsevents/pressreleases/monetary"),
     "ECB": ("https://www.ecb.europa.eu/rss/press.html","/press/pr/"),
@@ -135,24 +144,38 @@ MACRO = {
 
 def macro(name, raw, now, event):
     url,path=MACRO[name]
+    if name in NEWS_ONLY:
+        if len(raw)>2_000_000 or (b"<!DOCTYPE" if isinstance(raw,bytes) else "<!DOCTYPE") in raw:
+            raise ValueError("Uventet RSS-format")
     rows=ET.fromstring(raw).findall("./channel/item")
     if not rows:
         raise ValueError("Tom RSS")
+    valid=False
     for item in rows:
-        link=item.findtext("link") or ""
-        title=item.findtext("title") or ""
-        target=urlsplit(link)
+        link=(item.findtext("link") or "").strip()
+        title=(item.findtext("title") or "").strip()
+        try:
+            target=urlsplit(link)
+            stamp=parsedate_to_datetime(item.findtext("pubDate") or "")
+        except (ValueError,TypeError,OverflowError):
+            continue
         if (target.scheme!="https" or target.netloc!=urlsplit(url).netloc
                 or not ("/"+target.path.lstrip("/")).startswith(path) or not title):
             continue
-        stamp=parsedate_to_datetime(item.findtext("pubDate"))
-        if not timedelta()<=now-stamp<timedelta(days=7):
+        if not stamp.tzinfo or stamp>now or not target.path.strip("/") or any(c.isspace() for c in link):
+            continue
+        valid=True
+        if now-stamp>=timedelta(days=7):
             continue
         x=event("Marked",title,link,stamp,title)
         if name=="SSB" and not x["tema"] and not re.search("BNP|arbeidsledighet|eksport|import|produksjon|prisindeks",title,re.I):
             continue
         x.update(kilde=name,tillit=.95)
+        if name in NEWS_ONLY:
+            x.update(kun_radar=True, styrke=0)
         yield x
+    if name in NEWS_ONLY and not valid:
+        raise ValueError("Ingen gyldige RSS-poster")
 
 
 class SourcePaused(TimeoutError):
