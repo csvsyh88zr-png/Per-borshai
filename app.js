@@ -300,11 +300,9 @@ function overview(p) {
   strategyTest(index)
   const version=JSON.stringify([index,p.dato,rate,p.avkastning,p.startkapital])
   if(panel.chartVersion===version) return
-  const viewingIndex=panel.querySelector('iframe')
   panel.replaceChildren()
   showComparison(panel,index,p.dato,rate,p.avkastning,p.startkapital)
   panel.chartVersion=version
-  if(viewingIndex) panel.querySelector('.compare-chart button:last-child')?.click()
 }
 // Indeksprosent kommer fra validerte sluttverdier, før avrunding til kroner.
 function sharedReturns(index,capital) {
@@ -382,25 +380,24 @@ function comparisonChart(parent,points,shared=false) {
   const portfolio=add(legend,'button','Per-BørsHai')
   const index=add(legend,'button','OSEBX')
   chart.append(svg)
-  const caption=add(chart,'div','Start '+cash(points[0].verdi)+' · innskuddsjusterte sluttverdier i NOK')
+  add(chart,'div','Start '+cash(points[0].verdi)+' · innskuddsjusterte sluttverdier i NOK')
 
-  // TradingView viser bare indeksen. Den lokale grafen beholder sin egen skala.
-  const frame=document.createElement('iframe')
-  frame.title='OSEBX · TradingView · forsinkede dagskurser'
-  function select(showIndex) {
-    portfolio.setAttribute('aria-pressed',String(!showIndex))
-    index.setAttribute('aria-pressed',String(showIndex))
-    if(showIndex && !frame.isConnected) {
-      frame.src='osebx.html'
-      chart.insertBefore(frame,svg)
-    }
-    if(!showIndex) frame.remove()
-    svg.style.display=showIndex?'none':'block'
-    caption.style.display=showIndex?'none':'flex'
+  const quote=el('osebx-quote')
+  if(!quote) {
+    index.onclick=()=>window.open('osebx.html','_blank','noopener')
+    return
   }
-  portfolio.onclick=()=>select(false)
-  index.onclick=()=>select(true)
-  select(false)
+  index.setAttribute('aria-controls',quote.id)
+  function sync() {
+    portfolio.setAttribute('aria-pressed','true')
+    index.setAttribute('aria-pressed',String(quote.open))
+  }
+  if(quote.sync) quote.removeEventListener('toggle',quote.sync)
+  quote.sync=sync
+  quote.addEventListener('toggle',sync)
+  portfolio.onclick=()=>{quote.open=false}
+  index.onclick=()=>{quote.open=!quote.open}
+  sync()
 }
 function showComparison(parent,index,day,rate,total,capital) {
   const panel=add(parent,'div',null,'benchmark-panel')
