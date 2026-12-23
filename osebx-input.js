@@ -7,6 +7,17 @@ window.osebxEditor=(()=>{
   const date=byId('date'), level=byId('level'), file=byId('file')
   const note=byId('note'), list=byId('list')
   let state, days, shown
+  const quote=byId('quote')
+  if(quote) quote.ontoggle=()=>{
+    const target=byId('chart')
+    target.replaceChildren()
+    if(!quote.open) return
+    const frame=document.createElement('iframe')
+    frame.title='OSEBX GR · TradingView'
+    frame.style.cssText='width:100%;height:340px;border:0;display:block'
+    frame.src='osebx.html'
+    target.append(frame)
+  }
 
   function tell(text,error=false) {
     note.className=error?'loss':'gain'
@@ -22,6 +33,8 @@ window.osebxEditor=(()=>{
   function entry(day,value) {
     day=day.replace(/^(\d\d)\.(\d\d)\.(\d{4})$/,'$3-$2-$1')
     if(!days.has(day)) throw Error('Velg en avsluttet børsdag i perioden.')
+    if(/^\d{1,3}([ \u00a0\u202f]\d{3})+([.,]\d+)?$/.test(value))
+      value=value.replace(/[ \u00a0\u202f]/g,'')
     if(!/^\d+([.,]\d+)?$/.test(value)) throw Error('Skriv sluttverdien i indekspoeng uten tusenskilletegn.')
     const n=Number(value.replace(',','.'))
     if(!(n>0 && Number.isFinite(n))) throw Error('Sluttverdien må være positiv.')
@@ -31,13 +44,25 @@ window.osebxEditor=(()=>{
     const lines=text.trim().split(/\r?\n/)
     const separator=lines[0].includes(';')?';':','
     const values={}
+    let columns=2, dateCol=0, closeCol=1
     lines.forEach((line,i)=>{
       if(!line.trim()) return
       try {
         const cells=line.split(separator).map(x=>x.trim().replace(/^"([^"]*)"$/,'$1').trim())
-        if(cells.length!==2) throw Error('Forventet to kolonner.')
-        if(i===0 && /^(dato|date)$/i.test(cells[0]) && /^(sluttverdi|sluttkurs|close|osebx)$/i.test(cells[1])) return
-        const [day,n]=entry(...cells)
+        if(i===0) {
+          const headers=cells.map(x=>x.toLowerCase())
+          const dates=headers.flatMap((x,j)=>['dato','date'].includes(x)?[j]:[])
+          const closes=headers.flatMap((x,j)=>['sluttverdi','sluttkurs','close','osebx'].includes(x)?[j]:[])
+          if(dates.length || closes.length) {
+            if(dates.length!==1 || closes.length!==1) throw Error('Velg én datokolonne og én sluttkurs.')
+            columns=headers.length
+            dateCol=dates[0]
+            closeCol=closes[0]
+            return
+          }
+        }
+        if(cells.length!==columns) throw Error('Feil antall kolonner.')
+        const [day,n]=entry(cells[dateCol],cells[closeCol])
         if(day in values && values[day]!==n) throw Error('Ulike verdier for samme dato.')
         values[day]=n
       } catch(e) { throw Error('Rad '+(i+1)+' · '+e.message) }
@@ -125,6 +150,11 @@ window.osebxEditor=(()=>{
     if(!date.value) date.value=points.find(x=>!saved[x.dato] && !x.slutt)?.dato || date.max
     // Publiserte sluttverdier har prioritet. Ingen manglende datoer fylles ut.
     const levels=points.map(x=>x.slutt ?? saved[x.dato])
+    const progress=byId('progress')
+    const missing=points.filter((x,i)=>!levels[i])
+    if(progress) progress.textContent=missing.length
+      ? 'OSEBX GR · '+(points.length-missing.length)+' av '+points.length+' sluttkurser. Neste manglende børsdag er '+missing[0].dato+'.'
+      : 'OSEBX GR · alle '+points.length+' sluttkurser er registrert.'
     if(!points.some(x=>!x.slutt && saved[x.dato])) return index
     const change=(end,base)=>end && base?100*(end/base-1):null
     const serie=points.map((x,i)=>({...x,lokaltNiva:levels[i],manuell:x.manuell || (!x.slutt && !!saved[x.dato]),
