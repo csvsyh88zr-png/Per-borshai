@@ -45,7 +45,14 @@ p,small{color:#c0ccdd}.row{border-top:1px solid #34445a;padding:10px 0}
 </dl>
 <p id="capital">Innskutt kapital</p><div id="cash"></div><small id="updated">Henter data …</small><br><small id="status"></small></section>
 <section class="card" id="comparison">
+  <details id="osebx-quote">
+    <summary>Vis OSEBX GR · forsinket kurs og graf</summary>
+    <p>TradingView viser indeksen separat. Grafen fyller ikke inn sluttkurser i porteføljen.</p>
+    <div id="osebx-chart"></div>
+    <p>Tom graf? <a href="https://www.tradingview.com/symbols/OSL-OSEBX/" target="_blank" rel="noopener noreferrer">Åpne TradingView</a> · <a href="https://live.euronext.com/en/product/indices/NO0007035327-XOSL" target="_blank" rel="noopener noreferrer">Se OSEBX GR hos Euronext</a></p>
+  </details>
   <div id="comparison-view"></div>
+  <p id="osebx-progress" role="status"></p>
   <details id="osebx-editor" hidden>
     <summary>Registrer eller importer OSEBX</summary>
     <p>Bruk offisielle sluttverdier for OSEBX GR i indekspoeng. Kontroller tallene mot kilden. De lagres kun i denne nettleseren. Eksporter CSV som sikkerhetskopi.</p>
@@ -56,7 +63,7 @@ p,small{color:#c0ccdd}.row{border-top:1px solid #34445a;padding:10px 0}
     </form>
     <small id="osebx-range"></small>
     <label>Importer CSV<input id="osebx-file" type="file" accept=".csv,text/csv"></label>
-    <small>To kolonner, dato og sluttverdi. Bruk semikolon med desimalkomma eller komma med desimalpunkt.</small>
+    <small>Bruk dato og sluttverdi, eller en CSV med Date og Close blant flere kolonner. Bruk semikolon med desimalkomma eller komma med desimalpunkt. Velg kun OSEBX GR og børsdager i perioden.</small>
     <button id="osebx-export" type="button">Eksporter CSV</button>
     <div id="osebx-note" role="status"></div>
     <details><summary id="osebx-count"></summary><div id="osebx-list"></div></details>
