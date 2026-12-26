@@ -312,7 +312,7 @@ function sharedReturns(index,capital) {
   const returns=points.map(p=>({
     dato:p.dato,
     verdi:Number.isFinite(p.verdi)?100*(p.verdi/capital-1):null,
-    indeks:(p.tid || p.manuell) && Number.isFinite(p.indeksprosent)?p.indeksprosent:null
+    indeks:(p.tid || p.eod || p.manuell) && Number.isFinite(p.indeksprosent)?p.indeksprosent:null
   }))
   const pair=p=>Number.isFinite(p.verdi) && Number.isFinite(p.indeks)
   if(returns[0].indeks!==0 || !returns.some((p,i)=>i>0 && pair(p) && pair(returns[i-1]))) return null
@@ -339,7 +339,7 @@ function comparisonChart(parent,points,shared=false) {
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
   svg.setAttribute('viewBox','0 0 340 155')
   svg.setAttribute('role','img')
-  svg.setAttribute('aria-label',shared?'Avkastning i prosent siden 11. desember 2026. Grønn viser Per-BørsHai og gul viser OSEBX.':'Utvikling i kroner ved børsslutt. Hull viser manglende observasjoner.')
+  svg.setAttribute('aria-label',shared?'Felles prosentakse fra '+points[0].dato+'. Grønn viser Per-BørsHai og gul viser OSEBX.':'Utvikling i kroner ved børsslutt. Hull viser manglende observasjoner.')
   function draw(tag,attrs) {
     const node=document.createElementNS(svg.namespaceURI,tag)
     for(const [k,v] of Object.entries(attrs)) node.setAttribute(k,v)
@@ -429,7 +429,37 @@ function showComparison(parent,index,day,rate,total,capital) {
     const then=100*(end.verdi/capital-1)
     add(panel,'p','Ved siste børsslutt '+end.dato+' var samlet avkastning '+signed(then)+' % mot '+signed(index.total)+' % for OSEBX. Forskjell '+signed(then-index.total)+' pp.')
   }
-  comparisonChart(panel,shared || points,!!shared)
+  if(shared) {
+    const controls=add(panel,'div')
+    controls.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-top:12px'
+    const area=add(panel,'div')
+    const paired=p=>Number.isFinite(p.verdi)&&Number.isFinite(p.indeks)
+    const last=shared.findLastIndex(paired)
+    function select(label,first) {
+      if(first<0 || first>=last || !paired(shared[first]))return
+      const button=add(controls,'button',label)
+      button.style.cssText='width:auto;padding:8px 12px;min-height:44px'
+      button.onclick=()=>{
+        for(const item of controls.children){
+          item.setAttribute('aria-pressed',String(item===button))
+          item.style.outline=item===button?'2px solid #44e5a0':'none'
+        }
+        const change=(v,b)=>Number.isFinite(v)&&b>-100?100*(v-b)/(100+b):null
+        const start=shared[first]
+        const range=shared.slice(first,last+1).map(p=>({dato:p.dato,
+          verdi:change(p.verdi,start.verdi),indeks:change(p.indeks,start.indeks)}))
+        area.replaceChildren()
+        comparisonChart(area,range,true)
+      }
+    }
+    select('Siden start',0)
+    select('Dag',last-1)
+    for(const [label,days] of [['Uke',7],['Måned',30],['År',365]]) {
+      const cutoff=Date.parse(shared[last].dato)-days*86400000
+      select(label,shared.findLastIndex(p=>Date.parse(p.dato)<=cutoff))
+    }
+    controls.firstChild?.click()
+  } else comparisonChart(panel,points,false)
   if(points?.length && !shared && !index.manuell) {
     add(panel,'p','Velg OSEBX for å se forsinkede kurser fra TradingView. Sammenligningen mangler verifiserte sluttverdier.')
   }
