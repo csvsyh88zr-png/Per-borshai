@@ -629,6 +629,9 @@ def update(p, now, get=fetch, schedule="", index_file=None, archive_dir=None, fu
     for state,start in zip((p,control),before):
         radar.spread_cost(state,start,prices if state is p else control_prices)
     radar.observe(p,now,observations | prices,close)
+    if evening and os.environ.get("PERHAI_TRACK_SIGNALS") == "1":
+        from pi_signals import record
+        record(p,now,prices,close,previous,commission)
     radar.decisions(p,now,prices,control)
     for a in p["beholdning"]:
         if minute >= 555 and (a["ticker"] not in prices or
